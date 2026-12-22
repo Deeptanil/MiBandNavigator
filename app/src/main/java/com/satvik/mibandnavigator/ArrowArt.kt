@@ -86,11 +86,10 @@ object ArrowArt {
         val headerPreview = "$titleText:$firstBodyLine"
         val headerLines = if (headerPreview.length > 11) 2 else 1
         val baseLines = headerLines + arrowLineCount + footerLines.size
-        val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 2) <= NO_SCROLL_LINES
+        val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 1) <= NO_SCROLL_LINES
 
         val bodyParts = buildList {
             add(firstBodyLine)
-            if (useSpacers) add(spacer)
             add(arrowBlock)
             if (useSpacers) add(spacer)
             addAll(footerLines)
