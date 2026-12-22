@@ -56,14 +56,19 @@ cd MiBandNavigator
 
 ## Bold Block Arrows (Custom `.ft` Font Guide)
 
-Stock Mi Band firmware renders boxes (`□`) for Unicode block characters. To use **Bold Block Arrows**:
+Stock Mi Band firmware renders boxes (`□`) for Unicode block characters. This repo includes [`fonts/Mili_cinco_zh.ft`](fonts/Mili_cinco_zh.ft) for **Mi Smart Band 5**, which adds Unicode block and arrow glyph support.
 
-1. Flash a custom `.ft` font that includes Unicode block/arrow glyphs (such as `Mili_cinco_zh.ft` for Mi Band 5) via **Gadgetbridge -> Flash `.ft` file**.
-2. Enable **Bold Block Arrows (Custom Font)** in MiBand Navigator **Settings**.
+### How to Flash `Mili_cinco_zh.ft` (Mi Smart Band 5 Only)
+1. Download [`fonts/Mili_cinco_zh.ft`](fonts/Mili_cinco_zh.ft) onto your phone.
+2. Open **Gadgetbridge**, tap your **Mi Smart Band 5**, and open **Flash `.ft` / Firmware** (or tap the `.ft` file in your file manager and open with **Gadgetbridge**).
+3. Keep your phone and band close together until the transfer finishes and the band reboots.
+4. In **MiBand Navigator -> Settings**, enable **Bold Block Arrows (Custom Font)**.
 
 **What to be aware of:**
-- **Test first:** Fire a test notification before riding. If your band shows boxes (`□`), switch back to **4-Line ASCII** in Settings.
-- **Match your exact band model:** Only flash `.ft` files built for your exact hardware (e.g., Mi Band 5 != Mi Band 4/6), keep a backup of your original `.ft` file, and avoid manually repacking `.ft` files.
+- **Mi Smart Band 5 only:** Do **not** flash `Mili_cinco_zh.ft` onto a Mi Band 4, 6, 7, or 8—flashing the wrong band's font file can break the watch UI until you re-flash the correct stock font.
+- **Test first:** Fire a test notification from the Preview & Test Bench before riding. If your band shows boxes (`□`), switch back to **4-Line ASCII** in Settings.
+- **Backup:** Keep a copy of your stock `.ft` / firmware file in case you ever want to revert.
+- **No vibration in Gadgetbridge:** If you want silent visual alerts on your wrist, set Gadgetbridge's notification vibration for `MiBand Navigator` to **None**.
 
 ## Architecture
 
