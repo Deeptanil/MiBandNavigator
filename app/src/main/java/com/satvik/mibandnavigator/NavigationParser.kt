@@ -37,8 +37,9 @@ data class NavData(
 class NavigationParser {
 
     fun parseMapsData(title: String, text: String, subText: String, textLines: Array<String>?): NavData {
+        val lines = textLines.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         val primaryText = "$title $text".lowercase()
-        val supplementalText = textLines.orEmpty().joinToString(" ").lowercase()
+        val supplementalText = lines.joinToString(" ").lowercase()
         val combinedText = "$primaryText $supplementalText"
 
         val primaryDirection = detectDirection(primaryText)
@@ -54,16 +55,37 @@ class NavigationParser {
             null
         }
 
-        val cleanRoad = cleanRoadName(text)
-        val distanceMeters = parseDistanceMeters(title)
-            ?: textLines.orEmpty().firstNotNullOfOrNull { parseDistanceMeters(it) }
+        // Extract explicit distance token (don't treat "Head toward C Block Rd" as distance)
+        val extractedDistance = extractDistanceToken(title)
+            ?: lines.firstNotNullOfOrNull { extractDistanceToken(it) }
+            ?: extractDistanceToken(text)
+            ?: ""
+
+        val distanceMeters = parseDistanceMeters(extractedDistance)
             ?: if (dir == NavDirection.ARRIVE) 0 else null
+
+        // Clean road name: prefer `text`, fall back to `title` or `textLines` when `text` has no road
+        val roadFromText = cleanRoadName(text)
+        val roadFromTitle = if (extractDistanceToken(title) == null) cleanRoadName(title) else ""
+        val roadFromLines = lines
+            .firstOrNull { line -> extractDistanceToken(line) == null && !isEtaLine(line) }
+            ?.let { cleanRoadName(it) }
+            .orEmpty()
+
+        val cleanRoad = when {
+            roadFromText.isNotEmpty() -> roadFromText
+            roadFromTitle.isNotEmpty() -> roadFromTitle
+            else -> roadFromLines
+        }
 
         var parsedEta = ""
         var parsedTotalDist = ""
 
-        if (subText.isNotEmpty()) {
-            val parts = subText.split("·", "•", "|", "-").map { it.trim() }.filter { it.isNotEmpty() }
+        val metaSource = subText.ifBlank {
+            lines.firstOrNull { isEtaLine(it) }.orEmpty()
+        }
+        if (metaSource.isNotEmpty()) {
+            val parts = metaSource.split("·", "•", "|", "-").map { it.trim() }.filter { it.isNotEmpty() }
             if (parts.size >= 2) {
                 parsedEta = parts[0]
                 parsedTotalDist = parts[1]
@@ -73,7 +95,7 @@ class NavigationParser {
         }
 
         return NavData(
-            distance = title.trim(),
+            distance = extractedDistance,
             roadName = cleanRoad,
             direction = dir,
             eta = parsedEta,
@@ -81,6 +103,24 @@ class NavigationParser {
             distanceMeters = distanceMeters,
             exitNumber = exitNumber
         )
+    }
+
+    private fun extractDistanceToken(raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        if (trimmed.equals("now", ignoreCase = true) ||
+            trimmed.equals("arriving", ignoreCase = true)
+        ) {
+            return "Now"
+        }
+        val match = Regex("(?i)\\b(?:in\\s+)?(\\d+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
+        return match?.groupValues?.get(1)?.trim()
+    }
+
+    private fun isEtaLine(raw: String): Boolean {
+        val lower = raw.lowercase()
+        return lower.contains("min") || lower.contains("hr") ||
+            Regex("\\b\\d{1,2}:\\d{2}\\b").containsMatchIn(lower)
     }
 
     fun cleanRoadName(raw: String): String {

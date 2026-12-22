@@ -101,5 +101,22 @@ class NavigationParserTest {
 
         assertEquals(NavDirection.TURN_RIGHT, result.direction)
         assertEquals(300, result.distanceMeters)
+        assertEquals("300 m", result.distance)
+    }
+
+    @Test
+    fun parsesHeadTowardInTitleWithoutTurningRoadIntoDistance() {
+        val result = parser.parseMapsData(
+            title = "Head toward C Block Rd",
+            text = "",
+            subText = "10 min • 2.1 km",
+            textLines = null
+        )
+
+        assertEquals(NavDirection.STRAIGHT, result.direction)
+        assertEquals("", result.distance)
+        assertEquals(null, result.distanceMeters)
+        assertEquals("C Block Rd", result.roadName)
+        assertEquals("10 min", result.eta)
     }
 }

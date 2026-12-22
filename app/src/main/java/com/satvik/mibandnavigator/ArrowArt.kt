@@ -80,13 +80,16 @@ object ArrowArt {
         val spacer = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
         val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
         val arrowLineCount = arrowBlock.split("\n").size
-        // Line 1 is "distLine: actionLine" (or wraps to 2 lines if > 11 chars)
-        val headerLines = if ("$distLine: $actionLine".length > 11) 2 else 1
+
+        val titleText = if (distLine.isNotEmpty()) distLine else actionLine
+        val firstBodyLine = if (distLine.isNotEmpty()) actionLine else null
+        val headerPreview = if (firstBodyLine != null) "$titleText: $firstBodyLine" else titleText
+        val headerLines = if (headerPreview.length > 11) 2 else 1
         val baseLines = headerLines + arrowLineCount + footerLines.size
         val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 2) <= NO_SCROLL_LINES
 
         val bodyParts = buildList {
-            add(actionLine)
+            if (firstBodyLine != null) add(firstBodyLine)
             if (useSpacers) add(spacer)
             add(arrowBlock)
             if (useSpacers) add(spacer)
@@ -98,7 +101,7 @@ object ArrowArt {
         val cappedBody = joined.split("\n").take(maxBodyLines).joinToString("\n")
 
         return BandMessage(
-            title = distLine,
+            title = titleText,
             body = cappedBody
         )
     }
@@ -178,15 +181,19 @@ object ArrowArt {
         ) {
             return "NOW"
         }
-        if (trimmed.isEmpty()) {
-            return if (distanceMeters != null) "${distanceMeters}M" else "NAV"
+        val distMatch = Regex("(?i)\\b(\\d+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
+        if (distMatch != null) {
+            return distMatch.groupValues[1].replace(Regex("\\s+"), "").uppercase()
         }
-
-        val compact = trimmed
-            .replace(Regex("(?i)^in\\s+"), "")
-            .replace(Regex("\\s+"), "")
-            .uppercase()
-        return compact
+        if (distanceMeters != null) {
+            return if (distanceMeters >= 1000) {
+                val km = distanceMeters / 1000.0
+                "${"%.1f".format(km)}KM"
+            } else {
+                "${distanceMeters}M"
+            }
+        }
+        return ""
     }
 
     private fun formatActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
