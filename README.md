@@ -7,7 +7,7 @@
 ### Seamless Google Maps turn-by-turn navigation for Xiaomi & Amazfit smart bands
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.2.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.3.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 [![Open Source](https://img.shields.io/badge/Open%20Source-100%25-blue?style=flat)](https://github.com/Deeptanil/MiBandNavigator)
 
@@ -27,7 +27,10 @@ Most legacy smart bands lack native map integration or turn-by-turn navigation s
 
 ## ✨ Features
 
-- **Pure-ASCII Mi Band 5 Arrows (`ArrowArt.kt`)** — 100% pure ASCII (`< 11` chars/line, no Unicode emojis or glyphs that render as boxes on stock Mi Band 5 firmware), with a toggle between **Big 4-line Arrow mode** and **Compact 1-line mode**.
+- **3 Arrow Modes (`ArrowArt.kt`)**
+  - **Big 4-Line Pure ASCII** (default): `< 11` chars/line, no tabs/trailing spaces, 100% compatible with stock Mi Band 5 firmware.
+  - **Bold Block Arrows (Custom Font)**: solid-filled 4-line block/triangle arrows (`█ ◢ ◣ ◤ ◥ ▲ ▼ ◎`) for bands running a custom `.ft` font with Unicode block & arrow support.
+  - **Compact 1-Line**: ultra-short single-line ASCII arrows.
 - **Versatile Maneuver Support** — `TURN_LEFT/RIGHT`, `SHARP_LEFT/RIGHT`, `SLIGHT_LEFT/RIGHT`, `STRAIGHT`, `U_TURN` (left/right), `ROUNDABOUT` (with `EXIT N`), `MERGE`, `KEEP_LEFT/RIGHT`, `FLYOVER`, `RAMP_LEFT/RIGHT`, and `ARRIVE`.
 - **Compact Riding Layout** — Uppercase title (`150M  LEFT`, `NOW   U-TURN`), ASCII arrow block, smartly abbreviated road name (`<= 16` chars, e.g. `NH 44`, `MG Rd`, `100 Feet Rd`), and optional `ETA | KM` footer.
 - **Anti-Spam Threshold Alerting** — Alerts only on maneuver/road changes or when crossing `500m`, `200m`, `50m`, and `NOW` with `25m` GPS-jitter hysteresis and a `4s` cooldown, plus an optional **Live Distance Updates** toggle for silent `50m`/`5s` refreshes.
@@ -95,7 +98,18 @@ MiBandNavigator/
 3. **Enable Notification Access** — tap **Grant Notification Access** in MiBand Navigator and enable the service.
 4. **Allowlist `com.deeptanil.mibandnavigator`** — in Gadgetbridge (or Zepp Life → App Alerts), enable notifications for **MiBand Navigator**. *(To silence band vibration, set Gadgetbridge's notification vibration for this app to None.)*
 5. **Disable Battery Optimization** — for both this app and Gadgetbridge / Zepp, to keep them alive in the background.
-6. **Test & Ride** — use the in-app **Mi Band 5 Preview & Test Bench** to verify wrapping, then start navigation in Google Maps.
+6. **Test & Ride** — use the in-app **Mi Band 5 Preview & Test Bench** to cycle between `4-Line ASCII`, `Bold Block`, and `1-Line`, then start navigation in Google Maps.
+
+## 🔤 Using Bold Block Arrows on Your Watch (Custom `.ft` Font Guide)
+
+Stock Mi Band / Amazfit firmware only includes basic ASCII and strips or renders boxes (`□`) for Unicode block elements (`█ ◢ ◣ ◤ ◥ ▲ ▼`). If you want **Bold Block Arrows**:
+
+1. **Check or flash a custom `.ft` font** (e.g., a community Mi Band emoji/unicode font such as `Mili_cinco_zh.ft` for Mi Band 5) using **Gadgetbridge → Flash `.ft` file**.
+2. **Enable "Bold Block Arrows (Custom Font)"** in `MiBandNavigator` → **Settings** (or cycle to `Bold Block` in the preview bench).
+3. **What to be aware of:**
+   - **Test before riding:** Send a test notification from the app first. If you see boxes (`□`) or `?` on your band, your current firmware font doesn't have Unicode block glyphs—switch back to **4-Line ASCII** in Settings.
+   - **Flashing precautions:** Only flash `.ft` files built specifically for your exact watch model (`Mi Band 5` ≠ `Mi Band 4/6`) from a trusted source, keep a backup of your original `.ft` file, and avoid repacking `.ft` files manually unless you know how to recover via Gadgetbridge/Zepp Life.
+   - **No vibration in Gadgetbridge:** If you want silent visual alerts on your wrist, set Gadgetbridge's notification vibration for `MiBand Navigator` to **None**.
 
 ## 🔐 Permissions & Privacy
 

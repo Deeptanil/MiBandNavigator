@@ -394,6 +394,7 @@ fun SettingsScreen() {
 
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var compactEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
+    var boldBlockEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("bold_block_arrows", false)) }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
@@ -421,6 +422,14 @@ fun SettingsScreen() {
                         Text("1-line ASCII arrow instead of 4-line block", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = compactEnabled, onCheckedChange = { compactEnabled = it; saveBool("compact_mode", it) })
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Bold Block Arrows (Custom Font)", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Uses solid block glyphs from custom .ft fonts", fontSize = 12.sp, color = TextGray)
+                    }
+                    Switch(checked = boldBlockEnabled, onCheckedChange = { boldBlockEnabled = it; saveBool("bold_block_arrows", it) })
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +467,11 @@ fun SettingsScreen() {
                 Spacer(modifier = Modifier.height(16.dp))
                 WatchDisplaySimulator(
                     navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
-                    compactMode = compactEnabled
+                    style = when {
+                        compactEnabled -> ArrowStyle.COMPACT_1_LINE
+                        boldBlockEnabled -> ArrowStyle.BOLD_BLOCK
+                        else -> ArrowStyle.ASCII_4_LINE
+                    }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -472,9 +485,9 @@ fun SettingsScreen() {
 }
 
 @Composable
-fun WatchDisplaySimulator(navData: NavData, compactMode: Boolean) {
-    val message = remember(navData, compactMode) {
-        ArrowArt.formatNotification(navData, compactMode = compactMode)
+fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
+    val message = remember(navData, style) {
+        ArrowArt.formatNotification(navData, style = style)
     }
 
     // Narrow Mi Smart Band 5-proportioned frame (~12-14 monospace chars wide)
@@ -525,7 +538,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.2.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.3.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -595,7 +608,15 @@ fun TestNavigationSection() {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var presetIndex by remember { mutableIntStateOf(0) }
-    var compactMode by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
+    var arrowStyle by remember {
+        mutableStateOf(
+            when {
+                sharedPrefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
+                sharedPrefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
+                else -> ArrowStyle.ASCII_4_LINE
+            }
+        )
+    }
     val currentPreset = previewPresets[presetIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -612,11 +633,22 @@ fun TestNavigationSection() {
                 letterSpacing = 1.sp
             )
             TextButton(onClick = {
-                compactMode = !compactMode
-                sharedPrefs.edit().putBoolean("compact_mode", compactMode).apply()
+                arrowStyle = when (arrowStyle) {
+                    ArrowStyle.ASCII_4_LINE -> ArrowStyle.BOLD_BLOCK
+                    ArrowStyle.BOLD_BLOCK -> ArrowStyle.COMPACT_1_LINE
+                    ArrowStyle.COMPACT_1_LINE -> ArrowStyle.ASCII_4_LINE
+                }
+                sharedPrefs.edit()
+                    .putBoolean("compact_mode", arrowStyle == ArrowStyle.COMPACT_1_LINE)
+                    .putBoolean("bold_block_arrows", arrowStyle == ArrowStyle.BOLD_BLOCK)
+                    .apply()
             }) {
                 Text(
-                    if (compactMode) "1-Line" else "4-Line",
+                    when (arrowStyle) {
+                        ArrowStyle.ASCII_4_LINE -> "4-Line ASCII"
+                        ArrowStyle.BOLD_BLOCK -> "Bold Block"
+                        ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                    },
                     color = CyanAccent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
@@ -633,7 +665,7 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, compactMode = compactMode)
+                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle)
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

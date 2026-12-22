@@ -1,5 +1,11 @@
 package com.satvik.mibandnavigator
 
+enum class ArrowStyle {
+    ASCII_4_LINE,
+    COMPACT_1_LINE,
+    BOLD_BLOCK
+}
+
 data class BandMessage(
     val title: String,
     val body: String
@@ -13,11 +19,21 @@ object ArrowArt {
         direction: NavDirection,
         compactMode: Boolean,
         exitNumber: Int? = null
+    ): String = renderArrow(
+        direction = direction,
+        style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE,
+        exitNumber = exitNumber
+    )
+
+    fun renderArrow(
+        direction: NavDirection,
+        style: ArrowStyle,
+        exitNumber: Int? = null
     ): String {
-        val lines = if (compactMode) {
-            listOf(renderCompactLine(direction, exitNumber))
-        } else {
-            renderBigLines(direction, exitNumber)
+        val lines = when (style) {
+            ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
+            ArrowStyle.ASCII_4_LINE -> renderBigLines(direction, exitNumber)
+            ArrowStyle.BOLD_BLOCK -> renderBoldBlockLines(direction, exitNumber)
         }
 
         return lines.joinToString("\n") { line ->
@@ -30,9 +46,15 @@ object ArrowArt {
         }
     }
 
-    fun formatNotification(navData: NavData, compactMode: Boolean): BandMessage {
+    fun formatNotification(navData: NavData, compactMode: Boolean): BandMessage =
+        formatNotification(
+            navData = navData,
+            style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE
+        )
+
+    fun formatNotification(navData: NavData, style: ArrowStyle): BandMessage {
         val title = formatTitle(navData)
-        val arrowBlock = renderArrow(navData.direction, compactMode, navData.exitNumber)
+        val arrowBlock = renderArrow(navData.direction, style, navData.exitNumber)
         val road = truncateRoadName(navData.roadName)
         val bottomLine = formatBottomLine(navData.eta, navData.totalDistance)
 
@@ -268,6 +290,116 @@ object ArrowArt {
             "  ^",
             "  |",
             "  |"
+        )
+    }
+
+    private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
+        NavDirection.TURN_LEFT -> listOf(
+            "  ◢█",
+            "◢█████",
+            "◥█████",
+            "  ◥█ ┃"
+        )
+        NavDirection.SHARP_LEFT -> listOf(
+            "  ◢█",
+            "◢███",
+            "◥█ █",
+            "   █"
+        )
+        NavDirection.TURN_RIGHT -> listOf(
+            "  █◣",
+            "█████◣",
+            "█████◤",
+            "┃ █◤"
+        )
+        NavDirection.SHARP_RIGHT -> listOf(
+            "  █◣",
+            "  ███◣",
+            "█ █◤",
+            "█"
+        )
+        NavDirection.SLIGHT_LEFT -> listOf(
+            "◢██",
+            "███",
+            "  █◣",
+            "   █"
+        )
+        NavDirection.SLIGHT_RIGHT -> listOf(
+            " ██◣",
+            " ███",
+            "◢█",
+            "█"
+        )
+        NavDirection.STRAIGHT -> listOf(
+            "  ▲",
+            " ◢█◣",
+            "  █",
+            "  █"
+        )
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
+            " ◢██◣",
+            " █  █",
+            " ▼  █",
+            "    █"
+        )
+        NavDirection.U_TURN_RIGHT -> listOf(
+            " ◢██◣",
+            " █  █",
+            " █  ▼",
+            " █"
+        )
+        NavDirection.ROUNDABOUT -> listOf(
+            " ◢█◣",
+            " █ ◎█→",
+            " ◥█◤",
+            if (exitNumber != null) "EXIT $exitNumber" else "  █"
+        )
+        NavDirection.MERGE -> listOf(
+            "  ▲",
+            " ◢█◣",
+            "◢ █ ◣",
+            "  █"
+        )
+        NavDirection.KEEP_LEFT -> listOf(
+            " ▲",
+            "◢█",
+            " █◣",
+            " █"
+        )
+        NavDirection.KEEP_RIGHT -> listOf(
+            "  ▲",
+            "  █◣",
+            " ◢█",
+            "  █"
+        )
+        NavDirection.RAMP_LEFT -> listOf(
+            "◢██",
+            " ◥██◣",
+            "    █",
+            "    █"
+        )
+        NavDirection.RAMP_RIGHT -> listOf(
+            "  ██◣",
+            "◢██◤",
+            "█",
+            "█"
+        )
+        NavDirection.FLYOVER -> listOf(
+            "  ▲",
+            " ◢█◣",
+            "◢███◣",
+            "  █"
+        )
+        NavDirection.ARRIVE -> listOf(
+            "█████",
+            "█END█",
+            "█████",
+            "  █"
+        )
+        NavDirection.UNKNOWN -> listOf(
+            "  ▲",
+            "  █",
+            "  █"
         )
     }
 }

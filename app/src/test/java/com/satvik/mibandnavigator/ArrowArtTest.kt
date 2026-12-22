@@ -82,4 +82,27 @@ class ArrowArtTest {
 
         assertEquals("NOW   U-TURN", ArrowArt.formatTitle(nav))
     }
+
+    @Test
+    fun boldBlockArrowsStayWithinBoundsAndUseVerifiedCustomFontGlyphs() {
+        val allowed = setOf(' ', '█', '◢', '◣', '◤', '◥', '▲', '▼', '◎', '→', '┃', 'E', 'X', 'I', 'T', 'N', 'D', '2')
+        for (direction in NavDirection.entries) {
+            val exitNumber = if (direction == NavDirection.ROUNDABOUT) 2 else null
+            val art = ArrowArt.renderArrow(direction, style = ArrowStyle.BOLD_BLOCK, exitNumber = exitNumber)
+            val lines = art.split("\n")
+
+            if (direction != NavDirection.UNKNOWN) {
+                assertTrue("Expected 3-4 lines for $direction", lines.size in 3..4)
+            }
+            for (line in lines) {
+                assertTrue("Bold line '$line' for $direction exceeds 10 chars", line.length < 11)
+                assertFalse("Bold line '$line' contains tab", line.contains('\t'))
+                assertEquals("Bold line '$line' has trailing space", line.trimEnd(), line)
+                assertTrue(
+                    "Bold line '$line' has unverified char",
+                    line.all { it in allowed }
+                )
+            }
+        }
+    }
 }
