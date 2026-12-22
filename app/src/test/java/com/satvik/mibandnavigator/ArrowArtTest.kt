@@ -50,7 +50,7 @@ class ArrowArtTest {
     }
 
     @Test
-    fun formatsCompactRidingTitleAndBody() {
+    fun formatsCompactRidingTitleAndBottomPinnedTimeLeftBody() {
         val nav = NavData(
             distance = "150 m",
             roadName = "100 Feet Road Indiranagar",
@@ -60,15 +60,17 @@ class ArrowArtTest {
             distanceMeters = 150
         )
 
-        val msg = ArrowArt.formatNotification(nav, compactMode = false)
+        // 22:03 -> 22:18 = 15M LEFT
+        val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("150M LEFT", msg.title)
 
-        val bodyLines = msg.body.trimStart('\n').split("\n")
-        val roadLine = bodyLines[bodyLines.size - 2]
-        val bottomLine = bodyLines.last()
+        val allLines = msg.fullText.split("\n")
+        assertEquals(7, allLines.size)
+        val roadLine = allLines[allLines.size - 2]
+        val bottomLine = allLines.last()
 
         assertTrue("Road '$roadLine' exceeds 12 chars", roadLine.length <= 12)
-        assertEquals("22:18 | 3.4KM", bottomLine)
+        assertEquals("15M LEFT", bottomLine)
     }
 
     @Test
@@ -80,7 +82,7 @@ class ArrowArtTest {
             distanceMeters = 0
         )
 
-        assertEquals("NOW U-TURN", ArrowArt.formatTitle(nav))
+        assertEquals("NOW UTURN", ArrowArt.formatTitle(nav))
     }
 
     @Test
@@ -95,13 +97,13 @@ class ArrowArtTest {
             val sample = NavData("250 m", "MG Rd", direction, exitNumber = 2, distanceMeters = 250)
             val titleLines = ArrowArt.formatTitle(sample).split("\n")
             assertTrue("Expected 1-2 title lines for $direction", titleLines.size in 1..2)
-            assertTrue("Title line too long: $titleLines", titleLines.all { it.length <= 10 })
+            assertTrue("Title line too long: $titleLines", titleLines.all { it.length <= 9 })
         }
     }
 
     @Test
     fun boldBlockArrowsStayWithinBoundsAndUseVerifiedCustomFontGlyphs() {
-        val allowed = setOf(' ', '█', '◢', '◣', '◤', '◥', '▲', '▼', '◎', '→', '┃', 'E', 'X', 'I', 'T', 'N', 'D', '2')
+        val allowed = setOf(' ', '\u3000', '█', '◢', '◣', '◤', '◥', '▲', '▼', '→', 'E', 'X', 'I', 'T', 'N', 'D', '2')
         for (direction in NavDirection.entries) {
             val exitNumber = if (direction == NavDirection.ROUNDABOUT) 2 else null
             val art = ArrowArt.renderArrow(direction, style = ArrowStyle.BOLD_BLOCK, exitNumber = exitNumber)
@@ -111,7 +113,7 @@ class ArrowArtTest {
                 assertTrue("Expected 2-4 lines for $direction", lines.size in 2..4)
             }
             for (line in lines) {
-                assertTrue("Bold line '$line' for $direction exceeds 22 chars", line.length <= 22)
+                assertTrue("Bold line '$line' for $direction exceeds 10 chars", line.length <= 10)
                 assertFalse("Bold line '$line' contains tab", line.contains('\t'))
                 assertEquals("Bold line '$line' has trailing space", line.trimEnd(), line)
                 assertTrue(

@@ -1,5 +1,7 @@
 package com.satvik.mibandnavigator
 
+import java.util.Calendar
+
 enum class ArrowStyle {
     ASCII_4_LINE,
     COMPACT_1_LINE,
@@ -9,13 +11,18 @@ enum class ArrowStyle {
 data class BandMessage(
     val title: String,
     val body: String
-)
+) {
+    val fullText: String
+        get() = if (title.isBlank()) body else "$title\n$body"
+}
 
 object ArrowArt {
     private const val MAX_ASCII_LINE_LENGTH = 10
-    private const val MAX_BOLD_LINE_LENGTH = 22
+    private const val MAX_BOLD_LINE_LENGTH = 10
     private const val MAX_ROAD_LENGTH = 12
-    private const val MAX_TITLE_SINGLE_LINE = 10
+    private const val MAX_TITLE_SINGLE_LINE = 9
+    private const val TARGET_NON_SCROLL_LINES = 7
+    private const val FULL_WIDTH_SPACE = '\u3000'
 
     fun renderArrow(
         direction: NavDirection,
@@ -49,28 +56,46 @@ object ArrowArt {
         }
     }
 
-    fun formatNotification(navData: NavData, compactMode: Boolean): BandMessage =
-        formatNotification(
-            navData = navData,
-            style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE
-        )
+    fun formatNotification(
+        navData: NavData,
+        compactMode: Boolean,
+        nowMinutesOfDay: Int? = currentMinutesOfDay()
+    ): BandMessage = formatNotification(
+        navData = navData,
+        style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE,
+        nowMinutesOfDay = nowMinutesOfDay
+    )
 
-    fun formatNotification(navData: NavData, style: ArrowStyle): BandMessage {
+    fun formatNotification(
+        navData: NavData,
+        style: ArrowStyle,
+        nowMinutesOfDay: Int? = currentMinutesOfDay()
+    ): BandMessage {
         val title = formatTitle(navData)
         val arrowBlock = renderArrow(navData.direction, style, navData.exitNumber)
         val road = truncateRoadName(navData.roadName)
-        val bottomLine = formatBottomLine(navData.eta, navData.totalDistance)
+        val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
+
+        val titleLines = title.split("\n").size
+        val arrowLines = arrowBlock.split("\n").size
+        val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
+
+        val spacerCount = if (style == ArrowStyle.COMPACT_1_LINE) {
+            0
+        } else {
+            (TARGET_NON_SCROLL_LINES - titleLines - arrowLines - footerLines.size).coerceAtLeast(0)
+        }
+        val spacerChar = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
         val bodyParts = buildList {
             add(arrowBlock)
-            if (road.isNotEmpty()) add(road)
-            if (bottomLine.isNotEmpty()) add(bottomLine)
+            repeat(spacerCount) { add(spacerChar) }
+            addAll(footerLines)
         }
 
-        // Leading newline prevents Gadgetbridge from gluing line 1 of the arrow onto "title: "
         return BandMessage(
             title = title,
-            body = "\n" + bodyParts.joinToString("\n")
+            body = bodyParts.joinToString("\n")
         )
     }
 
@@ -110,27 +135,47 @@ object ArrowArt {
         return abbreviated.take(maxLength - 2).trimEnd() + ".."
     }
 
-    fun formatBottomLine(eta: String, totalDistance: String): String {
+    fun formatTimeLeft(eta: String, nowMinutesOfDay: Int? = currentMinutesOfDay()): String {
         val cleanEta = eta.trim()
             .replace('\t', ' ')
             .replace(Regex("\\s+"), " ")
-        val cleanDist = totalDistance.trim()
-            .replace('\t', ' ')
-            .replace(Regex("\\s+"), "")
-            .uppercase()
+        if (cleanEta.isEmpty()) return ""
 
-        val etaPart = when {
-            cleanEta.isEmpty() -> ""
-            cleanEta.startsWith("ETA", ignoreCase = true) -> cleanEta.uppercase()
-            else -> cleanEta.uppercase()
+        val hrMinMatch = Regex("(?i)(\\d+)\\s*(?:hr|hrs|h)\\s*(\\d+)\\s*(?:min|mins|m)").find(cleanEta)
+        if (hrMinMatch != null) {
+            return "${hrMinMatch.groupValues[1]}H ${hrMinMatch.groupValues[2]}M LEFT"
         }
 
-        return when {
-            etaPart.isNotEmpty() && cleanDist.isNotEmpty() -> "$etaPart | $cleanDist"
-            etaPart.isNotEmpty() -> if (etaPart.contains(":")) "ETA $etaPart" else etaPart
-            cleanDist.isNotEmpty() -> cleanDist
-            else -> ""
+        val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)$").find(cleanEta)
+        if (minMatch != null) {
+            return "${minMatch.groupValues[1]}M LEFT"
         }
+
+        val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)
+        if (clockMatch != null && nowMinutesOfDay != null) {
+            val hh = clockMatch.groupValues[1].toIntOrNull()
+            val mm = clockMatch.groupValues[2].toIntOrNull()
+            if (hh != null && mm != null && hh in 0..23 && mm in 0..59) {
+                var diff = (hh * 60 + mm) - nowMinutesOfDay
+                if (diff < 0) diff += 24 * 60
+                return if (diff >= 60) {
+                    "${diff / 60}H ${diff % 60}M LEFT"
+                } else {
+                    "${diff}M LEFT"
+                }
+            }
+        }
+
+        return if (cleanEta.startsWith("ETA", ignoreCase = true)) {
+            cleanEta.uppercase()
+        } else {
+            cleanEta.uppercase()
+        }
+    }
+
+    private fun currentMinutesOfDay(): Int {
+        val cal = Calendar.getInstance()
+        return cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
     }
 
     private fun formatDistanceTag(rawDistance: String, distanceMeters: Int?): String {
@@ -308,27 +353,31 @@ object ArrowArt {
 
     private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
         NavDirection.TURN_LEFT -> listOf(
-            "◢█████",
-            "◥█████"
+            "${FULL_WIDTH_SPACE}◢█",
+            "◢███",
+            "◥███",
+            "${FULL_WIDTH_SPACE}◥█"
         )
         NavDirection.SHARP_LEFT -> listOf(
-            "◢████",
-            "◥████",
-            "█   █"
+            "◢███",
+            "◥███",
+            "█${FULL_WIDTH_SPACE}█"
         )
         NavDirection.TURN_RIGHT -> listOf(
-            "█████◣",
-            "█████◤"
+            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◣",
+            "███◣",
+            "███◤",
+            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◤"
         )
         NavDirection.SHARP_RIGHT -> listOf(
-            "████◣",
-            "████◤",
-            "█   █"
+            "███◣",
+            "███◤",
+            "█${FULL_WIDTH_SPACE}█"
         )
         NavDirection.SLIGHT_LEFT -> listOf(
             "◢██◣",
             "███◤",
-            "  █"
+            "${FULL_WIDTH_SPACE}█"
         )
         NavDirection.SLIGHT_RIGHT -> listOf(
             "◢██◣",
@@ -336,60 +385,60 @@ object ArrowArt {
             "█"
         )
         NavDirection.STRAIGHT -> listOf(
-            " ▲",
+            "${FULL_WIDTH_SPACE}▲",
             "◢█◣",
-            " █"
+            "${FULL_WIDTH_SPACE}█"
         )
         NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
             "◢██◣",
-            "█  █",
-            "▼  █"
+            "█${FULL_WIDTH_SPACE}█",
+            "▼${FULL_WIDTH_SPACE}█"
         )
         NavDirection.U_TURN_RIGHT -> listOf(
             "◢██◣",
-            "█  █",
-            "█  ▼"
+            "█${FULL_WIDTH_SPACE}█",
+            "█${FULL_WIDTH_SPACE}▼"
         )
         NavDirection.ROUNDABOUT -> listOf(
             "◢█◣",
-            "█ █→",
+            "█${FULL_WIDTH_SPACE}█→",
             "◥█◤",
-            if (exitNumber != null) "EXIT $exitNumber" else " █"
+            if (exitNumber != null) "EX $exitNumber" else "${FULL_WIDTH_SPACE}█"
         )
         NavDirection.MERGE -> listOf(
-            " ▲",
+            "${FULL_WIDTH_SPACE}▲",
             "◢█◣",
-            "◢ █ ◣"
+            "◢${FULL_WIDTH_SPACE}◣"
         )
         NavDirection.KEEP_LEFT -> listOf(
             "▲",
             "◢█◣",
-            "█ █"
+            "█${FULL_WIDTH_SPACE}█"
         )
         NavDirection.KEEP_RIGHT -> listOf(
             "▲",
             "◢█◣",
-            "█ █"
+            "█${FULL_WIDTH_SPACE}█"
         )
         NavDirection.RAMP_LEFT -> listOf(
-            "◢███",
-            "◥███",
-            "▲  █"
+            "◢██",
+            "◥██",
+            "▲${FULL_WIDTH_SPACE}█"
         )
         NavDirection.RAMP_RIGHT -> listOf(
-            "███◣",
-            "███◤",
-            "█  ▲"
+            "██◣",
+            "██◤",
+            "█${FULL_WIDTH_SPACE}▲"
         )
         NavDirection.FLYOVER -> listOf(
-            " ▲",
+            "${FULL_WIDTH_SPACE}▲",
             "◢█◣",
             "◢███◣"
         )
         NavDirection.ARRIVE -> listOf(
-            "█████",
-            "█END█",
-            "█████"
+            "███",
+            "END",
+            "███"
         )
         NavDirection.UNKNOWN -> listOf(
             "▲",

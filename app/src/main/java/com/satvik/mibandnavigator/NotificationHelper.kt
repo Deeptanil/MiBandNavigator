@@ -38,12 +38,13 @@ class NotificationHelper(private val context: Context) {
             else -> ArrowStyle.ASCII_4_LINE
         }
         val message = ArrowArt.formatNotification(navData, style = style)
+        val fullText = message.fullText
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle(message.title)
-            .setContentText(message.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message.body))
+            .setContentTitle(" ")
+            .setContentText(fullText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(fullText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setOnlyAlertOnce(!alert)

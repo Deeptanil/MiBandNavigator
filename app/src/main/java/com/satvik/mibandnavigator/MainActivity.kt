@@ -692,7 +692,7 @@ fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "${message.title}:${message.body}",
+                        text = message.fullText,
                         color = Color.White,
                         fontSize = 12.sp,
                         lineHeight = 14.sp,
@@ -728,7 +728,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
