@@ -6,11 +6,12 @@
 
 ### Seamless Google Maps turn-by-turn navigation for Xiaomi & Amazfit smart bands
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/satvikpandurangi/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.1.0-success?style=flat)](https://github.com/satvikpandurangi/MiBandNavigator/releases/tag/v1.1.0)
-[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/satvikpandurangi/MiBandNavigator)
-[![Stars](https://img.shields.io/github/stars/satvikpandurangi/MiBandNavigator?style=flat)](https://github.com/satvikpandurangi/MiBandNavigator/stargazers)
-[![Open Source](https://img.shields.io/badge/Open%20Source-100%25-blue?style=flat)](https://github.com/satvikpandurangi/MiBandNavigator)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
+[![Release](https://img.shields.io/badge/Release-v1.2.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
+[![Open Source](https://img.shields.io/badge/Open%20Source-100%25-blue?style=flat)](https://github.com/Deeptanil/MiBandNavigator)
+
+*Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator), tailored for **Mi Smart Band 5** + **Gadgetbridge** (`com.deeptanil.mibandnavigator`).*
 
 </div>
 
@@ -26,15 +27,12 @@ Most legacy smart bands lack native map integration or turn-by-turn navigation s
 
 ## ✨ Features
 
-- **Smart Background Engine** — An optimized `NotificationListenerService` that filters and hijacks Google Maps notification streams without a direct BLE connection or excess battery drain
-- **Hardware-Optimized UI Modes**
-  - Arrow Animation — animated on-screen arrows for upcoming turns
-  - Compact Notifications — shorter text formats for small band screens
-  - Visual Progress Bars — real-time distance tracking visualizer
-- **UX Throttling** — smart vibration controls to avoid excessive buzzing during rapid map updates
-- **Connection-Aware Delivery** — navigation alerts are emitted only while a supported Mi Band or Amazfit Band is actively connected over Bluetooth LE
-- **Real-Time Navigation Sync** — every changed Maps payload is forwarded immediately, while distance and ETA refreshes stay silent and only new maneuvers vibrate
-- **Modern Android UI** — Jetpack Compose interface with custom Canvas-drawn icons, live notification previews, and a built-in setup guide
+- **Pure-ASCII Mi Band 5 Arrows (`ArrowArt.kt`)** — 100% pure ASCII (`< 11` chars/line, no Unicode emojis or glyphs that render as boxes on stock Mi Band 5 firmware), with a toggle between **Big 4-line Arrow mode** and **Compact 1-line mode**.
+- **Versatile Maneuver Support** — `TURN_LEFT/RIGHT`, `SHARP_LEFT/RIGHT`, `SLIGHT_LEFT/RIGHT`, `STRAIGHT`, `U_TURN` (left/right), `ROUNDABOUT` (with `EXIT N`), `MERGE`, `KEEP_LEFT/RIGHT`, `FLYOVER`, `RAMP_LEFT/RIGHT`, and `ARRIVE`.
+- **Compact Riding Layout** — Uppercase title (`150M  LEFT`, `NOW   U-TURN`), ASCII arrow block, smartly abbreviated road name (`<= 16` chars, e.g. `NH 44`, `MG Rd`, `100 Feet Rd`), and optional `ETA | KM` footer.
+- **Anti-Spam Threshold Alerting** — Alerts only on maneuver/road changes or when crossing `500m`, `200m`, `50m`, and `NOW` with `25m` GPS-jitter hysteresis and a `4s` cooldown, plus an optional **Live Distance Updates** toggle for silent `50m`/`5s` refreshes.
+- **Connection-Aware Delivery** — Navigation alerts are emitted on `nav_channel` (`CATEGORY_NAVIGATION`) only while a supported band is connected over BLE.
+- **In-App Preview & Test Bench** — Narrow Mi Smart Band 5–proportioned preview frame with maneuver cycling and direct `nav_channel` test alerts.
 
 ## ⚙️ System Architecture / Workflow
 
@@ -51,7 +49,7 @@ Parser (extracts distance & direction data)
 Formatter (ASCII arrows / compact text / progress bar)
         │
         ▼
-Zepp Life / Zepp (forwards alert via BLE)
+Gadgetbridge / Zepp Life / Zepp (forwards `nav_channel` via BLE)
         │
         ▼
 Mi Band / Amazfit Display
@@ -85,19 +83,19 @@ MiBandNavigator/
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/satvikpandurangi/MiBandNavigator.git
+   git clone https://github.com/Deeptanil/MiBandNavigator.git
    ```
-2. Open the project in Android Studio.
-3. Build and install the app on your Android device via Gradle or Android Studio's Run button.
+2. Open the project in Android Studio (or run `./gradlew test assembleRelease`).
+3. Releases are built automatically via GitHub Actions (`.github/workflows/release.yml`) whenever `versionCode` in `app/build.gradle.kts` is incremented.
 
 ## 📱 Usage
 
-1. **Install & open Zepp Life or Zepp** — ensure it's connected to your band and running in the background.
+1. **Install & open Gadgetbridge (or Zepp Life / Zepp)** — ensure it's connected to your Mi Smart Band 5 and running in the background.
 2. **Allow Nearby Devices and Notifications** — accept the Android permission prompts when the app first opens.
 3. **Enable Notification Access** — tap **Grant Notification Access** in MiBand Navigator and enable the service.
-4. **Configure notification forwarding** — in Zepp Life / Zepp → Notification → App Alerts, enable "MiBand Navigator."
-5. **Disable Battery Optimization** — for both this app and Zepp Life / Zepp, to keep them alive in the background.
-6. **Connect your band and start navigation** — alerts are sent only while a supported band is connected and Google Maps has an active route. Distance and ETA updates refresh silently; a new maneuver triggers vibration.
+4. **Allowlist `com.deeptanil.mibandnavigator`** — in Gadgetbridge (or Zepp Life → App Alerts), enable notifications for **MiBand Navigator**. *(To silence band vibration, set Gadgetbridge's notification vibration for this app to None.)*
+5. **Disable Battery Optimization** — for both this app and Gadgetbridge / Zepp, to keep them alive in the background.
+6. **Test & Ride** — use the in-app **Mi Band 5 Preview & Test Bench** to verify wrapping, then start navigation in Google Maps.
 
 ## 🔐 Permissions & Privacy
 
@@ -144,4 +142,4 @@ Whether you want to use this code as a base for your own wearable projects, or y
 Feel free to open an Issue, submit a Pull Request, or just fork the repo to experiment.
 
 ---
-> *Engineered by Satvik — Built for the Xiaomi wearable ecosystem.*
+> *Originally engineered by Satvik ([satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator)) — customized for Mi Band 5 & Gadgetbridge by Deeptanil.*
