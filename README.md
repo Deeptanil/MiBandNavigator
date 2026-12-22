@@ -7,7 +7,7 @@
 ### Seamless Google Maps turn-by-turn navigation for Xiaomi & Amazfit smart bands
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.3.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.3.1-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 [![Open Source](https://img.shields.io/badge/Open%20Source-100%25-blue?style=flat)](https://github.com/Deeptanil/MiBandNavigator)
 
