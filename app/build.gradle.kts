@@ -22,10 +22,10 @@ android {
 
     defaultConfig {
         applicationId = "com.deeptanil.mibandnavigator"
-        minSdk = 26
+        minSdk = 23
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.3.1"
+        versionCode = 7
+        versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,6 +44,9 @@ android {
                         ?: keystoreProps.getProperty("keyAlias")
                     keyPassword = System.getenv("KEY_PASSWORD")
                         ?: keystoreProps.getProperty("keyPassword")
+                    enableV1Signing = true
+                    enableV2Signing = true
+                    enableV3Signing = true
                 }
             }
         }

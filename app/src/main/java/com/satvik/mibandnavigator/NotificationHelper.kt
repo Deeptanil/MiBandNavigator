@@ -3,6 +3,7 @@ package com.satvik.mibandnavigator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 
 class NotificationHelper(private val context: Context) {
@@ -18,12 +19,14 @@ class NotificationHelper(private val context: Context) {
     }
 
     private fun createChannel() {
-        val channel = NotificationChannel(
-            channelId,
-            "Mi Band Alerts",
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply { description = "Sends turn-by-turn alerts to Gadgetbridge / Zepp" }
-        notificationManager.createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "Mi Band Alerts",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply { description = "Sends turn-by-turn alerts to Gadgetbridge / Zepp" }
+            notificationManager.createNotificationChannel(channel)
+        }
     }
 
     fun sendToBand(navData: NavData, alert: Boolean = true) {
