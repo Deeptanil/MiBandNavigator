@@ -186,210 +186,176 @@ object ArrowArt {
 
     private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
         NavDirection.TURN_LEFT -> listOf(
-            "  /",
-            "<=====",
-            "  \\",
-            "   |"
+            "/====",
+            "<====",
+            "\\===="
         )
         NavDirection.SHARP_LEFT -> listOf(
-            "  /",
-            "<====",
-            " \\  |",
-            "  \\ |"
+            "/===",
+            "<===",
+            "\\  |"
         )
         NavDirection.TURN_RIGHT -> listOf(
-            "   \\",
-            "=====>",
-            "   /",
-            "  |"
+            "====\\",
+            "====>",
+            "====/"
         )
         NavDirection.SHARP_RIGHT -> listOf(
-            "   \\",
-            "====>",
-            "|  /",
-            "| /"
+            "===\\",
+            "===>",
+            "|  /"
         )
         NavDirection.SLIGHT_LEFT -> listOf(
-            "^\\",
-            "| \\",
-            "   \\",
-            "   |"
+            "/^^",
+            "/ |",
+            "  |"
         )
         NavDirection.SLIGHT_RIGHT -> listOf(
-            "  /^",
-            " / |",
-            "/",
+            "^^\\",
+            "| \\",
             "|"
         )
         NavDirection.STRAIGHT -> listOf(
-            "  ^",
-            " /|\\",
-            "  |",
-            "  |"
-        )
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
-            " /--\\",
-            "|   |",
-            "\\/  |",
-            "    |"
-        )
-        NavDirection.U_TURN_RIGHT -> listOf(
-            " /--\\",
-            "|   |",
-            "|  \\/",
-            "|"
-        )
-        NavDirection.ROUNDABOUT -> listOf(
-            " /-\\",
-            "|   |->",
-            " \\-/",
-            if (exitNumber != null) "EXIT $exitNumber" else "  |"
-        )
-        NavDirection.MERGE -> listOf(
-            "  ^",
-            " /|\\",
-            "/ | \\",
-            "  |"
-        )
-        NavDirection.KEEP_LEFT -> listOf(
-            " ^",
-            "/|",
-            " | \\",
+            "/^\\",
+            " |",
             " |"
         )
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
+            "/--\\",
+            "|  |",
+            "\\/ |"
+        )
+        NavDirection.U_TURN_RIGHT -> listOf(
+            "/--\\",
+            "|  |",
+            "| \\/"
+        )
+        NavDirection.ROUNDABOUT -> listOf(
+            "/-\\",
+            "| |->",
+            "\\-/",
+            if (exitNumber != null) "EXIT $exitNumber" else " |"
+        )
+        NavDirection.MERGE -> listOf(
+            " ^",
+            "/|\\",
+            "| |"
+        )
+        NavDirection.KEEP_LEFT -> listOf(
+            "/^",
+            "| \\",
+            "| |"
+        )
         NavDirection.KEEP_RIGHT -> listOf(
-            "  ^",
-            "  |\\",
-            " / |",
-            "   |"
+            "^\\",
+            "/ |",
+            "| |"
         )
         NavDirection.RAMP_LEFT -> listOf(
             "<==",
-            "  \\ |",
-            "   \\|",
-            "    |"
+            "| \\",
+            "| |"
         )
         NavDirection.RAMP_RIGHT -> listOf(
-            "  ==>",
-            "| /",
-            "|/",
-            "|"
+            "==>",
+            "/ |",
+            "| |"
         )
         NavDirection.FLYOVER -> listOf(
-            "  ^",
-            " / \\",
-            "/===\\",
-            "  |"
+            " ^",
+            "/^\\",
+            "| |"
         )
         NavDirection.ARRIVE -> listOf(
             "[===]",
             "|END|",
-            "[===]",
-            "  |"
+            "[===]"
         )
         NavDirection.UNKNOWN -> listOf(
-            "  ^",
-            "  |",
-            "  |"
+            " ^",
+            " |"
         )
     }
 
     private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
         NavDirection.TURN_LEFT -> listOf(
-            "    ◢█",
             "◢█████",
-            "◥█████",
-            "    ◥█"
+            "◥█████"
         )
         NavDirection.SHARP_LEFT -> listOf(
-            "    ◢█",
             "◢████",
-            "◥█   █",
-            "     █"
+            "◥████",
+            "█   █"
         )
         NavDirection.TURN_RIGHT -> listOf(
-            "                █◣",
             "█████◣",
-            "█████◤",
-            "                █◤"
+            "█████◤"
         )
         NavDirection.SHARP_RIGHT -> listOf(
-            "          █◣",
-            "   ████◣",
-            "█     █◤",
-            "█"
+            "████◣",
+            "████◤",
+            "█   █"
         )
         NavDirection.SLIGHT_LEFT -> listOf(
             "◢██◣",
-            "████",
-            "  ◥██",
-            "    █"
+            "███◤",
+            "  █"
         )
         NavDirection.SLIGHT_RIGHT -> listOf(
-            "      ◢██◣",
-            "      ████",
-            "  ◢██◤",
+            "◢██◣",
+            "◥███",
             "█"
         )
         NavDirection.STRAIGHT -> listOf(
-            "    ▲",
-            "  ◢█◣",
-            "◢███◣",
-            "    █"
+            " ▲",
+            "◢█◣",
+            " █"
         )
         NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
-            "◢███◣",
-            "█    █",
-            "▼    █",
-            "     █"
+            "◢██◣",
+            "█  █",
+            "▼  █"
         )
         NavDirection.U_TURN_RIGHT -> listOf(
-            "◢███◣",
-            "█    █",
-            "█    ▼",
-            "█"
+            "◢██◣",
+            "█  █",
+            "█  ▼"
         )
         NavDirection.ROUNDABOUT -> listOf(
-            " ◢█◣",
-            " █ █→",
-            " ◥█◤",
-            if (exitNumber != null) "EXIT $exitNumber" else "  █"
+            "◢█◣",
+            "█ █→",
+            "◥█◤",
+            if (exitNumber != null) "EXIT $exitNumber" else " █"
         )
         NavDirection.MERGE -> listOf(
-            "    ▲",
-            "  ◢█◣",
-            "◢ █ ◣",
-            "    █"
+            " ▲",
+            "◢█◣",
+            "◢ █ ◣"
         )
         NavDirection.KEEP_LEFT -> listOf(
-            "  ▲",
-            "◢█",
-            "  █◣",
-            "  █"
+            "▲",
+            "◢█◣",
+            "█ █"
         )
         NavDirection.KEEP_RIGHT -> listOf(
-            "    ▲",
-            "    █◣",
-            "  ◢█",
-            "    █"
+            "▲",
+            "◢█◣",
+            "█ █"
         )
         NavDirection.RAMP_LEFT -> listOf(
-            "◢█",
-            "◥██◣",
-            "     █",
-            "     █"
+            "◢███",
+            "◥███",
+            "▲  █"
         )
         NavDirection.RAMP_RIGHT -> listOf(
-            "     █◣",
-            "◢██◤",
-            "█",
-            "█"
+            "███◣",
+            "███◤",
+            "█  ▲"
         )
         NavDirection.FLYOVER -> listOf(
-            "    ▲",
-            "  ◢█◣",
-            "◢███◣",
-            "    █"
+            " ▲",
+            "◢█◣",
+            "◢███◣"
         )
         NavDirection.ARRIVE -> listOf(
             "█████",
@@ -397,9 +363,8 @@ object ArrowArt {
             "█████"
         )
         NavDirection.UNKNOWN -> listOf(
-            "  ▲",
-            "  █",
-            "  █"
+            "▲",
+            "█"
         )
     }
 }

@@ -17,8 +17,8 @@ class ArrowArtTest {
 
                 if (!compact && direction != NavDirection.UNKNOWN) {
                     assertTrue(
-                        "Expected 3-4 lines for $direction, got ${lines.size}",
-                        lines.size in 3..4
+                        "Expected 2-4 lines for $direction, got ${lines.size}",
+                        lines.size in 2..4
                     )
                 } else if (compact) {
                     assertEquals(1, lines.size)
@@ -92,7 +92,7 @@ class ArrowArtTest {
             val lines = art.split("\n")
 
             if (direction != NavDirection.UNKNOWN) {
-                assertTrue("Expected 3-4 lines for $direction", lines.size in 3..4)
+                assertTrue("Expected 2-4 lines for $direction", lines.size in 2..4)
             }
             for (line in lines) {
                 assertTrue("Bold line '$line' for $direction exceeds 22 chars", line.length <= 22)
