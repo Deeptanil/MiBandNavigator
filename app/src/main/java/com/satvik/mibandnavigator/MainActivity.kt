@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.launch
 
 // Core color theme
 val SlateBackground = Color(0xFF0F172A)
@@ -94,7 +95,76 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainAppController() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableIntStateOf(0) }
+    var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var isDownloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val update = AppUpdater.checkForUpdate(context)
+        if (update != null) {
+            availableUpdate = update
+            showUpdateDialog = true
+            AppUpdater.notifyUpdateAvailable(context, update)
+        }
+    }
+
+    if (showUpdateDialog && availableUpdate != null) {
+        val update = availableUpdate!!
+        AlertDialog(
+            onDismissRequest = { if (!isDownloading) showUpdateDialog = false },
+            title = { Text("Update Available: v${update.versionName}") },
+            text = {
+                Column {
+                    Text("Build ${update.buildCode} is ready to install.")
+                    if (isDownloading) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LinearProgressIndicator(
+                            progress = { downloadProgress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (updateError != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(updateError!!, color = Color(0xFFF87171), fontSize = 12.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !isDownloading,
+                    onClick = {
+                        isDownloading = true
+                        updateError = null
+                        scope.launch {
+                            val ok = AppUpdater.downloadAndInstall(context, update) { p ->
+                                downloadProgress = p
+                            }
+                            isDownloading = false
+                            if (!ok) {
+                                updateError = "Download failed. Try again."
+                            } else {
+                                showUpdateDialog = false
+                            }
+                        }
+                    }
+                ) {
+                    Text(if (isDownloading) "Downloading..." else "Update Now")
+                }
+            },
+            dismissButton = {
+                if (!isDownloading) {
+                    TextButton(onClick = { showUpdateDialog = false }) {
+                        Text("Later")
+                    }
+                }
+            }
+        )
+    }
 
     Scaffold(
         bottomBar = { AppNavigationBar(selectedTab) { selectedTab = it } }
@@ -103,7 +173,12 @@ fun MainAppController() {
             when (selectedTab) {
                 0 -> NavigateScreen()
                 1 -> SetupScreen()
-                2 -> SettingsScreen()
+                2 -> SettingsScreen(
+                    onUpdateFound = { update ->
+                        availableUpdate = update
+                        showUpdateDialog = true
+                    }
+                )
             }
         }
     }
@@ -388,9 +463,12 @@ fun CompatibleDevicesSection() {
 // SCREEN 3: SETTINGS
 // ==========================================
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val sharedPrefs = context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var updateStatus by remember { mutableStateOf<String?>(null) }
 
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var compactEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
@@ -458,6 +536,44 @@ fun SettingsScreen() {
             }
         }
 
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("APP UPDATES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Check for Updates", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text(
+                            updateStatus ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
+                            fontSize = 12.sp,
+                            color = TextGray
+                        )
+                    }
+                    Button(
+                        enabled = !checkingUpdate,
+                        onClick = {
+                            checkingUpdate = true
+                            updateStatus = "Checking GitHub Releases..."
+                            scope.launch {
+                                val update = AppUpdater.checkForUpdate(context)
+                                checkingUpdate = false
+                                if (update != null) {
+                                    updateStatus = "Update v${update.versionName} available"
+                                    AppUpdater.notifyUpdateAvailable(context, update)
+                                    onUpdateFound(update)
+                                } else {
+                                    updateStatus = "You're on the latest version"
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                    ) {
+                        Text(if (checkingUpdate) "..." else "Check", color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
 
         Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
@@ -475,6 +591,44 @@ fun SettingsScreen() {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("APP UPDATES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Check for Updates", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text(
+                            updateStatus ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
+                            fontSize = 12.sp,
+                            color = TextGray
+                        )
+                    }
+                    Button(
+                        enabled = !checkingUpdate,
+                        onClick = {
+                            checkingUpdate = true
+                            updateStatus = "Checking GitHub Releases..."
+                            scope.launch {
+                                val update = AppUpdater.checkForUpdate(context)
+                                checkingUpdate = false
+                                if (update != null) {
+                                    updateStatus = "Update v${update.versionName} available"
+                                    AppUpdater.notifyUpdateAvailable(context, update)
+                                    onUpdateFound(update)
+                                } else {
+                                    updateStatus = "You're on the latest version"
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                    ) {
+                        Text(if (checkingUpdate) "..." else "Check", color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
 
@@ -574,7 +728,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.3.6", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
