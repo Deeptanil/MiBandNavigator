@@ -258,191 +258,101 @@ object ArrowArt {
         NavDirection.UNKNOWN -> "---"
     }
 
-    private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
-        NavDirection.TURN_LEFT -> listOf(
-            "/====",
-            "<====",
-            "\\===="
-        )
-        NavDirection.SHARP_LEFT -> listOf(
-            "/===",
-            "<===",
-            "\\  |"
-        )
-        NavDirection.TURN_RIGHT -> listOf(
-            "====\\",
-            "====>",
-            "====/"
-        )
-        NavDirection.SHARP_RIGHT -> listOf(
-            "===\\",
-            "===>",
-            "|  /"
-        )
-        NavDirection.SLIGHT_LEFT -> listOf(
-            "/^^",
-            "/ |",
-            "  |"
-        )
-        NavDirection.SLIGHT_RIGHT -> listOf(
-            "^^\\",
-            "| \\",
-            "|"
-        )
-        NavDirection.STRAIGHT -> listOf(
-            "/^\\",
-            " |",
-            " |"
-        )
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
-            "/--\\",
-            "|  |",
-            "\\/ |"
-        )
-        NavDirection.U_TURN_RIGHT -> listOf(
-            "/--\\",
-            "|  |",
-            "| \\/"
-        )
-        NavDirection.ROUNDABOUT -> listOf(
-            "/-\\",
-            "| |->",
-            "\\-/",
-            if (exitNumber != null) "EXIT $exitNumber" else " |"
-        )
-        NavDirection.MERGE -> listOf(
-            " ^",
-            "/|\\",
-            "| |"
-        )
-        NavDirection.KEEP_LEFT -> listOf(
-            "/^",
-            "| \\",
-            "| |"
-        )
-        NavDirection.KEEP_RIGHT -> listOf(
-            "^\\",
-            "/ |",
-            "| |"
-        )
-        NavDirection.RAMP_LEFT -> listOf(
-            "<==",
-            "| \\",
-            "| |"
-        )
-        NavDirection.RAMP_RIGHT -> listOf(
-            "==>",
-            "/ |",
-            "| |"
-        )
-        NavDirection.FLYOVER -> listOf(
-            " ^",
-            "/^\\",
-            "| |"
-        )
-        NavDirection.ARRIVE -> listOf(
-            "[===]",
-            "|END|",
-            "[===]"
-        )
-        NavDirection.UNKNOWN -> listOf(
-            " ^",
-            " |"
-        )
+    private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> {
+        val leftArrow = listOf("/====", "<====", "\\====")
+        val rightArrow = listOf("====\\", "====>", "====/")
+        val upArrow = listOf("/^\\", " |", " |")
+
+        return when (direction) {
+            NavDirection.TURN_LEFT,
+            NavDirection.SHARP_LEFT,
+            NavDirection.KEEP_LEFT,
+            NavDirection.RAMP_LEFT,
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT -> leftArrow
+
+            NavDirection.TURN_RIGHT,
+            NavDirection.SHARP_RIGHT,
+            NavDirection.KEEP_RIGHT,
+            NavDirection.RAMP_RIGHT,
+            NavDirection.U_TURN_RIGHT -> rightArrow
+
+            NavDirection.STRAIGHT,
+            NavDirection.FLYOVER,
+            NavDirection.MERGE -> upArrow
+
+            NavDirection.SLIGHT_LEFT -> listOf("/^^", "/ |", "  |")
+            NavDirection.SLIGHT_RIGHT -> listOf("^^\\", "| \\", "|")
+            NavDirection.ROUNDABOUT -> listOf(
+                "/-\\",
+                "| |->",
+                "\\-/",
+                if (exitNumber != null) "EXIT $exitNumber" else " |"
+            )
+            NavDirection.ARRIVE -> listOf("[===]", "|END|", "[===]")
+            NavDirection.UNKNOWN -> listOf(" ^", " |")
+        }
     }
 
-    private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
-        NavDirection.TURN_LEFT -> listOf(
+    private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> {
+        val leftArrow = listOf(
             "${FULL_WIDTH_SPACE}◢█",
             "◢███",
             "◥███",
             "${FULL_WIDTH_SPACE}◥█"
         )
-        NavDirection.SHARP_LEFT -> listOf(
-            "◢███",
-            "◥███",
-            "█${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.TURN_RIGHT -> listOf(
+        val rightArrow = listOf(
             "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◣",
             "███◣",
             "███◤",
             "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◤"
         )
-        NavDirection.SHARP_RIGHT -> listOf(
-            "███◣",
-            "███◤",
-            "█${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.SLIGHT_LEFT -> listOf(
-            "◢██◣",
-            "███◤",
-            "${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.SLIGHT_RIGHT -> listOf(
-            "◢██◣",
-            "◥███",
-            "█"
-        )
-        NavDirection.STRAIGHT -> listOf(
+        val upArrow = listOf(
             "${FULL_WIDTH_SPACE}▲",
             "◢█◣",
             "${FULL_WIDTH_SPACE}█"
         )
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
-            "◢██◣",
-            "█${FULL_WIDTH_SPACE}█",
-            "▼${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.U_TURN_RIGHT -> listOf(
-            "◢██◣",
-            "█${FULL_WIDTH_SPACE}█",
-            "█${FULL_WIDTH_SPACE}▼"
-        )
-        NavDirection.ROUNDABOUT -> listOf(
-            "◢█◣",
-            "█${FULL_WIDTH_SPACE}█→",
-            "◥█◤",
-            if (exitNumber != null) "EX $exitNumber" else "${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.MERGE -> listOf(
-            "${FULL_WIDTH_SPACE}▲",
-            "◢█◣",
-            "◢${FULL_WIDTH_SPACE}◣"
-        )
-        NavDirection.KEEP_LEFT -> listOf(
-            "▲",
-            "◢█◣",
-            "█${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.KEEP_RIGHT -> listOf(
-            "▲",
-            "◢█◣",
-            "█${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.RAMP_LEFT -> listOf(
-            "◢██",
-            "◥██",
-            "▲${FULL_WIDTH_SPACE}█"
-        )
-        NavDirection.RAMP_RIGHT -> listOf(
-            "██◣",
-            "██◤",
-            "█${FULL_WIDTH_SPACE}▲"
-        )
-        NavDirection.FLYOVER -> listOf(
-            "${FULL_WIDTH_SPACE}▲",
-            "◢█◣",
-            "◢███◣"
-        )
-        NavDirection.ARRIVE -> listOf(
-            "███",
-            "END",
-            "███"
-        )
-        NavDirection.UNKNOWN -> listOf(
-            "▲",
-            "█"
-        )
+
+        return when (direction) {
+            NavDirection.TURN_LEFT,
+            NavDirection.SHARP_LEFT,
+            NavDirection.KEEP_LEFT,
+            NavDirection.RAMP_LEFT,
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT -> leftArrow
+
+            NavDirection.TURN_RIGHT,
+            NavDirection.SHARP_RIGHT,
+            NavDirection.KEEP_RIGHT,
+            NavDirection.RAMP_RIGHT,
+            NavDirection.U_TURN_RIGHT -> rightArrow
+
+            NavDirection.STRAIGHT,
+            NavDirection.FLYOVER,
+            NavDirection.MERGE -> upArrow
+
+            NavDirection.SLIGHT_LEFT -> listOf(
+                "◢██◣",
+                "███◤",
+                "${FULL_WIDTH_SPACE}█"
+            )
+            NavDirection.SLIGHT_RIGHT -> listOf(
+                "◢██◣",
+                "◥███",
+                "█"
+            )
+            NavDirection.ROUNDABOUT -> listOf(
+                "◢█◣",
+                "█${FULL_WIDTH_SPACE}█→",
+                "◥█◤",
+                if (exitNumber != null) "EX $exitNumber" else "${FULL_WIDTH_SPACE}█"
+            )
+            NavDirection.ARRIVE -> listOf(
+                "███",
+                "END",
+                "███"
+            )
+            NavDirection.UNKNOWN -> listOf("▲", "█")
+        }
     }
 }
