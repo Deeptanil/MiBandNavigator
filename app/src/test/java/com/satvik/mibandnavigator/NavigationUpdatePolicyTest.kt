@@ -89,4 +89,18 @@ class NavigationUpdatePolicyTest {
         // Once cooldown elapses at t=5500ms, 500m threshold fires
         assertTrue(policy.evaluate(baseTurn.copy(distance = "470 m", distanceMeters = 470), nowMs = 5_500L).shouldNotify)
     }
+
+    @Test
+    fun liveDistanceUpdatesEmitSilentRefreshesWithoutBuzzing() {
+        val policy = NavigationUpdatePolicy()
+        assertTrue(policy.evaluate(baseTurn.copy(distance = "450 m", distanceMeters = 450), nowMs = 0L, liveDistanceUpdates = true).shouldNotify)
+
+        // Small 10m tick < 5s is suppressed
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "440 m", distanceMeters = 440), nowMs = 2_000L, liveDistanceUpdates = true).shouldNotify)
+
+        // >= 50m drop triggers silent live update
+        val liveTick = policy.evaluate(baseTurn.copy(distance = "390 m", distanceMeters = 390), nowMs = 3_000L, liveDistanceUpdates = true)
+        assertTrue(liveTick.shouldNotify)
+        assertFalse(liveTick.shouldAlert)
+    }
 }

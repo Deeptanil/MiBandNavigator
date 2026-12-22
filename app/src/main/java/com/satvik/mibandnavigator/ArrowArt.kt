@@ -133,6 +133,9 @@ object ArrowArt {
         NavDirection.MERGE -> "MERGE"
         NavDirection.KEEP_LEFT -> "KEEP L"
         NavDirection.KEEP_RIGHT -> "KEEP R"
+        NavDirection.RAMP_LEFT -> "RAMP L"
+        NavDirection.RAMP_RIGHT -> "RAMP R"
+        NavDirection.FLYOVER -> "FLYOVER"
         NavDirection.ARRIVE -> "ARRIVE"
         NavDirection.UNKNOWN -> "NAV"
     }
@@ -151,6 +154,9 @@ object ArrowArt {
         NavDirection.MERGE -> "/|\\"
         NavDirection.KEEP_LEFT -> "<|"
         NavDirection.KEEP_RIGHT -> "|>"
+        NavDirection.RAMP_LEFT -> "<=|"
+        NavDirection.RAMP_RIGHT -> "|=>"
+        NavDirection.FLYOVER -> "/^\\"
         NavDirection.ARRIVE -> "[END]"
         NavDirection.UNKNOWN -> "---"
     }
@@ -233,6 +239,24 @@ object ArrowArt {
             "  |\\",
             " / |",
             "   |"
+        )
+        NavDirection.RAMP_LEFT -> listOf(
+            "<==",
+            "  \\ |",
+            "   \\|",
+            "    |"
+        )
+        NavDirection.RAMP_RIGHT -> listOf(
+            "  ==>",
+            "| /",
+            "|/",
+            "|"
+        )
+        NavDirection.FLYOVER -> listOf(
+            "  ^",
+            " / \\",
+            "/===\\",
+            "  |"
         )
         NavDirection.ARRIVE -> listOf(
             "[===]",

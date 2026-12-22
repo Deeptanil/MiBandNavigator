@@ -144,6 +144,7 @@ class NavigationService : NotificationListenerService() {
         val extras = sbn.notification.extras
         val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
+        val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", false)
 
         val title = extras.getCharSequence("android.title")?.toString() ?: ""
         val text = extras.getCharSequence("android.text")?.toString() ?: ""
@@ -162,7 +163,8 @@ class NavigationService : NotificationListenerService() {
         val decision = updatePolicy.evaluate(
             current = cleanData,
             nowMs = System.currentTimeMillis(),
-            vibrationEnabled = isVibrationEnabled
+            vibrationEnabled = isVibrationEnabled,
+            liveDistanceUpdates = isLiveDistanceEnabled
         )
         if (!decision.shouldNotify) return
 

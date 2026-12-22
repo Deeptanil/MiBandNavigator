@@ -46,8 +46,14 @@ class NavigationParserTest {
 
         val flyover = parser.parseMapsData("1.2 km", "Take the flyover onto Outer Ring Rd", "", null)
         assertEquals("Outer Ring Rd", flyover.roadName)
-        assertEquals(NavDirection.STRAIGHT, flyover.direction)
+        assertEquals(NavDirection.FLYOVER, flyover.direction)
         assertEquals(1200, flyover.distanceMeters)
+
+        val rampLeft = parser.parseMapsData("250 m", "Take the ramp on the left onto NH 44", "", null)
+        assertEquals(NavDirection.RAMP_LEFT, rampLeft.direction)
+
+        val rampRight = parser.parseMapsData("250 m", "Take exit right onto Airport Rd", "", null)
+        assertEquals(NavDirection.RAMP_RIGHT, rampRight.direction)
 
         val toward = parser.parseMapsData("300 m", "Toward Silk Board Flyover", "", null)
         assertEquals("Silk Board Flyover", toward.roadName)

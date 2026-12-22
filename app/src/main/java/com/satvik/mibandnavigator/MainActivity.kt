@@ -394,6 +394,7 @@ fun SettingsScreen() {
 
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var compactEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
+    var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
     fun saveBool(key: String, value: Boolean) {
@@ -420,6 +421,14 @@ fun SettingsScreen() {
                         Text("1-line ASCII arrow instead of 4-line block", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = compactEnabled, onCheckedChange = { compactEnabled = it; saveBool("compact_mode", it) })
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Live Distance Updates", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Silent 50m/5s distance refreshes between turns", fontSize = 12.sp, color = TextGray)
+                    }
+                    Switch(checked = liveDistanceEnabled, onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) })
                 }
             }
         }
@@ -516,7 +525,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.1.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.2.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -575,6 +584,9 @@ private val previewPresets = listOf(
     PreviewPreset("U-TURN", NavData("Now", "Outer Ring Rd", NavDirection.U_TURN_LEFT, "22:24", "4.0 km", 0)),
     PreviewPreset("SLIGHT RIGHT", NavData("500 m", "Indiranagar 12th Main", NavDirection.SLIGHT_RIGHT, "22:25", "5.1 km", 500)),
     PreviewPreset("MERGE", NavData("300 m", "Bellary Rd", NavDirection.MERGE, "22:26", "6.2 km", 300)),
+    PreviewPreset("FLYOVER", NavData("400 m", "Hebbal Flyover", NavDirection.FLYOVER, "22:27", "5.8 km", 400)),
+    PreviewPreset("RAMP LEFT", NavData("250 m", "ORR Exit", NavDirection.RAMP_LEFT, "22:28", "4.9 km", 250)),
+    PreviewPreset("RAMP RIGHT", NavData("250 m", "Airport Ramp", NavDirection.RAMP_RIGHT, "22:29", "4.5 km", 250)),
     PreviewPreset("ARRIVE", NavData("Now", "Home", NavDirection.ARRIVE, "22:30", "0.0 km", 0))
 )
 

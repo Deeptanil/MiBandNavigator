@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -12,18 +21,41 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.satvik.mibandnavigator"
+        applicationId = "com.deeptanil.mibandnavigator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("KEYSTORE_PATH")
+                ?: keystoreProps.getProperty("storeFile")
+            if (!storePath.isNullOrBlank()) {
+                val resolved = rootProject.file(storePath)
+                if (resolved.exists()) {
+                    storeFile = resolved
+                    storePassword = System.getenv("KEYSTORE_PASSWORD")
+                        ?: keystoreProps.getProperty("storePassword")
+                    keyAlias = System.getenv("KEY_ALIAS")
+                        ?: keystoreProps.getProperty("keyAlias")
+                    keyPassword = System.getenv("KEY_PASSWORD")
+                        ?: keystoreProps.getProperty("keyPassword")
+                }
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

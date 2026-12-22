@@ -17,6 +17,9 @@ enum class NavDirection {
     MERGE,
     KEEP_LEFT,
     KEEP_RIGHT,
+    RAMP_LEFT,
+    RAMP_RIGHT,
+    FLYOVER,
     ARRIVE,
     UNKNOWN
 }
@@ -166,10 +169,13 @@ class NavigationParser {
         value.contains("slight left") || value.contains("bear left") -> NavDirection.SLIGHT_LEFT
         value.contains("slight right") || value.contains("bear right") -> NavDirection.SLIGHT_RIGHT
         value.contains("merge") -> NavDirection.MERGE
+        value.contains("flyover") || value.contains("overpass") -> NavDirection.FLYOVER
+        (value.contains("ramp") || value.contains("exit")) && value.contains("left") -> NavDirection.RAMP_LEFT
+        (value.contains("ramp") || value.contains("exit")) && value.contains("right") -> NavDirection.RAMP_RIGHT
         value.contains("left") -> NavDirection.TURN_LEFT
         value.contains("right") -> NavDirection.TURN_RIGHT
         value.contains("straight") || value.contains("toward") || value.contains("continue") ||
-            value.contains("head ") || value.contains("flyover") -> NavDirection.STRAIGHT
+            value.contains("head ") -> NavDirection.STRAIGHT
         else -> NavDirection.UNKNOWN
     }
 }

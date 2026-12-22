@@ -21,15 +21,22 @@ class NavigationUpdatePolicy(
 ) {
     private var lastNotifiedData: NavData? = null
     private var lastAlertTimeMs: Long = Long.MIN_VALUE
+    private var lastLiveTickTimeMs: Long = Long.MIN_VALUE
     private val firedThresholds = mutableSetOf<Int>()
 
     fun reset() {
         lastNotifiedData = null
         lastAlertTimeMs = Long.MIN_VALUE
+        lastLiveTickTimeMs = Long.MIN_VALUE
         firedThresholds.clear()
     }
 
-    fun evaluate(current: NavData, nowMs: Long = System.currentTimeMillis(), vibrationEnabled: Boolean = true): AlertDecision {
+    fun evaluate(
+        current: NavData,
+        nowMs: Long = System.currentTimeMillis(),
+        vibrationEnabled: Boolean = true,
+        liveDistanceUpdates: Boolean = false
+    ): AlertDecision {
         val previous = lastNotifiedData
         val maneuverChanged = isNewManeuver(previous, current)
 
@@ -42,6 +49,7 @@ class NavigationUpdatePolicy(
                 activeThreshold?.let { firedThresholds.add(it) }
             }
             lastNotifiedData = current
+            lastLiveTickTimeMs = nowMs
             if (vibrationEnabled) {
                 lastAlertTimeMs = nowMs
             }
@@ -64,6 +72,15 @@ class NavigationUpdatePolicy(
 
         val crossed = matchingThreshold(meters)
         if (crossed == null || crossed in firedThresholds) {
+            if (liveDistanceUpdates && shouldSendLiveTick(previous, meters, nowMs)) {
+                lastNotifiedData = current
+                lastLiveTickTimeMs = nowMs
+                return AlertDecision(
+                    shouldNotify = true,
+                    shouldAlert = false,
+                    reason = "live_distance_tick"
+                )
+            }
             return AlertDecision(
                 shouldNotify = false,
                 shouldAlert = false,
@@ -83,6 +100,7 @@ class NavigationUpdatePolicy(
 
         firedThresholds.add(crossed)
         lastNotifiedData = current
+        lastLiveTickTimeMs = nowMs
         val shouldAlert = vibrationEnabled
         if (shouldAlert) {
             lastAlertTimeMs = nowMs
@@ -94,6 +112,14 @@ class NavigationUpdatePolicy(
             crossedThreshold = toThresholdEnum(crossed),
             reason = "threshold_crossed_$crossed"
         )
+    }
+
+    private fun shouldSendLiveTick(previous: NavData?, meters: Int, nowMs: Long): Boolean {
+        val prevMeters = previous?.distanceMeters ?: return false
+        if (prevMeters == meters) return false
+        val delta = kotlin.math.abs(prevMeters - meters)
+        val elapsed = if (lastLiveTickTimeMs == Long.MIN_VALUE) Long.MAX_VALUE else nowMs - lastLiveTickTimeMs
+        return delta >= 50 || (meters <= 500 && elapsed >= 5_000L)
     }
 
     private fun matchingThreshold(meters: Int): Int? =
