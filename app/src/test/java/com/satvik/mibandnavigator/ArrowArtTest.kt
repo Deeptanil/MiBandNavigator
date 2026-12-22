@@ -84,6 +84,22 @@ class ArrowArtTest {
     }
 
     @Test
+    fun smartTitleFitsOneLineOrSplitsCleanlyIntoTwoLines() {
+        val roundabout = NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 2, distanceMeters = 200)
+        assertEquals("200M EX 2", ArrowArt.formatTitle(roundabout))
+
+        val longFlyover = NavData("1.2 km", "Outer Ring Rd", NavDirection.FLYOVER, distanceMeters = 1200)
+        assertEquals("1.2KM\nFLYOVER", ArrowArt.formatTitle(longFlyover))
+
+        for (direction in NavDirection.entries) {
+            val sample = NavData("250 m", "MG Rd", direction, exitNumber = 2, distanceMeters = 250)
+            val titleLines = ArrowArt.formatTitle(sample).split("\n")
+            assertTrue("Expected 1-2 title lines for $direction", titleLines.size in 1..2)
+            assertTrue("Title line too long: $titleLines", titleLines.all { it.length <= 10 })
+        }
+    }
+
+    @Test
     fun boldBlockArrowsStayWithinBoundsAndUseVerifiedCustomFontGlyphs() {
         val allowed = setOf(' ', '█', '◢', '◣', '◤', '◥', '▲', '▼', '◎', '→', '┃', 'E', 'X', 'I', 'T', 'N', 'D', '2')
         for (direction in NavDirection.entries) {

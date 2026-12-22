@@ -15,6 +15,7 @@ object ArrowArt {
     private const val MAX_ASCII_LINE_LENGTH = 10
     private const val MAX_BOLD_LINE_LENGTH = 22
     private const val MAX_ROAD_LENGTH = 12
+    private const val MAX_TITLE_SINGLE_LINE = 10
 
     fun renderArrow(
         direction: NavDirection,
@@ -75,8 +76,16 @@ object ArrowArt {
 
     fun formatTitle(navData: NavData): String {
         val distTag = formatDistanceTag(navData.distance, navData.distanceMeters)
-        val actionTag = formatActionTag(navData.direction, navData.exitNumber)
-        return "$distTag $actionTag".trim()
+        val fullTag = formatActionTag(navData.direction, navData.exitNumber)
+        val oneLineFull = "$distTag $fullTag".trim()
+        if (oneLineFull.length <= MAX_TITLE_SINGLE_LINE) return oneLineFull
+
+        val shortTag = formatShortActionTag(navData.direction, navData.exitNumber)
+        val oneLineShort = "$distTag $shortTag".trim()
+        if (oneLineShort.length <= MAX_TITLE_SINGLE_LINE) return oneLineShort
+
+        // Too wide for 1 line with Gadgetbridge's trailing ':' -> split cleanly into 2 lines
+        return "$distTag\n$fullTag"
     }
 
     fun truncateRoadName(roadName: String, maxLength: Int = MAX_ROAD_LENGTH): String {
@@ -160,6 +169,26 @@ object ArrowArt {
         NavDirection.RAMP_RIGHT -> "RAMP R"
         NavDirection.FLYOVER -> "FLYOVER"
         NavDirection.ARRIVE -> "ARRIVE"
+        NavDirection.UNKNOWN -> "NAV"
+    }
+
+    private fun formatShortActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
+        NavDirection.TURN_LEFT -> "L"
+        NavDirection.SHARP_LEFT -> "SHP L"
+        NavDirection.TURN_RIGHT -> "R"
+        NavDirection.SHARP_RIGHT -> "SHP R"
+        NavDirection.SLIGHT_LEFT -> "SLT L"
+        NavDirection.SLIGHT_RIGHT -> "SLT R"
+        NavDirection.STRAIGHT -> "STRT"
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
+        NavDirection.ROUNDABOUT -> if (exitNumber != null) "EX $exitNumber" else "RND"
+        NavDirection.MERGE -> "MRG"
+        NavDirection.KEEP_LEFT -> "KP L"
+        NavDirection.KEEP_RIGHT -> "KP R"
+        NavDirection.RAMP_LEFT -> "RMP L"
+        NavDirection.RAMP_RIGHT -> "RMP R"
+        NavDirection.FLYOVER -> "FLYVR"
+        NavDirection.ARRIVE -> "ARR"
         NavDirection.UNKNOWN -> "NAV"
     }
 
