@@ -536,44 +536,6 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Text("APP UPDATES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Check for Updates", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text(
-                            updateStatus ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
-                            fontSize = 12.sp,
-                            color = TextGray
-                        )
-                    }
-                    Button(
-                        enabled = !checkingUpdate,
-                        onClick = {
-                            checkingUpdate = true
-                            updateStatus = "Checking GitHub Releases..."
-                            scope.launch {
-                                val update = AppUpdater.checkForUpdate(context)
-                                checkingUpdate = false
-                                if (update != null) {
-                                    updateStatus = "Update v${update.versionName} available"
-                                    AppUpdater.notifyUpdateAvailable(context, update)
-                                    onUpdateFound(update)
-                                } else {
-                                    updateStatus = "You're on the latest version"
-                                }
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
-                    ) {
-                        Text(if (checkingUpdate) "..." else "Check", color = Color.Black, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-
         Spacer(modifier = Modifier.height(32.dp))
 
         Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
@@ -728,14 +690,21 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
 
-        // --- YOUR DEVELOPER SIGNATURE ---
+        // --- DEVELOPER CREDITS ---
         Spacer(modifier = Modifier.height(32.dp))
-        Text("Developed by 7week", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), letterSpacing = 1.sp)
+        Text(
+            "Originally by Satvik (7week)\nMi Band 5 & Gadgetbridge Fork by Deeptanil",
+            textAlign = TextAlign.Center,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = CyanAccent.copy(alpha = 0.75f),
+            lineHeight = 18.sp
+        )
     }
 }
 
