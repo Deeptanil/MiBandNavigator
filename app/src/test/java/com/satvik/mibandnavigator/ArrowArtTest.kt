@@ -70,8 +70,16 @@ class ArrowArtTest {
         val roadLine = allLines[allLines.size - 2]
         val bottomLine = allLines.last()
 
-        assertTrue("Road '$roadLine' exceeds 10 chars", roadLine.length <= 10)
+        assertTrue("Expected <= 10 chars, got $roadLine", roadLine.length <= 10)
         assertEquals("15m", bottomLine)
+
+        // When nextInstruction is set, it replaces road + eta footer
+        val doubleTurn = ArrowArt.formatNotification(
+            nav.copy(nextInstruction = "THEN RIGHT"),
+            style = ArrowStyle.BOLD_BLOCK
+        )
+        assertTrue(doubleTurn.fullText.endsWith("THEN RIGHT"))
+        assertFalse(doubleTurn.fullText.contains("15m"))
 
         for (style in ArrowStyle.entries) {
             for (dir in NavDirection.entries) {
@@ -109,7 +117,7 @@ class ArrowArtTest {
 
     @Test
     fun boldBlockArrowsStayWithinBoundsAndUseVerifiedCustomFontGlyphs() {
-        val allowed = setOf(' ', '\u3000', '█', '◢', '◣', '◤', '◥', '▲', '▼', '→', 'E', 'X', 'I', 'T', 'N', 'D', '2')
+        val allowed = setOf(' ', '\u3000', '█', '◢', '◣', '◤', '◥', '▲', '▼', '=', '>', 'E', 'X', 'I', 'T', 'N', 'D', '2')
         for (direction in NavDirection.entries) {
             val exitNumber = if (direction == NavDirection.ROUNDABOUT) 2 else null
             val art = ArrowArt.renderArrow(direction, style = ArrowStyle.BOLD_BLOCK, exitNumber = exitNumber)

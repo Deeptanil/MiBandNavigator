@@ -119,4 +119,17 @@ class NavigationParserTest {
         assertEquals("C Block Rd", result.roadName)
         assertEquals("10 min", result.eta)
     }
+
+    @Test
+    fun extractsThenNextInstructionForCloseTurns() {
+        val result = parser.parseMapsData(
+            title = "100 m",
+            text = "Turn right onto MG Rd",
+            subText = "5 min • 1.2 km",
+            textLines = arrayOf("100 m", "Turn right onto MG Rd", "Then turn right")
+        )
+
+        assertEquals(NavDirection.TURN_RIGHT, result.direction)
+        assertEquals("THEN RIGHT", result.nextInstruction)
+    }
 }

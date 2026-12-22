@@ -733,7 +733,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.11", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.12", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -799,6 +799,7 @@ private val previewPresets = listOf(
     PreviewPreset("U-TURN", NavData("Now", "Outer Ring Rd", NavDirection.U_TURN_LEFT, "22:24", "4.0 km", 0)),
     PreviewPreset("SLIGHT RIGHT", NavData("500 m", "Indiranagar 12th Main", NavDirection.SLIGHT_RIGHT, "22:25", "5.1 km", 500)),
     PreviewPreset("MERGE", NavData("300 m", "Bellary Rd", NavDirection.MERGE, "22:26", "6.2 km", 300)),
+    PreviewPreset("DOUBLE TURN", NavData("100 m", "MG Rd", NavDirection.TURN_RIGHT, "22:26", "6.2 km", 100, nextInstruction = "THEN RIGHT")),
     PreviewPreset("FLYOVER", NavData("400 m", "Hebbal Flyover", NavDirection.FLYOVER, "22:27", "5.8 km", 400)),
     PreviewPreset("RAMP LEFT", NavData("250 m", "ORR Exit", NavDirection.RAMP_LEFT, "22:28", "4.9 km", 250)),
     PreviewPreset("RAMP RIGHT", NavData("250 m", "Airport Ramp", NavDirection.RAMP_RIGHT, "22:29", "4.5 km", 250)),

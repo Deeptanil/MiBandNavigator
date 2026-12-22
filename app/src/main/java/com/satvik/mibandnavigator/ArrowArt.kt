@@ -78,7 +78,11 @@ object ArrowArt {
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
 
         val spacer = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
-        val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
+        val footerLines = if (navData.nextInstruction.isNotEmpty()) {
+            listOf(navData.nextInstruction.take(10))
+        } else {
+            listOf(road, timeLeft).filter { it.isNotEmpty() }
+        }
         val arrowLineCount = arrowBlock.split("\n").size
 
         val titleText = actionLine
@@ -284,9 +288,10 @@ object ArrowArt {
             "${pad3}█◤"
         )
         val upArrow = listOf(
-            "${pad4}▲",
-            "${pad3}◢█◣",
-            "${pad4}█"
+            "${pad3}◢◣",
+            "${pad2}◢██◣",
+            "${pad3}██",
+            "${pad3}██"
         )
 
         return when (direction) {
@@ -311,16 +316,16 @@ object ArrowArt {
 
             NavDirection.ROUNDABOUT -> listOf(
                 "${pad3}◢█◣",
-                "${pad3}█${FULL_WIDTH_SPACE}█→",
+                "${pad3}█${FULL_WIDTH_SPACE}█==>",
                 "${pad3}◥█◤",
-                if (exitNumber != null) "${pad3}EX $exitNumber" else "${pad4}█"
+                if (exitNumber != null) "${pad3}EX $exitNumber" else "${pad3}██"
             )
             NavDirection.ARRIVE -> listOf(
                 "${pad3}███",
                 "${pad3}END",
                 "${pad3}███"
             )
-            NavDirection.UNKNOWN -> listOf("${pad3}▲", "${pad3}█")
+            NavDirection.UNKNOWN -> listOf("${pad3}██", "${pad3}██")
         }
     }
 }

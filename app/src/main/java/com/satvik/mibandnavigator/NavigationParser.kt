@@ -31,7 +31,8 @@ data class NavData(
     val eta: String = "",
     val totalDistance: String = "",
     val distanceMeters: Int? = null,
-    val exitNumber: Int? = null
+    val exitNumber: Int? = null,
+    val nextInstruction: String = ""
 )
 
 class NavigationParser {
@@ -94,6 +95,8 @@ class NavigationParser {
             }
         }
 
+        val nextInstruction = extractNextInstruction(text, lines)
+
         return NavData(
             distance = extractedDistance,
             roadName = cleanRoad,
@@ -101,8 +104,39 @@ class NavigationParser {
             eta = parsedEta,
             totalDistance = parsedTotalDist,
             distanceMeters = distanceMeters,
-            exitNumber = exitNumber
+            exitNumber = exitNumber,
+            nextInstruction = nextInstruction
         )
+    }
+
+    private fun extractNextInstruction(text: String, lines: List<String>): String {
+        val candidate = lines.firstOrNull { Regex("(?i)\\bthen\\b").containsMatchIn(it) }
+            ?: Regex("(?i)\\bthen\\s+(.+)$").find(text)?.value
+            ?: return ""
+
+        val afterThen = Regex("(?i).*?\\bthen\\s+").replace(candidate, "").trim()
+        if (afterThen.isEmpty()) return ""
+        val nextDir = detectDirection(afterThen.lowercase())
+        val nextExit = if (nextDir == NavDirection.ROUNDABOUT) parseExitNumber(afterThen) else null
+        return when (nextDir) {
+            NavDirection.TURN_LEFT -> "THEN LEFT"
+            NavDirection.SHARP_LEFT -> "THEN SHP L"
+            NavDirection.SLIGHT_LEFT -> "THEN SLT L"
+            NavDirection.KEEP_LEFT -> "THEN KP L"
+            NavDirection.RAMP_LEFT -> "THEN RMP L"
+            NavDirection.TURN_RIGHT -> "THEN RIGHT"
+            NavDirection.SHARP_RIGHT -> "THEN SHP R"
+            NavDirection.SLIGHT_RIGHT -> "THEN SLT R"
+            NavDirection.KEEP_RIGHT -> "THEN KP R"
+            NavDirection.RAMP_RIGHT -> "THEN RMP R"
+            NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "THEN UTURN"
+            NavDirection.ROUNDABOUT -> if (nextExit != null) "THEN EX $nextExit" else "THEN ROUND"
+            NavDirection.STRAIGHT -> "THEN STRT"
+            NavDirection.FLYOVER -> "THEN FLYVR"
+            NavDirection.MERGE -> "THEN MERGE"
+            NavDirection.ARRIVE -> "THEN END"
+            NavDirection.UNKNOWN -> ""
+        }
     }
 
     private fun extractDistanceToken(raw: String): String? {
