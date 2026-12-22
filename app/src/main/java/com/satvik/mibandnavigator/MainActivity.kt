@@ -490,38 +490,74 @@ fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
         ArrowArt.formatNotification(navData, style = style)
     }
 
-    // Narrow Mi Smart Band 5-proportioned frame (~12-14 monospace chars wide)
+    // Exact Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px (3:7 aspect ratio)
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
-                .width(168.dp)
-                .border(2.dp, Color(0xFF334155), RoundedCornerShape(28.dp)),
-            shape = RoundedCornerShape(28.dp),
+                .width(138.dp)
+                .height(322.dp)
+                .border(3.dp, Color(0xFF334155), RoundedCornerShape(26.dp)),
+            shape = RoundedCornerShape(26.dp),
             color = Color.Black
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.Start
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = message.title,
-                    color = CyanAccent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    maxLines = 1
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = message.body,
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = FontFamily.Monospace
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Surface(
+                            color = Color(0xFF0EA5E9),
+                            shape = RoundedCornerShape(3.dp)
+                        ) {
+                            Text(
+                                text = "APP",
+                                color = Color.White,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
+                            )
+                        }
+                        Text(
+                            text = "MiBand",
+                            color = TextGray,
+                            fontSize = 10.sp,
+                            maxLines = 1
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "${message.title}:${message.body}",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        fontFamily = FontFamily.Default
+                    )
+                }
+
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .border(1.dp, TextGray.copy(alpha = 0.5f), CircleShape),
+                        shape = CircleShape,
+                        color = Color.Transparent
+                    ) {}
+                }
             }
         }
     }
@@ -538,7 +574,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.3.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.3.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
