@@ -42,7 +42,7 @@ class NotificationHelper(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle(" ")
+            .setContentTitle(null)
             .setContentText(fullText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(fullText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

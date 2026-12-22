@@ -143,12 +143,12 @@ object ArrowArt {
 
         val hrMinMatch = Regex("(?i)(\\d+)\\s*(?:hr|hrs|h)\\s*(\\d+)\\s*(?:min|mins|m)").find(cleanEta)
         if (hrMinMatch != null) {
-            return "${hrMinMatch.groupValues[1]}H ${hrMinMatch.groupValues[2]}M LEFT"
+            return "${hrMinMatch.groupValues[1]}h ${hrMinMatch.groupValues[2]}m"
         }
 
         val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)$").find(cleanEta)
         if (minMatch != null) {
-            return "${minMatch.groupValues[1]}M LEFT"
+            return "${minMatch.groupValues[1]}m"
         }
 
         val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)
@@ -159,18 +159,14 @@ object ArrowArt {
                 var diff = (hh * 60 + mm) - nowMinutesOfDay
                 if (diff < 0) diff += 24 * 60
                 return if (diff >= 60) {
-                    "${diff / 60}H ${diff % 60}M LEFT"
+                    "${diff / 60}h ${diff % 60}m"
                 } else {
-                    "${diff}M LEFT"
+                    "${diff}m"
                 }
             }
         }
 
-        return if (cleanEta.startsWith("ETA", ignoreCase = true)) {
-            cleanEta.uppercase()
-        } else {
-            cleanEta.uppercase()
-        }
+        return cleanEta
     }
 
     private fun currentMinutesOfDay(): Int {
@@ -266,6 +262,7 @@ object ArrowArt {
         return when (direction) {
             NavDirection.TURN_LEFT,
             NavDirection.SHARP_LEFT,
+            NavDirection.SLIGHT_LEFT,
             NavDirection.KEEP_LEFT,
             NavDirection.RAMP_LEFT,
             NavDirection.U_TURN,
@@ -273,6 +270,7 @@ object ArrowArt {
 
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
+            NavDirection.SLIGHT_RIGHT,
             NavDirection.KEEP_RIGHT,
             NavDirection.RAMP_RIGHT,
             NavDirection.U_TURN_RIGHT -> rightArrow
@@ -281,8 +279,6 @@ object ArrowArt {
             NavDirection.FLYOVER,
             NavDirection.MERGE -> upArrow
 
-            NavDirection.SLIGHT_LEFT -> listOf("/^^", "/ |", "  |")
-            NavDirection.SLIGHT_RIGHT -> listOf("^^\\", "| \\", "|")
             NavDirection.ROUNDABOUT -> listOf(
                 "/-\\",
                 "| |->",
@@ -303,8 +299,8 @@ object ArrowArt {
         )
         val rightArrow = listOf(
             "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◣",
-            "███◣",
-            "███◤",
+            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}███◣",
+            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}███◤",
             "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◤"
         )
         val upArrow = listOf(
@@ -316,6 +312,7 @@ object ArrowArt {
         return when (direction) {
             NavDirection.TURN_LEFT,
             NavDirection.SHARP_LEFT,
+            NavDirection.SLIGHT_LEFT,
             NavDirection.KEEP_LEFT,
             NavDirection.RAMP_LEFT,
             NavDirection.U_TURN,
@@ -323,6 +320,7 @@ object ArrowArt {
 
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
+            NavDirection.SLIGHT_RIGHT,
             NavDirection.KEEP_RIGHT,
             NavDirection.RAMP_RIGHT,
             NavDirection.U_TURN_RIGHT -> rightArrow
@@ -331,16 +329,6 @@ object ArrowArt {
             NavDirection.FLYOVER,
             NavDirection.MERGE -> upArrow
 
-            NavDirection.SLIGHT_LEFT -> listOf(
-                "◢██◣",
-                "███◤",
-                "${FULL_WIDTH_SPACE}█"
-            )
-            NavDirection.SLIGHT_RIGHT -> listOf(
-                "◢██◣",
-                "◥███",
-                "█"
-            )
             NavDirection.ROUNDABOUT -> listOf(
                 "◢█◣",
                 "█${FULL_WIDTH_SPACE}█→",

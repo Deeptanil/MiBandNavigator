@@ -60,7 +60,7 @@ class ArrowArtTest {
             distanceMeters = 150
         )
 
-        // 22:03 -> 22:18 = 15M LEFT
+        // 22:03 -> 22:18 = 15m
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("150M LEFT", msg.title)
 
@@ -70,7 +70,7 @@ class ArrowArtTest {
         val bottomLine = allLines.last()
 
         assertTrue("Road '$roadLine' exceeds 12 chars", roadLine.length <= 12)
-        assertEquals("15M LEFT", bottomLine)
+        assertEquals("15m", bottomLine)
     }
 
     @Test
