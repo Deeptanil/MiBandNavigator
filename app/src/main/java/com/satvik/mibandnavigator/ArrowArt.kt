@@ -1,0 +1,249 @@
+package com.satvik.mibandnavigator
+
+data class BandMessage(
+    val title: String,
+    val body: String
+)
+
+object ArrowArt {
+    private const val MAX_ARROW_LINE_LENGTH = 10
+    private const val MAX_ROAD_LENGTH = 16
+
+    fun renderArrow(
+        direction: NavDirection,
+        compactMode: Boolean,
+        exitNumber: Int? = null
+    ): String {
+        val lines = if (compactMode) {
+            listOf(renderCompactLine(direction, exitNumber))
+        } else {
+            renderBigLines(direction, exitNumber)
+        }
+
+        return lines.joinToString("\n") { line ->
+            val sanitized = line.replace('\t', ' ').trimEnd()
+            if (sanitized.length > MAX_ARROW_LINE_LENGTH) {
+                sanitized.take(MAX_ARROW_LINE_LENGTH).trimEnd()
+            } else {
+                sanitized
+            }
+        }
+    }
+
+    fun formatNotification(navData: NavData, compactMode: Boolean): BandMessage {
+        val title = formatTitle(navData)
+        val arrowBlock = renderArrow(navData.direction, compactMode, navData.exitNumber)
+        val road = truncateRoadName(navData.roadName)
+        val bottomLine = formatBottomLine(navData.eta, navData.totalDistance)
+
+        val bodyParts = buildList {
+            add(arrowBlock)
+            if (road.isNotEmpty()) add(road)
+            if (bottomLine.isNotEmpty()) add(bottomLine)
+        }
+
+        return BandMessage(
+            title = title,
+            body = bodyParts.joinToString("\n")
+        )
+    }
+
+    fun formatTitle(navData: NavData): String {
+        val distTag = formatDistanceTag(navData.distance, navData.distanceMeters)
+        val actionTag = formatActionTag(navData.direction, navData.exitNumber)
+        val separator = if (distTag == "NOW") "   " else "  "
+        return "$distTag$separator$actionTag".trim()
+    }
+
+    fun truncateRoadName(roadName: String, maxLength: Int = MAX_ROAD_LENGTH): String {
+        val normalized = roadName
+            .replace('\t', ' ')
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        if (normalized.isEmpty() || normalized.length <= maxLength) return normalized
+
+        val abbreviated = normalized
+            .replace(Regex("(?i)\\bRoad\\b"), "Rd")
+            .replace(Regex("(?i)\\bStreet\\b"), "St")
+            .replace(Regex("(?i)\\bAvenue\\b"), "Ave")
+            .replace(Regex("(?i)\\bFlyover\\b"), "Fly")
+            .replace(Regex("(?i)\\bHighway\\b"), "Hwy")
+            .replace(Regex("(?i)\\bCross\\b"), "X")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+        if (abbreviated.length <= maxLength) return abbreviated
+        if (maxLength <= 2) return abbreviated.take(maxLength)
+        return abbreviated.take(maxLength - 2).trimEnd() + ".."
+    }
+
+    fun formatBottomLine(eta: String, totalDistance: String): String {
+        val cleanEta = eta.trim()
+            .replace('\t', ' ')
+            .replace(Regex("\\s+"), " ")
+        val cleanDist = totalDistance.trim()
+            .replace('\t', ' ')
+            .replace(Regex("\\s+"), "")
+            .uppercase()
+
+        val etaPart = when {
+            cleanEta.isEmpty() -> ""
+            cleanEta.startsWith("ETA", ignoreCase = true) -> cleanEta.uppercase()
+            cleanEta.contains(":") -> "ETA $cleanEta"
+            else -> cleanEta.uppercase()
+        }
+
+        return when {
+            etaPart.isNotEmpty() && cleanDist.isNotEmpty() -> "$etaPart | $cleanDist"
+            etaPart.isNotEmpty() -> etaPart
+            cleanDist.isNotEmpty() -> cleanDist
+            else -> ""
+        }
+    }
+
+    private fun formatDistanceTag(rawDistance: String, distanceMeters: Int?): String {
+        val trimmed = rawDistance.trim()
+        if (trimmed.equals("now", ignoreCase = true) ||
+            trimmed.equals("arriving", ignoreCase = true) ||
+            distanceMeters == 0
+        ) {
+            return "NOW"
+        }
+        if (trimmed.isEmpty()) {
+            return if (distanceMeters != null) "${distanceMeters}M" else "NAV"
+        }
+
+        val compact = trimmed
+            .replace(Regex("(?i)^in\\s+"), "")
+            .replace(Regex("\\s+"), "")
+            .uppercase()
+        return compact
+    }
+
+    private fun formatActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
+        NavDirection.TURN_LEFT -> "LEFT"
+        NavDirection.SHARP_LEFT -> "SHARP L"
+        NavDirection.TURN_RIGHT -> "RIGHT"
+        NavDirection.SHARP_RIGHT -> "SHARP R"
+        NavDirection.SLIGHT_LEFT -> "SLIGHT L"
+        NavDirection.SLIGHT_RIGHT -> "SLIGHT R"
+        NavDirection.STRAIGHT -> "STRAIGHT"
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "U-TURN"
+        NavDirection.ROUNDABOUT -> if (exitNumber != null) "EXIT $exitNumber" else "ROUND"
+        NavDirection.MERGE -> "MERGE"
+        NavDirection.KEEP_LEFT -> "KEEP L"
+        NavDirection.KEEP_RIGHT -> "KEEP R"
+        NavDirection.ARRIVE -> "ARRIVE"
+        NavDirection.UNKNOWN -> "NAV"
+    }
+
+    private fun renderCompactLine(direction: NavDirection, exitNumber: Int?): String = when (direction) {
+        NavDirection.TURN_LEFT -> "<--"
+        NavDirection.SHARP_LEFT -> "<<-"
+        NavDirection.TURN_RIGHT -> "-->"
+        NavDirection.SHARP_RIGHT -> "->>"
+        NavDirection.SLIGHT_LEFT -> "^\\"
+        NavDirection.SLIGHT_RIGHT -> "/^"
+        NavDirection.STRAIGHT -> "^|"
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> "|<-|"
+        NavDirection.U_TURN_RIGHT -> "|->|"
+        NavDirection.ROUNDABOUT -> if (exitNumber != null) "O-> EX $exitNumber" else "O->"
+        NavDirection.MERGE -> "/|\\"
+        NavDirection.KEEP_LEFT -> "<|"
+        NavDirection.KEEP_RIGHT -> "|>"
+        NavDirection.ARRIVE -> "[END]"
+        NavDirection.UNKNOWN -> "---"
+    }
+
+    private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
+        NavDirection.TURN_LEFT -> listOf(
+            "  /",
+            "<=====",
+            "  \\",
+            "   |"
+        )
+        NavDirection.SHARP_LEFT -> listOf(
+            "  /",
+            "<====",
+            " \\  |",
+            "  \\ |"
+        )
+        NavDirection.TURN_RIGHT -> listOf(
+            "   \\",
+            "=====>",
+            "   /",
+            "  |"
+        )
+        NavDirection.SHARP_RIGHT -> listOf(
+            "   \\",
+            "====>",
+            "|  /",
+            "| /"
+        )
+        NavDirection.SLIGHT_LEFT -> listOf(
+            "^\\",
+            "| \\",
+            "   \\",
+            "   |"
+        )
+        NavDirection.SLIGHT_RIGHT -> listOf(
+            "  /^",
+            " / |",
+            "/",
+            "|"
+        )
+        NavDirection.STRAIGHT -> listOf(
+            "  ^",
+            " /|\\",
+            "  |",
+            "  |"
+        )
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
+            " /--\\",
+            "|   |",
+            "\\/  |",
+            "    |"
+        )
+        NavDirection.U_TURN_RIGHT -> listOf(
+            " /--\\",
+            "|   |",
+            "|  \\/",
+            "|"
+        )
+        NavDirection.ROUNDABOUT -> listOf(
+            " /-\\",
+            "|   |->",
+            " \\-/",
+            if (exitNumber != null) "EXIT $exitNumber" else "  |"
+        )
+        NavDirection.MERGE -> listOf(
+            "  ^",
+            " /|\\",
+            "/ | \\",
+            "  |"
+        )
+        NavDirection.KEEP_LEFT -> listOf(
+            " ^",
+            "/|",
+            " | \\",
+            " |"
+        )
+        NavDirection.KEEP_RIGHT -> listOf(
+            "  ^",
+            "  |\\",
+            " / |",
+            "   |"
+        )
+        NavDirection.ARRIVE -> listOf(
+            "[===]",
+            "|END|",
+            "[===]",
+            "  |"
+        )
+        NavDirection.UNKNOWN -> listOf(
+            "  ^",
+            "  |",
+            "  |"
+        )
+    }
+}

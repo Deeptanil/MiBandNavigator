@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -415,8 +416,8 @@ fun SettingsScreen() {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Compact Mode", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Use small emojis instead of dot-matrix", fontSize = 12.sp, color = TextGray)
+                        Text("Compact 1-Line Mode", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("1-line ASCII arrow instead of 4-line block", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = compactEnabled, onCheckedChange = { compactEnabled = it; saveBool("compact_mode", it) })
                 }
@@ -444,11 +445,14 @@ fun SettingsScreen() {
         Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("MI BAND DISPLAY (Simulated)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text("MI BAND 5 DISPLAY (12-14 CHARS)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(16.dp))
-                WatchDisplaySimulator(compactMode = compactEnabled)
+                WatchDisplaySimulator(
+                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
+                    compactMode = compactEnabled
+                )
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Forwarded via Zepp Life → Mi Band", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
 
@@ -459,39 +463,43 @@ fun SettingsScreen() {
 }
 
 @Composable
-fun WatchDisplaySimulator(compactMode: Boolean) {
-    Box(modifier = Modifier.fillMaxWidth().background(Color.Black, shape = RoundedCornerShape(16.dp)).padding(20.dp), contentAlignment = Alignment.Center) {
-        if (compactMode) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("⬆️ 150m", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("Test Road", color = TextGray, fontSize = 14.sp)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("10 min • 4.5 km", color = TextGray, fontSize = 12.sp)
-            }
-        } else {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // Combined Top Text
-                Text("150 m  •  10 min", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(12.dp))
+fun WatchDisplaySimulator(navData: NavData, compactMode: Boolean) {
+    val message = remember(navData, compactMode) {
+        ArrowArt.formatNotification(navData, compactMode = compactMode)
+    }
 
-                // Full 5-line arrow with tail
+    // Narrow Mi Smart Band 5-proportioned frame (~12-14 monospace chars wide)
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .width(168.dp)
+                .border(2.dp, Color(0xFF334155), RoundedCornerShape(28.dp)),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.Black
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
                 Text(
-                    "    •    \n" +
-                            "   • •   \n" +
-                            "  •   •  \n" +
-                            "    •    \n" +
-                            "    •    ",
-                    color = Color.White,
-                    fontSize = 20.sp,
+                    text = message.title,
+                    color = CyanAccent,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 22.sp,
-                    textAlign = TextAlign.Center
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1
                 )
-
-                Spacer(modifier = Modifier.height(12.dp))
-                // Combined Bottom Text
-                Text("Test Road  •  4.5 km", color = TextGray, fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = message.body,
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = FontFamily.Monospace
+                )
             }
         }
     }
@@ -554,41 +562,115 @@ fun ZeppStrip() {
     }
 }
 
+private data class PreviewPreset(
+    val label: String,
+    val data: NavData
+)
+
+private val previewPresets = listOf(
+    PreviewPreset("LEFT", NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150)),
+    PreviewPreset("RIGHT", NavData("200 m", "NH 44", NavDirection.TURN_RIGHT, "22:19", "3.2 km", 200)),
+    PreviewPreset("SHARP LEFT", NavData("50 m", "100 Feet Rd", NavDirection.SHARP_LEFT, "22:20", "1.1 km", 50)),
+    PreviewPreset("ROUNDABOUT EXIT 2", NavData("200 m", "Silk Board Flyover", NavDirection.ROUNDABOUT, "22:22", "2.5 km", 200, exitNumber = 2)),
+    PreviewPreset("U-TURN", NavData("Now", "Outer Ring Rd", NavDirection.U_TURN_LEFT, "22:24", "4.0 km", 0)),
+    PreviewPreset("SLIGHT RIGHT", NavData("500 m", "Indiranagar 12th Main", NavDirection.SLIGHT_RIGHT, "22:25", "5.1 km", 500)),
+    PreviewPreset("MERGE", NavData("300 m", "Bellary Rd", NavDirection.MERGE, "22:26", "6.2 km", 300)),
+    PreviewPreset("ARRIVE", NavData("Now", "Home", NavDirection.ARRIVE, "22:30", "0.0 km", 0))
+)
+
 @Composable
 fun TestNavigationSection() {
     val context = LocalContext.current
+    val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
+    var presetIndex by remember { mutableIntStateOf(0) }
+    var compactMode by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
+    val currentPreset = previewPresets[presetIndex]
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text("TEST NAVIGATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 16.dp))
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TestNavItem("Left", Icons.Default.KeyboardArrowLeft, NavDirection.LEFT, context, 1f)
-                TestNavItem("Right", Icons.Default.KeyboardArrowRight, NavDirection.RIGHT, context, 1f)
-                TestNavItem("Straight", Icons.Default.ArrowUpward, NavDirection.STRAIGHT, context, 1f)
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TestNavItem("Roundabout", Icons.Default.Refresh, NavDirection.ROUNDABOUT, context, 1f)
-                TestNavItem("U-Turn", Icons.Default.Undo, NavDirection.UTURN, context, 1f)
-                TestNavItem("Slight L", Icons.Default.TurnSlightLeft, NavDirection.SLIGHT_LEFT, context, 1f)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "MI BAND 5 PREVIEW & TEST BENCH",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextGray,
+                letterSpacing = 1.sp
+            )
+            TextButton(onClick = {
+                compactMode = !compactMode
+                sharedPrefs.edit().putBoolean("compact_mode", compactMode).apply()
+            }) {
+                Text(
+                    if (compactMode) "1-Line" else "4-Line",
+                    color = CyanAccent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp
+                )
             }
         }
-    }
-}
 
-@Composable
-fun RowScope.TestNavItem(title: String, icon: ImageVector, direction: NavDirection, context: Context, weight: Float) {
-    Surface(
-        modifier = Modifier.weight(weight).aspectRatio(1.2f).clickable {
-            val intent = Intent("TRIGGER_TEST_NAV")
-            intent.putExtra("test_dir", direction.name)
-            intent.setPackage(context.packageName)
-            context.sendBroadcast(intent)
-        },
-        color = SlateCard, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color.White.copy(alpha = 0.03f))
-    ) {
-        Column(modifier = Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = CyanAccent)
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextActive)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = SlateCard)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                WatchDisplaySimulator(navData = currentPreset.data, compactMode = compactMode)
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            presetIndex = (presetIndex - 1 + previewPresets.size) % previewPresets.size
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Prev", color = TextActive)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            presetIndex = (presetIndex + 1) % previewPresets.size
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Next", color = TextActive)
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Button(
+                    onClick = {
+                        NotificationHelper(context).sendToBand(currentPreset.data, alert = true)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                ) {
+                    Text(
+                        "Send Test Alert (${currentPreset.label})",
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(previewPresets.size) { idx ->
+                val preset = previewPresets[idx]
+                FilterChip(
+                    selected = idx == presetIndex,
+                    onClick = { presetIndex = idx },
+                    label = { Text(preset.label, fontSize = 11.sp) }
+                )
+            }
         }
     }
 }

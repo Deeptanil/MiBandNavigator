@@ -7,7 +7,7 @@ class NavigationParserTest {
     private val parser = NavigationParser()
 
     @Test
-    fun keepsExistingDotMatrixPayloadFields() {
+    fun parsesStandardTurnAndMetadata() {
         val result = parser.parseMapsData(
             title = "150 m",
             text = "Turn left onto Main Road",
@@ -15,18 +15,67 @@ class NavigationParserTest {
             textLines = null
         )
 
-        assertEquals(NavData("150 m", "Main Road", NavDirection.LEFT, "10 min", "4.5 km"), result)
+        assertEquals(
+            NavData(
+                distance = "150 m",
+                roadName = "Main Road",
+                direction = NavDirection.TURN_LEFT,
+                eta = "10 min",
+                totalDistance = "4.5 km",
+                distanceMeters = 150,
+                exitNumber = null
+            ),
+            result
+        )
     }
 
     @Test
-    fun recognizesCommonMapsManeuverPhrases() {
+    fun parsesIndianRoadLabelsAndFillerPrefixes() {
+        val nh44 = parser.parseMapsData("500 m", "Head northeast on NH 44", "22:18 · 3.4 km", null)
+        assertEquals("NH 44", nh44.roadName)
+        assertEquals(NavDirection.STRAIGHT, nh44.direction)
+        assertEquals(500, nh44.distanceMeters)
+
+        val mgRd = parser.parseMapsData("200 m", "Continue onto MG Rd", "", null)
+        assertEquals("MG Rd", mgRd.roadName)
+        assertEquals(NavDirection.STRAIGHT, mgRd.direction)
+
+        val hundredFeet = parser.parseMapsData("50 m", "Sharp left onto 100 Feet Rd", "", null)
+        assertEquals("100 Feet Rd", hundredFeet.roadName)
+        assertEquals(NavDirection.SHARP_LEFT, hundredFeet.direction)
+
+        val flyover = parser.parseMapsData("1.2 km", "Take the flyover onto Outer Ring Rd", "", null)
+        assertEquals("Outer Ring Rd", flyover.roadName)
+        assertEquals(NavDirection.STRAIGHT, flyover.direction)
+        assertEquals(1200, flyover.distanceMeters)
+
+        val toward = parser.parseMapsData("300 m", "Toward Silk Board Flyover", "", null)
+        assertEquals("Silk Board Flyover", toward.roadName)
+    }
+
+    @Test
+    fun parsesRoundaboutExitNumberAndManeuvers() {
+        val roundabout = parser.parseMapsData(
+            title = "200 m",
+            text = "At the roundabout, take the 2nd exit onto Airport Rd",
+            subText = "",
+            textLines = null
+        )
+        assertEquals(NavDirection.ROUNDABOUT, roundabout.direction)
+        assertEquals(2, roundabout.exitNumber)
+        assertEquals("Airport Rd", roundabout.roadName)
+
         val cases = mapOf(
-            "Keep left at the fork" to NavDirection.SLIGHT_LEFT,
+            "Keep left at the fork" to NavDirection.KEEP_LEFT,
+            "Keep right onto Express Hwy" to NavDirection.KEEP_RIGHT,
             "Bear right" to NavDirection.SLIGHT_RIGHT,
-            "Head north on Main Road" to NavDirection.STRAIGHT,
-            "Continue on Ring Road" to NavDirection.STRAIGHT,
-            "Make a U-turn" to NavDirection.UTURN,
-            "Take the second exit at the roundabout" to NavDirection.ROUNDABOUT
+            "Slight left onto 12th Main" to NavDirection.SLIGHT_LEFT,
+            "Sharp right onto Cross Rd" to NavDirection.SHARP_RIGHT,
+            "Merge onto NH 48" to NavDirection.MERGE,
+            "Make a left U-turn" to NavDirection.U_TURN_LEFT,
+            "Make a right U-turn" to NavDirection.U_TURN_RIGHT,
+            "Make a U-turn" to NavDirection.U_TURN,
+            "Arrive at destination" to NavDirection.ARRIVE
         )
 
         cases.forEach { (instruction, expected) ->
@@ -44,6 +93,7 @@ class NavigationParserTest {
             textLines = arrayOf("In 300 m", "Turn right onto Market Road")
         )
 
-        assertEquals(NavDirection.RIGHT, result.direction)
+        assertEquals(NavDirection.TURN_RIGHT, result.direction)
+        assertEquals(300, result.distanceMeters)
     }
 }

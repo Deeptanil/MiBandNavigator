@@ -1,35 +1,92 @@
 package com.satvik.mibandnavigator
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationUpdatePolicyTest {
-    private val currentTurn = NavData("150 m", "Main Road", NavDirection.LEFT, "10 min", "4.5 km")
+    private val baseTurn = NavData("600 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 600)
 
     @Test
-    fun firstManeuverVibrates() {
-        assertTrue(NavigationUpdatePolicy.isNewManeuver(null, currentTurn))
+    fun firstManeuverAndRoadOrDirectionChangesNotifyAndAlert() {
+        val policy = NavigationUpdatePolicy()
+
+        val first = policy.evaluate(baseTurn, nowMs = 1_000L)
+        assertTrue(first.shouldNotify)
+        assertTrue(first.shouldAlert)
+
+        val roadChange = policy.evaluate(baseTurn.copy(roadName = "NH 44"), nowMs = 2_000L)
+        assertTrue(roadChange.shouldNotify)
+        assertTrue(roadChange.shouldAlert)
+
+        val dirChange = policy.evaluate(baseTurn.copy(roadName = "NH 44", direction = NavDirection.TURN_RIGHT), nowMs = 3_000L)
+        assertTrue(dirChange.shouldNotify)
+        assertTrue(dirChange.shouldAlert)
     }
 
     @Test
-    fun distanceAndEtaUpdatesStaySilent() {
-        val update = currentTurn.copy(distance = "100 m", eta = "9 min", totalDistance = "4.4 km")
+    fun suppressesIntermediateOneSecondTicksAndFiresAtThresholds() {
+        val policy = NavigationUpdatePolicy(cooldownMs = 4_000L)
 
-        assertFalse(NavigationUpdatePolicy.isNewManeuver(currentTurn, update))
+        // Start at 650m -> maneuver change fires
+        assertTrue(policy.evaluate(baseTurn.copy(distance = "650 m", distanceMeters = 650), nowMs = 0L).shouldNotify)
+
+        // Intermediate ticks above 500m are suppressed
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "600 m", distanceMeters = 600), nowMs = 1_000L).shouldNotify)
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "520 m", distanceMeters = 520), nowMs = 2_000L).shouldNotify)
+
+        // Cross 500m after cooldown
+        val at500 = policy.evaluate(baseTurn.copy(distance = "490 m", distanceMeters = 490), nowMs = 5_000L)
+        assertTrue(at500.shouldNotify)
+        assertTrue(at500.shouldAlert)
+        assertEquals(DistanceThreshold.M500, at500.crossedThreshold)
+
+        // Intermediate ticks between 500m and 200m are suppressed
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "350 m", distanceMeters = 350), nowMs = 6_000L).shouldNotify)
+
+        // Cross 200m after cooldown
+        val at200 = policy.evaluate(baseTurn.copy(distance = "195 m", distanceMeters = 195), nowMs = 10_000L)
+        assertTrue(at200.shouldNotify)
+        assertEquals(DistanceThreshold.M200, at200.crossedThreshold)
+
+        // Cross 50m (urgent, even if within cooldown)
+        val at50 = policy.evaluate(baseTurn.copy(distance = "45 m", distanceMeters = 45), nowMs = 11_000L)
+        assertTrue(at50.shouldNotify)
+        assertEquals(DistanceThreshold.M50, at50.crossedThreshold)
+
+        // Cross NOW
+        val atNow = policy.evaluate(baseTurn.copy(distance = "Now", distanceMeters = 0), nowMs = 12_000L)
+        assertTrue(atNow.shouldNotify)
+        assertEquals(DistanceThreshold.NOW, atNow.crossedThreshold)
     }
 
     @Test
-    fun changedDirectionVibrates() {
-        val update = currentTurn.copy(direction = NavDirection.RIGHT)
+    fun hysteresisPreventsGpsJitterDoubleFire() {
+        val policy = NavigationUpdatePolicy(hysteresisMeters = 25, cooldownMs = 0L)
 
-        assertTrue(NavigationUpdatePolicy.isNewManeuver(currentTurn, update))
+        policy.evaluate(baseTurn.copy(distance = "400 m", distanceMeters = 400), nowMs = 1_000L)
+
+        // Cross 200m
+        val at195 = policy.evaluate(baseTurn.copy(distance = "195 m", distanceMeters = 195), nowMs = 2_000L)
+        assertTrue(at195.shouldNotify)
+
+        // GPS jitters back to 210m (within 200 + 25m hysteresis) then drops to 198m
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "210 m", distanceMeters = 210), nowMs = 3_000L).shouldNotify)
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "198 m", distanceMeters = 198), nowMs = 4_000L).shouldNotify)
     }
 
     @Test
-    fun consecutiveSameDirectionTurnsOnDifferentRoadsVibrate() {
-        val update = currentTurn.copy(roadName = "Market Road")
+    fun cooldownSuppressesNonUrgentThresholdAlert() {
+        val policy = NavigationUpdatePolicy(cooldownMs = 4_000L)
 
-        assertTrue(NavigationUpdatePolicy.isNewManeuver(currentTurn, update))
+        // Maneuver change at t=1000ms sets cooldown
+        assertTrue(policy.evaluate(baseTurn.copy(distance = "600 m", distanceMeters = 600), nowMs = 1_000L).shouldNotify)
+
+        // Crossing 500m at t=2500ms (< 4000ms cooldown) is suppressed
+        assertFalse(policy.evaluate(baseTurn.copy(distance = "480 m", distanceMeters = 480), nowMs = 2_500L).shouldNotify)
+
+        // Once cooldown elapses at t=5500ms, 500m threshold fires
+        assertTrue(policy.evaluate(baseTurn.copy(distance = "470 m", distanceMeters = 470), nowMs = 5_500L).shouldNotify)
     }
 }

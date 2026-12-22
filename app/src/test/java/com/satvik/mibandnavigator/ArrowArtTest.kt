@@ -1,0 +1,85 @@
+package com.satvik.mibandnavigator
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ArrowArtTest {
+
+    @Test
+    fun allBigAndCompactArrowsArePureAsciiUnder11CharsWithNoTrailingSpacesOrTabs() {
+        for (direction in NavDirection.entries) {
+            val exitNumber = if (direction == NavDirection.ROUNDABOUT) 2 else null
+            for (compact in listOf(false, true)) {
+                val art = ArrowArt.renderArrow(direction, compactMode = compact, exitNumber = exitNumber)
+                val lines = art.split("\n")
+
+                if (!compact && direction != NavDirection.UNKNOWN) {
+                    assertTrue(
+                        "Expected 3-4 lines for $direction, got ${lines.size}",
+                        lines.size in 3..4
+                    )
+                } else if (compact) {
+                    assertEquals(1, lines.size)
+                }
+
+                for (line in lines) {
+                    assertTrue(
+                        "Line '$line' for $direction (compact=$compact) exceeds 10 chars",
+                        line.length < 11
+                    )
+                    assertFalse("Line '$line' contains tab", line.contains('\t'))
+                    assertEquals("Line '$line' has trailing space", line.trimEnd(), line)
+                    assertTrue(
+                        "Line '$line' contains non-ASCII character",
+                        line.all { ch -> ch.code in 0x20..0x7E }
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun roundaboutIncludesExitNumber() {
+        val big = ArrowArt.renderArrow(NavDirection.ROUNDABOUT, compactMode = false, exitNumber = 2)
+        val compact = ArrowArt.renderArrow(NavDirection.ROUNDABOUT, compactMode = true, exitNumber = 2)
+
+        assertTrue(big.contains("EXIT 2"))
+        assertTrue(compact.contains("EX 2"))
+    }
+
+    @Test
+    fun formatsCompactRidingTitleAndBody() {
+        val nav = NavData(
+            distance = "150 m",
+            roadName = "100 Feet Road Indiranagar",
+            direction = NavDirection.TURN_LEFT,
+            eta = "22:18",
+            totalDistance = "3.4 km",
+            distanceMeters = 150
+        )
+
+        val msg = ArrowArt.formatNotification(nav, compactMode = false)
+        assertEquals("150M  LEFT", msg.title)
+
+        val bodyLines = msg.body.split("\n")
+        val roadLine = bodyLines[bodyLines.size - 2]
+        val bottomLine = bodyLines.last()
+
+        assertTrue("Road '$roadLine' exceeds 16 chars", roadLine.length <= 16)
+        assertEquals("ETA 22:18 | 3.4KM", bottomLine)
+    }
+
+    @Test
+    fun formatsNowUTurnTitle() {
+        val nav = NavData(
+            distance = "Now",
+            roadName = "MG Rd",
+            direction = NavDirection.U_TURN,
+            distanceMeters = 0
+        )
+
+        assertEquals("NOW   U-TURN", ArrowArt.formatTitle(nav))
+    }
+}

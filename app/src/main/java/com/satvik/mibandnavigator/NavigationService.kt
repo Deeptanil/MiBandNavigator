@@ -21,26 +21,34 @@ class NavigationService : NotificationListenerService() {
     private val googleMapsPackage = "com.google.android.apps.maps"
 
     private val parser = NavigationParser()
+    private val updatePolicy = NavigationUpdatePolicy()
     private lateinit var notifier: NotificationHelper
     private lateinit var bandConnectionMonitor: BandConnectionMonitor
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private var lastData: NavData? = null
     private var activeNavigationKey: String? = null
 
     private val uiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (!bandConnectionMonitor.isSupportedBandConnected()) {
-                clearNavigation()
-                return
-            }
-
             val dirName = intent?.getStringExtra("test_dir") ?: return
+            val roadName = intent.getStringExtra("test_road") ?: "MG Rd"
+            val distance = intent.getStringExtra("test_distance") ?: "150 m"
+            val eta = intent.getStringExtra("test_eta") ?: "22:18"
+            val totalDist = intent.getStringExtra("test_total_dist") ?: "3.4 km"
+            val exitNum = intent.getIntExtra("test_exit", -1).takeIf { it > 0 }
             try {
                 val testDirection = NavDirection.valueOf(dirName)
-                val testData = NavData("150 m", "Test Road", testDirection, "10 min", "4.5 km")
+                val testData = NavData(
+                    distance = distance,
+                    roadName = roadName,
+                    direction = testDirection,
+                    eta = eta,
+                    totalDistance = totalDist,
+                    distanceMeters = parser.parseDistanceMeters(distance),
+                    exitNumber = exitNum
+                )
                 notifier.clear()
-                notifier.sendToBand(testData)
+                notifier.sendToBand(testData, alert = true)
             } catch (e: IllegalArgumentException) {
                 Log.e(tag, "Error parsing test direction", e)
             }
@@ -55,8 +63,6 @@ class NavigationService : NotificationListenerService() {
                 clearNavigation()
             }
 
-            // The ACL-connected broadcast can arrive just before the GATT connection
-            // appears in BluetoothManager, so check once more after it settles.
             if (intent?.action == BluetoothDevice.ACTION_ACL_CONNECTED) {
                 mainHandler.removeCallbacksAndMessages(null)
                 mainHandler.postDelayed(::syncCurrentNavigation, BAND_CONNECTION_SETTLE_MS)
@@ -152,18 +158,18 @@ class NavigationService : NotificationListenerService() {
         if (cleanData.direction == NavDirection.UNKNOWN) return
 
         activeNavigationKey = sbn.key
-        // Google Maps can repost an identical payload; only exact duplicates are skipped.
-        // Distance, road, ETA, total-distance, and direction changes are all forwarded.
-        if (cleanData == lastData) return
 
-        val maneuverChanged = NavigationUpdatePolicy.isNewManeuver(lastData, cleanData)
-        val shouldAlert = isVibrationEnabled && maneuverChanged
-        if (shouldAlert && lastData != null) {
+        val decision = updatePolicy.evaluate(
+            current = cleanData,
+            nowMs = System.currentTimeMillis(),
+            vibrationEnabled = isVibrationEnabled
+        )
+        if (!decision.shouldNotify) return
+
+        if (decision.shouldAlert) {
             notifier.clear()
         }
-
-        notifier.sendToBand(cleanData, alert = shouldAlert)
-        lastData = cleanData
+        notifier.sendToBand(cleanData, alert = decision.shouldAlert)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
@@ -195,7 +201,7 @@ class NavigationService : NotificationListenerService() {
 
     private fun clearNavigation() {
         notifier.clear()
-        lastData = null
+        updatePolicy.reset()
         activeNavigationKey = null
     }
 
