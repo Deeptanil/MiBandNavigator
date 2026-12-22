@@ -7,7 +7,7 @@
 **Google Maps turn-by-turn navigation for Mi Smart Band 5 (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.4.5-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.4.6-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -53,6 +53,8 @@ cd MiBandNavigator
    - *Optional (No Band Buzz):* In Gadgetbridge, set notification vibration for MiBand Navigator to **None**.
 4. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
 5. **Test before riding:** Use the **Mi Band 5 Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
+
+See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, and custom `.ft` font guide.
 
 ## Bold Block Arrows (Custom `.ft` Font Guide)
 

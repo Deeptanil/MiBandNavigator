@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -394,49 +395,90 @@ fun ReadyCard(hasPermission: Boolean, onEnableClick: () -> Unit) {
 // ==========================================
 @Composable
 fun SetupScreen() {
+    val context = LocalContext.current
+    fun openUrl(url: String) {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().background(SlateBackground).padding(20.dp).verticalScroll(rememberScrollState())
     ) {
         Text("Setup Guide", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Text("Configure MiBand Navigator to work with your band via the Zepp Life app.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 24.dp))
+        Text("Connect Google Maps to your Mi Smart Band 5 via Gadgetbridge or Zepp.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 20.dp))
 
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.Map, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.Map, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(30.dp))
                     Text("Maps", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
                 Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(32.dp))
-                    Text("MiBand Navigator App", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(30.dp))
+                    Text("MiBand Nav", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
                 Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // PURE ICON
-                    MiBandIcon(modifier = Modifier.size(32.dp), tint = CyanAccent, showTick = false)
-                    Text("Band", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
+                    MiBandIcon(modifier = Modifier.size(30.dp), tint = CyanAccent, showTick = false)
+                    Text("Mi Band 5", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("4-STEP SETUP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
 
+        SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Nearby Devices, and Post Notifications.")
+        SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Allowlist in Gadgetbridge / Zepp", desc = "Enable app alerts for MiBand Navigator (com.deeptanil.mibandnavigator).")
+        SetupStepCard(step = "3", icon = Icons.Default.Tune, title = "Pick Arrow & Alert Style", desc = "Use 4-Line ASCII on stock firmware, or Bold Block after flashing Mili_cinco_zh.ft.")
+        SetupStepCard(step = "4", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps.")
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("GUIDES & RESOURCES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
+
+        GuideLinkCard(
+            title = "Full Setup & Vibration Guide",
+            subtitle = "Gadgetbridge setup, silencing vibration, and Play Protect tips",
+            icon = Icons.Default.MenuBook,
+            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md") }
+        )
+        GuideLinkCard(
+            title = "Custom Font (Mili_cinco_zh.ft)",
+            subtitle = "Download & flash for Bold Block Arrows on Mi Band 5",
+            icon = Icons.Default.FontDownload,
+            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#3-bold-block-arrows-custom-ft-font--mi-band-5-only") }
+        )
+        GuideLinkCard(
+            title = "GitHub Releases",
+            subtitle = "View changelogs and download signed APKs",
+            icon = Icons.Default.SystemUpdate,
+            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/releases") }
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
         Text("COMPATIBLE DEVICES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         CompatibleDevicesSection()
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Text("INSTRUCTIONS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 16.dp))
-
-        SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Tap 'Grant Notification Access' on the main screen and allow MiBand Navigator.")
-        SetupStepCard(step = "2", icon = Icons.Default.BluetoothConnected, title = "Open Zepp / Zepp Life", desc = "Open your official fitness app and go to Profile > Your Smart Band.")
-        SetupStepCard(step = "3", icon = Icons.Default.NotificationsActive, title = "Enable App Alerts", desc = "Tap on 'App Alerts' and turn the main switch ON.")
-        SetupStepCard(step = "4", icon = Icons.Default.Checklist, title = "Select This App", desc = "Tap 'Manage apps' and check the box next to MiBand Navigator.")
-        SetupStepCard(step = "5", icon = Icons.Default.DriveEta, title = "Start Driving!", desc = "Start navigation in Google Maps and keep this app in the background.")
-
         Spacer(modifier = Modifier.height(80.dp))
+    }
+}
+
+@Composable
+fun GuideLinkCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = SlateCard)
+    ) {
+        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text(subtitle, color = TextGray, fontSize = 12.sp, lineHeight = 16.sp)
+            }
+            Icon(Icons.Default.OpenInNew, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
+        }
     }
 }
 
@@ -607,23 +649,23 @@ fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
         ArrowArt.formatNotification(navData, style = style)
     }
 
-    // Exact Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px (3:7 aspect ratio)
+    // Real Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px pill (~11-12 chars/line)
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
-                .width(138.dp)
-                .height(322.dp)
-                .border(3.dp, Color(0xFF334155), RoundedCornerShape(26.dp)),
-            shape = RoundedCornerShape(26.dp),
+                .width(126.dp)
+                .height(294.dp)
+                .border(3.dp, Color(0xFF334155), RoundedCornerShape(42.dp)),
+            shape = RoundedCornerShape(42.dp),
             color = Color.Black
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 10.dp, vertical = 14.dp),
+                    .padding(horizontal = 13.dp, vertical = 22.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(
@@ -657,8 +699,8 @@ fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
                     Text(
                         text = message.fullText,
                         color = Color.White,
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp,
+                        fontSize = 13.sp,
+                        lineHeight = 16.sp,
                         fontFamily = FontFamily.Default
                     )
                 }
@@ -691,7 +733,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.5", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.6", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
