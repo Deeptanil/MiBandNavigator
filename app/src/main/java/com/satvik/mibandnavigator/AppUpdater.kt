@@ -127,15 +127,45 @@ object AppUpdater {
         manager.notify(UPDATE_NOTIFICATION_ID, notification)
     }
 
+    fun cleanupAppliedUpdates(context: Context) {
+        val currentCode = getCurrentVersionCode(context)
+        val updatesDir = File(context.cacheDir, "updates")
+        if (!updatesDir.exists()) return
+        updatesDir.listFiles()?.forEach { file ->
+            if (file.name.endsWith(".tmp")) {
+                file.delete()
+                return@forEach
+            }
+            val cachedBuild = parseCachedBuildCode(file.name)
+            if (cachedBuild == null || cachedBuild <= currentCode) {
+                file.delete()
+            }
+        }
+    }
+
+    internal fun parseCachedBuildCode(fileName: String): Long? =
+        Regex("^app-release-b(\\d+)\\.apk$").find(fileName)?.groupValues?.get(1)?.toLongOrNull()
+
     suspend fun downloadAndInstall(
         context: Context,
         update: AppUpdateInfo,
         onProgress: (Float) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
-        // Remove stale APKs before downloading
+        val apkFile = File(updatesDir, "app-release-b${update.buildCode}.apk")
+
+        // Reuse already-downloaded APK for this exact build instead of re-downloading
+        if (apkFile.exists() && apkFile.length() > 0L) {
+            onProgress(1f)
+            withContext(Dispatchers.Main) {
+                launchInstaller(context, apkFile)
+            }
+            return@withContext true
+        }
+
+        // Remove older cached APKs or incomplete temp files before downloading
         updatesDir.listFiles()?.forEach { it.delete() }
-        val apkFile = File(updatesDir, "app-release.apk")
+        val tempFile = File(updatesDir, "app-release-b${update.buildCode}.apk.tmp")
 
         val connection = (URL(update.downloadUrl).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
@@ -150,7 +180,7 @@ object AppUpdater {
             val buffer = ByteArray(8192)
 
             connection.inputStream.use { input ->
-                apkFile.outputStream().use { output ->
+                tempFile.outputStream().use { output ->
                     while (true) {
                         val read = input.read(buffer)
                         if (read == -1) break
@@ -161,11 +191,17 @@ object AppUpdater {
                 }
             }
 
+            if (!tempFile.renameTo(apkFile)) {
+                tempFile.copyTo(apkFile, overwrite = true)
+                tempFile.delete()
+            }
+
             withContext(Dispatchers.Main) {
                 launchInstaller(context, apkFile)
             }
             true
         } catch (_: Exception) {
+            tempFile.delete()
             apkFile.delete()
             false
         } finally {

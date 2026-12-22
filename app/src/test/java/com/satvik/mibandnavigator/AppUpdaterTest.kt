@@ -46,4 +46,11 @@ class AppUpdaterTest {
 
         assertNull(AppUpdater.parseReleaseJson(json))
     }
+
+    @Test
+    fun parsesCachedApkBuildCode() {
+        assertEquals(16L, AppUpdater.parseCachedBuildCode("app-release-b16.apk"))
+        assertNull(AppUpdater.parseCachedBuildCode("app-release-b16.apk.tmp"))
+        assertNull(AppUpdater.parseCachedBuildCode("other.apk"))
+    }
 }

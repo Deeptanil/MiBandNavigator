@@ -105,6 +105,7 @@ fun MainAppController() {
     var updateError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        AppUpdater.cleanupAppliedUpdates(context)
         val update = AppUpdater.checkForUpdate(context)
         if (update != null) {
             availableUpdate = update
@@ -690,7 +691,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
