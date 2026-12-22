@@ -13,15 +13,13 @@ data class BandMessage(
     val body: String
 ) {
     val fullText: String
-        get() = if (title.isBlank()) body else "$title\n$body"
+        get() = if (title.isBlank()) body.trimStart('\n') else "$title\n${body.trimStart('\n')}"
 }
 
 object ArrowArt {
     private const val MAX_ASCII_LINE_LENGTH = 10
-    private const val MAX_BOLD_LINE_LENGTH = 10
-    private const val MAX_ROAD_LENGTH = 12
-    private const val MAX_TITLE_SINGLE_LINE = 9
-    private const val TARGET_NON_SCROLL_LINES = 7
+    private const val MAX_BOLD_LINE_LENGTH = 12
+    private const val MAX_ROAD_LENGTH = 10
     private const val FULL_WIDTH_SPACE = '\u3000'
 
     fun renderArrow(
@@ -71,46 +69,39 @@ object ArrowArt {
         style: ArrowStyle,
         nowMinutesOfDay: Int? = currentMinutesOfDay()
     ): BandMessage {
-        val title = formatTitle(navData)
+        val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
+        val actionLine = formatActionTag(navData.direction, navData.exitNumber)
         val arrowBlock = renderArrow(navData.direction, style, navData.exitNumber)
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
 
-        val titleLines = title.split("\n").size
-        val arrowLines = arrowBlock.split("\n").size
+        val spacer = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
         val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
 
-        val spacerCount = if (style == ArrowStyle.COMPACT_1_LINE) {
-            0
-        } else {
-            (TARGET_NON_SCROLL_LINES - titleLines - arrowLines - footerLines.size).coerceAtLeast(0)
-        }
-        val spacerChar = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
-
         val bodyParts = buildList {
-            add(arrowBlock)
-            repeat(spacerCount) { add(spacerChar) }
-            addAll(footerLines)
+            if (style == ArrowStyle.COMPACT_1_LINE) {
+                add(actionLine)
+                add(arrowBlock)
+                addAll(footerLines)
+            } else {
+                add(actionLine)
+                add(spacer)
+                add(arrowBlock)
+                add(spacer)
+                addAll(footerLines)
+            }
         }
 
         return BandMessage(
-            title = title,
-            body = bodyParts.joinToString("\n")
+            title = distLine,
+            body = "\n" + bodyParts.joinToString("\n")
         )
     }
 
     fun formatTitle(navData: NavData): String {
         val distTag = formatDistanceTag(navData.distance, navData.distanceMeters)
-        val fullTag = formatActionTag(navData.direction, navData.exitNumber)
-        val oneLineFull = "$distTag $fullTag".trim()
-        if (oneLineFull.length <= MAX_TITLE_SINGLE_LINE) return oneLineFull
-
-        val shortTag = formatShortActionTag(navData.direction, navData.exitNumber)
-        val oneLineShort = "$distTag $shortTag".trim()
-        if (oneLineShort.length <= MAX_TITLE_SINGLE_LINE) return oneLineShort
-
-        // Too wide for 1 line with Gadgetbridge's trailing ':' -> split cleanly into 2 lines
-        return "$distTag\n$fullTag"
+        val actionTag = formatActionTag(navData.direction, navData.exitNumber)
+        return "$distTag\n$actionTag".trim()
     }
 
     fun truncateRoadName(roadName: String, maxLength: Int = MAX_ROAD_LENGTH): String {
@@ -194,42 +185,17 @@ object ArrowArt {
     }
 
     private fun formatActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
-        NavDirection.TURN_LEFT -> "LEFT"
-        NavDirection.SHARP_LEFT -> "SHARP L"
-        NavDirection.TURN_RIGHT -> "RIGHT"
-        NavDirection.SHARP_RIGHT -> "SHARP R"
-        NavDirection.SLIGHT_LEFT -> "SLIGHT L"
-        NavDirection.SLIGHT_RIGHT -> "SLIGHT R"
+        NavDirection.TURN_LEFT, NavDirection.TURN_RIGHT -> "TURN"
+        NavDirection.SHARP_LEFT, NavDirection.SHARP_RIGHT -> "SHARP"
+        NavDirection.SLIGHT_LEFT, NavDirection.SLIGHT_RIGHT -> "SLIGHT"
         NavDirection.STRAIGHT -> "STRAIGHT"
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "U-TURN"
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
         NavDirection.ROUNDABOUT -> if (exitNumber != null) "EXIT $exitNumber" else "ROUND"
         NavDirection.MERGE -> "MERGE"
-        NavDirection.KEEP_LEFT -> "KEEP L"
-        NavDirection.KEEP_RIGHT -> "KEEP R"
-        NavDirection.RAMP_LEFT -> "RAMP L"
-        NavDirection.RAMP_RIGHT -> "RAMP R"
+        NavDirection.KEEP_LEFT, NavDirection.KEEP_RIGHT -> "KEEP"
+        NavDirection.RAMP_LEFT, NavDirection.RAMP_RIGHT -> "RAMP"
         NavDirection.FLYOVER -> "FLYOVER"
         NavDirection.ARRIVE -> "ARRIVE"
-        NavDirection.UNKNOWN -> "NAV"
-    }
-
-    private fun formatShortActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
-        NavDirection.TURN_LEFT -> "L"
-        NavDirection.SHARP_LEFT -> "SHP L"
-        NavDirection.TURN_RIGHT -> "R"
-        NavDirection.SHARP_RIGHT -> "SHP R"
-        NavDirection.SLIGHT_LEFT -> "SLT L"
-        NavDirection.SLIGHT_RIGHT -> "SLT R"
-        NavDirection.STRAIGHT -> "STRT"
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
-        NavDirection.ROUNDABOUT -> if (exitNumber != null) "EX $exitNumber" else "RND"
-        NavDirection.MERGE -> "MRG"
-        NavDirection.KEEP_LEFT -> "KP L"
-        NavDirection.KEEP_RIGHT -> "KP R"
-        NavDirection.RAMP_LEFT -> "RMP L"
-        NavDirection.RAMP_RIGHT -> "RMP R"
-        NavDirection.FLYOVER -> "FLYVR"
-        NavDirection.ARRIVE -> "ARR"
         NavDirection.UNKNOWN -> "NAV"
     }
 
@@ -291,22 +257,25 @@ object ArrowArt {
     }
 
     private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> {
+        val pad2 = "$FULL_WIDTH_SPACE$FULL_WIDTH_SPACE"
+        val pad3 = "$pad2$FULL_WIDTH_SPACE"
+        val pad4 = "$pad3$FULL_WIDTH_SPACE"
         val leftArrow = listOf(
-            "${FULL_WIDTH_SPACE}◢█",
-            "◢███",
-            "◥███",
-            "${FULL_WIDTH_SPACE}◥█"
+            "${pad3}◢█",
+            "${pad2}◢███",
+            "${pad2}◥███",
+            "${pad3}◥█"
         )
         val rightArrow = listOf(
-            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◣",
-            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}███◣",
-            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}███◤",
-            "${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}█◤"
+            "${pad3}█◣",
+            "${pad3}███◣",
+            "${pad3}███◤",
+            "${pad3}█◤"
         )
         val upArrow = listOf(
-            "${FULL_WIDTH_SPACE}▲",
-            "◢█◣",
-            "${FULL_WIDTH_SPACE}█"
+            "${pad4}▲",
+            "${pad3}◢█◣",
+            "${pad4}█"
         )
 
         return when (direction) {
@@ -330,17 +299,17 @@ object ArrowArt {
             NavDirection.MERGE -> upArrow
 
             NavDirection.ROUNDABOUT -> listOf(
-                "◢█◣",
-                "█${FULL_WIDTH_SPACE}█→",
-                "◥█◤",
-                if (exitNumber != null) "EX $exitNumber" else "${FULL_WIDTH_SPACE}█"
+                "${pad3}◢█◣",
+                "${pad3}█${FULL_WIDTH_SPACE}█→",
+                "${pad3}◥█◤",
+                if (exitNumber != null) "${pad3}EX $exitNumber" else "${pad4}█"
             )
             NavDirection.ARRIVE -> listOf(
-                "███",
-                "END",
-                "███"
+                "${pad3}███",
+                "${pad3}END",
+                "${pad3}███"
             )
-            NavDirection.UNKNOWN -> listOf("▲", "█")
+            NavDirection.UNKNOWN -> listOf("${pad3}▲", "${pad3}█")
         }
     }
 }

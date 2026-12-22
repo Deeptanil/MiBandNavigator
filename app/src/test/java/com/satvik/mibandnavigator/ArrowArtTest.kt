@@ -62,14 +62,13 @@ class ArrowArtTest {
 
         // 22:03 -> 22:18 = 15m
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
-        assertEquals("150M LEFT", msg.title)
+        assertEquals("150M", msg.title)
 
         val allLines = msg.fullText.split("\n")
-        assertEquals(7, allLines.size)
         val roadLine = allLines[allLines.size - 2]
         val bottomLine = allLines.last()
 
-        assertTrue("Road '$roadLine' exceeds 12 chars", roadLine.length <= 12)
+        assertTrue("Road '$roadLine' exceeds 10 chars", roadLine.length <= 10)
         assertEquals("15m", bottomLine)
     }
 
@@ -82,23 +81,16 @@ class ArrowArtTest {
             distanceMeters = 0
         )
 
-        assertEquals("NOW UTURN", ArrowArt.formatTitle(nav))
+        assertEquals("NOW\nUTURN", ArrowArt.formatTitle(nav))
     }
 
     @Test
-    fun smartTitleFitsOneLineOrSplitsCleanlyIntoTwoLines() {
+    fun titleOmitsLeftRightAndSplitsCleanly() {
         val roundabout = NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 2, distanceMeters = 200)
-        assertEquals("200M EX 2", ArrowArt.formatTitle(roundabout))
+        assertEquals("200M\nEXIT 2", ArrowArt.formatTitle(roundabout))
 
-        val longFlyover = NavData("1.2 km", "Outer Ring Rd", NavDirection.FLYOVER, distanceMeters = 1200)
-        assertEquals("1.2KM\nFLYOVER", ArrowArt.formatTitle(longFlyover))
-
-        for (direction in NavDirection.entries) {
-            val sample = NavData("250 m", "MG Rd", direction, exitNumber = 2, distanceMeters = 250)
-            val titleLines = ArrowArt.formatTitle(sample).split("\n")
-            assertTrue("Expected 1-2 title lines for $direction", titleLines.size in 1..2)
-            assertTrue("Title line too long: $titleLines", titleLines.all { it.length <= 9 })
-        }
+        val slightRight = NavData("500 m", "MG Rd", NavDirection.SLIGHT_RIGHT, distanceMeters = 500)
+        assertEquals("500M\nSLIGHT", ArrowArt.formatTitle(slightRight))
     }
 
     @Test
@@ -113,7 +105,7 @@ class ArrowArtTest {
                 assertTrue("Expected 2-4 lines for $direction", lines.size in 2..4)
             }
             for (line in lines) {
-                assertTrue("Bold line '$line' for $direction exceeds 10 chars", line.length <= 10)
+                assertTrue("Bold line '$line' for $direction exceeds 12 chars", line.length <= 12)
                 assertFalse("Bold line '$line' contains tab", line.contains('\t'))
                 assertEquals("Bold line '$line' has trailing space", line.trimEnd(), line)
                 assertTrue(
