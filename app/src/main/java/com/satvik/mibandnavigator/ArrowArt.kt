@@ -13,13 +13,15 @@ data class BandMessage(
     val body: String
 ) {
     val fullText: String
-        get() = if (title.isBlank()) body.trimStart('\n') else "$title\n${body.trimStart('\n')}"
+        get() = if (title.isBlank()) body else "$title: $body"
 }
 
 object ArrowArt {
     private const val MAX_ASCII_LINE_LENGTH = 10
     private const val MAX_BOLD_LINE_LENGTH = 12
     private const val MAX_ROAD_LENGTH = 10
+    private const val MAX_TOTAL_LINES = 11
+    private const val NO_SCROLL_LINES = 9
     private const val FULL_WIDTH_SPACE = '\u3000'
 
     fun renderArrow(
@@ -77,24 +79,27 @@ object ArrowArt {
 
         val spacer = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
         val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
+        val arrowLineCount = arrowBlock.split("\n").size
+        // Line 1 is "distLine: actionLine" (or wraps to 2 lines if > 11 chars)
+        val headerLines = if ("$distLine: $actionLine".length > 11) 2 else 1
+        val baseLines = headerLines + arrowLineCount + footerLines.size
+        val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 2) <= NO_SCROLL_LINES
 
         val bodyParts = buildList {
-            if (style == ArrowStyle.COMPACT_1_LINE) {
-                add(actionLine)
-                add(arrowBlock)
-                addAll(footerLines)
-            } else {
-                add(actionLine)
-                add(spacer)
-                add(arrowBlock)
-                add(spacer)
-                addAll(footerLines)
-            }
+            add(actionLine)
+            if (useSpacers) add(spacer)
+            add(arrowBlock)
+            if (useSpacers) add(spacer)
+            addAll(footerLines)
         }
+
+        val joined = bodyParts.joinToString("\n")
+        val maxBodyLines = (MAX_TOTAL_LINES - headerLines).coerceAtLeast(1)
+        val cappedBody = joined.split("\n").take(maxBodyLines).joinToString("\n")
 
         return BandMessage(
             title = distLine,
-            body = "\n" + bodyParts.joinToString("\n")
+            body = cappedBody
         )
     }
 

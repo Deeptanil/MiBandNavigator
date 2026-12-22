@@ -65,11 +65,24 @@ class ArrowArtTest {
         assertEquals("150M", msg.title)
 
         val allLines = msg.fullText.split("\n")
+        assertTrue("Expected <= 11 lines, got ${allLines.size}", allLines.size <= 11)
         val roadLine = allLines[allLines.size - 2]
         val bottomLine = allLines.last()
 
         assertTrue("Road '$roadLine' exceeds 10 chars", roadLine.length <= 10)
         assertEquals("15m", bottomLine)
+
+        for (style in ArrowStyle.entries) {
+            for (dir in NavDirection.entries) {
+                val m = ArrowArt.formatNotification(
+                    nav.copy(direction = dir, exitNumber = 2),
+                    style = style,
+                    nowMinutesOfDay = 22 * 60 + 3
+                )
+                val lineCount = m.fullText.split("\n").size
+                assertTrue("$style / $dir exceeded 11 lines ($lineCount)", lineCount <= 11)
+            }
+        }
     }
 
     @Test
