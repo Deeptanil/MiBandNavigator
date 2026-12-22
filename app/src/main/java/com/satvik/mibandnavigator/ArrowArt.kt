@@ -12,8 +12,9 @@ data class BandMessage(
 )
 
 object ArrowArt {
-    private const val MAX_ARROW_LINE_LENGTH = 10
-    private const val MAX_ROAD_LENGTH = 16
+    private const val MAX_ASCII_LINE_LENGTH = 10
+    private const val MAX_BOLD_LINE_LENGTH = 22
+    private const val MAX_ROAD_LENGTH = 12
 
     fun renderArrow(
         direction: NavDirection,
@@ -36,10 +37,11 @@ object ArrowArt {
             ArrowStyle.BOLD_BLOCK -> renderBoldBlockLines(direction, exitNumber)
         }
 
+        val maxLineLen = if (style == ArrowStyle.BOLD_BLOCK) MAX_BOLD_LINE_LENGTH else MAX_ASCII_LINE_LENGTH
         return lines.joinToString("\n") { line ->
             val sanitized = line.replace('\t', ' ').trimEnd()
-            if (sanitized.length > MAX_ARROW_LINE_LENGTH) {
-                sanitized.take(MAX_ARROW_LINE_LENGTH).trimEnd()
+            if (sanitized.length > maxLineLen) {
+                sanitized.take(maxLineLen).trimEnd()
             } else {
                 sanitized
             }
@@ -64,17 +66,17 @@ object ArrowArt {
             if (bottomLine.isNotEmpty()) add(bottomLine)
         }
 
+        // Leading newline prevents Gadgetbridge from gluing line 1 of the arrow onto "title: "
         return BandMessage(
             title = title,
-            body = bodyParts.joinToString("\n")
+            body = "\n" + bodyParts.joinToString("\n")
         )
     }
 
     fun formatTitle(navData: NavData): String {
         val distTag = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionTag = formatActionTag(navData.direction, navData.exitNumber)
-        val separator = if (distTag == "NOW") "   " else "  "
-        return "$distTag$separator$actionTag".trim()
+        return "$distTag $actionTag".trim()
     }
 
     fun truncateRoadName(roadName: String, maxLength: Int = MAX_ROAD_LENGTH): String {
@@ -111,13 +113,12 @@ object ArrowArt {
         val etaPart = when {
             cleanEta.isEmpty() -> ""
             cleanEta.startsWith("ETA", ignoreCase = true) -> cleanEta.uppercase()
-            cleanEta.contains(":") -> "ETA $cleanEta"
             else -> cleanEta.uppercase()
         }
 
         return when {
             etaPart.isNotEmpty() && cleanDist.isNotEmpty() -> "$etaPart | $cleanDist"
-            etaPart.isNotEmpty() -> etaPart
+            etaPart.isNotEmpty() -> if (etaPart.contains(":")) "ETA $etaPart" else etaPart
             cleanDist.isNotEmpty() -> cleanDist
             else -> ""
         }
@@ -295,106 +296,105 @@ object ArrowArt {
 
     private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> = when (direction) {
         NavDirection.TURN_LEFT -> listOf(
-            "  ◢█",
+            "    ◢█",
             "◢█████",
             "◥█████",
-            "  ◥█ ┃"
+            "    ◥█"
         )
         NavDirection.SHARP_LEFT -> listOf(
-            "  ◢█",
-            "◢███",
-            "◥█ █",
-            "   █"
+            "    ◢█",
+            "◢████",
+            "◥█   █",
+            "     █"
         )
         NavDirection.TURN_RIGHT -> listOf(
-            "  █◣",
+            "                █◣",
             "█████◣",
             "█████◤",
-            "┃ █◤"
+            "                █◤"
         )
         NavDirection.SHARP_RIGHT -> listOf(
-            "  █◣",
-            "  ███◣",
-            "█ █◤",
+            "          █◣",
+            "   ████◣",
+            "█     █◤",
             "█"
         )
         NavDirection.SLIGHT_LEFT -> listOf(
-            "◢██",
-            "███",
-            "  █◣",
-            "   █"
+            "◢██◣",
+            "████",
+            "  ◥██",
+            "    █"
         )
         NavDirection.SLIGHT_RIGHT -> listOf(
-            " ██◣",
-            " ███",
-            "◢█",
+            "      ◢██◣",
+            "      ████",
+            "  ◢██◤",
             "█"
         )
         NavDirection.STRAIGHT -> listOf(
-            "  ▲",
-            " ◢█◣",
-            "  █",
-            "  █"
-        )
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
-            " ◢██◣",
-            " █  █",
-            " ▼  █",
+            "    ▲",
+            "  ◢█◣",
+            "◢███◣",
             "    █"
         )
+        NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf(
+            "◢███◣",
+            "█    █",
+            "▼    █",
+            "     █"
+        )
         NavDirection.U_TURN_RIGHT -> listOf(
-            " ◢██◣",
-            " █  █",
-            " █  ▼",
-            " █"
+            "◢███◣",
+            "█    █",
+            "█    ▼",
+            "█"
         )
         NavDirection.ROUNDABOUT -> listOf(
             " ◢█◣",
-            " █ ◎█→",
+            " █ █→",
             " ◥█◤",
             if (exitNumber != null) "EXIT $exitNumber" else "  █"
         )
         NavDirection.MERGE -> listOf(
-            "  ▲",
-            " ◢█◣",
+            "    ▲",
+            "  ◢█◣",
             "◢ █ ◣",
-            "  █"
-        )
-        NavDirection.KEEP_LEFT -> listOf(
-            " ▲",
-            "◢█",
-            " █◣",
-            " █"
-        )
-        NavDirection.KEEP_RIGHT -> listOf(
-            "  ▲",
-            "  █◣",
-            " ◢█",
-            "  █"
-        )
-        NavDirection.RAMP_LEFT -> listOf(
-            "◢██",
-            " ◥██◣",
-            "    █",
             "    █"
         )
+        NavDirection.KEEP_LEFT -> listOf(
+            "  ▲",
+            "◢█",
+            "  █◣",
+            "  █"
+        )
+        NavDirection.KEEP_RIGHT -> listOf(
+            "    ▲",
+            "    █◣",
+            "  ◢█",
+            "    █"
+        )
+        NavDirection.RAMP_LEFT -> listOf(
+            "◢█",
+            "◥██◣",
+            "     █",
+            "     █"
+        )
         NavDirection.RAMP_RIGHT -> listOf(
-            "  ██◣",
+            "     █◣",
             "◢██◤",
             "█",
             "█"
         )
         NavDirection.FLYOVER -> listOf(
-            "  ▲",
-            " ◢█◣",
+            "    ▲",
+            "  ◢█◣",
             "◢███◣",
-            "  █"
+            "    █"
         )
         NavDirection.ARRIVE -> listOf(
             "█████",
             "█END█",
-            "█████",
-            "  █"
+            "█████"
         )
         NavDirection.UNKNOWN -> listOf(
             "  ▲",

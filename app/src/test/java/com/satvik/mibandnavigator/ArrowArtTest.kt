@@ -61,14 +61,14 @@ class ArrowArtTest {
         )
 
         val msg = ArrowArt.formatNotification(nav, compactMode = false)
-        assertEquals("150M  LEFT", msg.title)
+        assertEquals("150M LEFT", msg.title)
 
-        val bodyLines = msg.body.split("\n")
+        val bodyLines = msg.body.trimStart('\n').split("\n")
         val roadLine = bodyLines[bodyLines.size - 2]
         val bottomLine = bodyLines.last()
 
-        assertTrue("Road '$roadLine' exceeds 16 chars", roadLine.length <= 16)
-        assertEquals("ETA 22:18 | 3.4KM", bottomLine)
+        assertTrue("Road '$roadLine' exceeds 12 chars", roadLine.length <= 12)
+        assertEquals("22:18 | 3.4KM", bottomLine)
     }
 
     @Test
@@ -80,7 +80,7 @@ class ArrowArtTest {
             distanceMeters = 0
         )
 
-        assertEquals("NOW   U-TURN", ArrowArt.formatTitle(nav))
+        assertEquals("NOW U-TURN", ArrowArt.formatTitle(nav))
     }
 
     @Test
@@ -95,7 +95,7 @@ class ArrowArtTest {
                 assertTrue("Expected 3-4 lines for $direction", lines.size in 3..4)
             }
             for (line in lines) {
-                assertTrue("Bold line '$line' for $direction exceeds 10 chars", line.length < 11)
+                assertTrue("Bold line '$line' for $direction exceeds 22 chars", line.length <= 22)
                 assertFalse("Bold line '$line' contains tab", line.contains('\t'))
                 assertEquals("Bold line '$line' has trailing space", line.trimEnd(), line)
                 assertTrue(
