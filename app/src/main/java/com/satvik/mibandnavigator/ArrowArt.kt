@@ -13,7 +13,7 @@ data class BandMessage(
     val body: String
 ) {
     val fullText: String
-        get() = if (title.isBlank()) body else "$title: $body"
+        get() = if (title.isBlank()) body else "$title:$body"
 }
 
 object ArrowArt {
@@ -81,15 +81,15 @@ object ArrowArt {
         val footerLines = listOf(road, timeLeft).filter { it.isNotEmpty() }
         val arrowLineCount = arrowBlock.split("\n").size
 
-        val titleText = if (distLine.isNotEmpty()) distLine else actionLine
-        val firstBodyLine = if (distLine.isNotEmpty()) actionLine else null
-        val headerPreview = if (firstBodyLine != null) "$titleText: $firstBodyLine" else titleText
+        val titleText = actionLine
+        val firstBodyLine = if (distLine.isNotEmpty()) distLine else "GO"
+        val headerPreview = "$titleText:$firstBodyLine"
         val headerLines = if (headerPreview.length > 11) 2 else 1
         val baseLines = headerLines + arrowLineCount + footerLines.size
         val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 2) <= NO_SCROLL_LINES
 
         val bodyParts = buildList {
-            if (firstBodyLine != null) add(firstBodyLine)
+            add(firstBodyLine)
             if (useSpacers) add(spacer)
             add(arrowBlock)
             if (useSpacers) add(spacer)
