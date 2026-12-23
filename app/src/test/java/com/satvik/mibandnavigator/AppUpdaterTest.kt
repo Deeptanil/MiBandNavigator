@@ -1,8 +1,12 @@
 package com.satvik.mibandnavigator
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import kotlin.io.path.createTempDirectory
 
 class AppUpdaterTest {
 
@@ -52,5 +56,23 @@ class AppUpdaterTest {
         assertEquals(16L, AppUpdater.parseCachedBuildCode("app-release-b16.apk"))
         assertNull(AppUpdater.parseCachedBuildCode("app-release-b16.apk.tmp"))
         assertNull(AppUpdater.parseCachedBuildCode("other.apk"))
+    }
+
+    @Test
+    fun cleanupSupersededUpdatesDeletesOlderCachedApksAndKeepsLatest() {
+        val dir = createTempDirectory("updates-test").toFile()
+        try {
+            val oldApk = File(dir, "app-release-b46.apk").apply { writeText("old") }
+            val tempApk = File(dir, "app-release-b47.apk.tmp").apply { writeText("tmp") }
+            val latestApk = File(dir, "app-release-b47.apk").apply { writeText("new") }
+
+            AppUpdater.cleanupSupersededUpdatesInDir(dir, latestBuildCode = 47L)
+
+            assertFalse(oldApk.exists())
+            assertFalse(tempApk.exists())
+            assertTrue(latestApk.exists())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }

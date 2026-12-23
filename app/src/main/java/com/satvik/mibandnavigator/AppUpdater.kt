@@ -143,6 +143,20 @@ object AppUpdater {
         }
     }
 
+    fun cleanupSupersededUpdates(context: Context, latestBuildCode: Long) {
+        cleanupSupersededUpdatesInDir(File(context.cacheDir, "updates"), latestBuildCode)
+    }
+
+    internal fun cleanupSupersededUpdatesInDir(updatesDir: File, latestBuildCode: Long) {
+        if (!updatesDir.exists()) return
+        updatesDir.listFiles()?.forEach { file ->
+            val cachedBuild = parseCachedBuildCode(file.name)
+            if (cachedBuild == null || cachedBuild != latestBuildCode) {
+                file.delete()
+            }
+        }
+    }
+
     fun isUpdateCached(context: Context, update: AppUpdateInfo): Boolean {
         val apkFile = File(File(context.cacheDir, "updates"), "app-release-b${update.buildCode}.apk")
         return apkFile.exists() && apkFile.length() > 0L

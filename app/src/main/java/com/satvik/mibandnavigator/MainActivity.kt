@@ -105,17 +105,17 @@ fun MainAppController() {
     var isCachedReady by remember { mutableStateOf(false) }
     var updateError by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        AppUpdater.cleanupAppliedUpdates(context)
-        val update = AppUpdater.checkForUpdate(context)
-        if (update != null) {
-            availableUpdate = update
-            val alreadyCached = AppUpdater.isUpdateCached(context, update)
-            isCachedReady = alreadyCached
-            AppUpdater.notifyUpdateAvailable(context, update)
-            if (!alreadyCached) {
-                isDownloading = true
-                updateError = null
+    fun handleDetectedUpdate(update: AppUpdateInfo) {
+        AppUpdater.cleanupSupersededUpdates(context, update.buildCode)
+        availableUpdate = update
+        val alreadyCached = AppUpdater.isUpdateCached(context, update)
+        isCachedReady = alreadyCached
+        updateError = null
+        AppUpdater.notifyUpdateAvailable(context, update)
+        if (!alreadyCached && !isDownloading) {
+            isDownloading = true
+            downloadProgress = 0f
+            scope.launch {
                 val ok = AppUpdater.downloadAndInstall(
                     context = context,
                     update = update,
@@ -129,6 +129,14 @@ fun MainAppController() {
                     updateError = "Auto-download failed. Tap to retry."
                 }
             }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        AppUpdater.cleanupAppliedUpdates(context)
+        val update = AppUpdater.checkForUpdate(context)
+        if (update != null) {
+            handleDetectedUpdate(update)
         }
     }
 
@@ -180,11 +188,7 @@ fun MainAppController() {
                     isDownloading = isDownloading,
                     downloadProgress = downloadProgress,
                     updateError = updateError,
-                    onUpdateFound = { update ->
-                        availableUpdate = update
-                        isCachedReady = AppUpdater.isUpdateCached(context, update)
-                        updateError = null
-                    },
+                    onUpdateFound = { update -> handleDetectedUpdate(update) },
                     onActionUpdate = { update -> startDownloadOrInstall(update) }
                 )
             }
@@ -994,7 +998,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.5", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
