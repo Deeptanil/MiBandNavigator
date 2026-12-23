@@ -167,27 +167,27 @@ class ArrowArtTest {
     }
 
     @Test
-    fun pixelTilesUseThreeByThreeNavFontSlotsAndRespectBounds() {
+    fun pixelTilesUseFourByFourNavFontSlotsAndRespectBounds() {
         for (direction in NavDirection.entries) {
             val art = ArrowArt.renderArrow(direction, style = ArrowStyle.PIXEL_TILES)
             val lines = art.split("\n")
-            assertEquals("Expected 3 tile rows for $direction", 3, lines.size)
+            assertEquals("Expected 4 tile rows for $direction", 4, lines.size)
             for (line in lines) {
                 val tiles = line.trimStart(' ')
-                assertEquals("Expected 3 tile chars for $direction", 3, tiles.length)
-                assertTrue("Expected <= 4 leading spaces for $direction", line.length <= 7)
+                assertEquals("Expected 4 tile chars for $direction", 4, tiles.length)
+                assertTrue("Expected <= 2 leading spaces for $direction", line.length <= 6)
                 for (ch in tiles) {
                     assertTrue(
                         "Tile char U+${ch.code.toString(16)} outside CJK tile range",
-                        ch.code in 0x4E00..0x4E99
+                        ch.code in 0x4E00..0x4F0D
                     )
                 }
             }
         }
-        val roundaboutLeft = ArrowArt.formatNotification(
-            NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 1, distanceMeters = 200, roundaboutDirection = NavDirection.TURN_LEFT),
+        val roundaboutLeft2 = ArrowArt.formatNotification(
+            NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 2, distanceMeters = 200, roundaboutDirection = NavDirection.TURN_LEFT),
             style = ArrowStyle.PIXEL_TILES
         )
-        assertTrue(roundaboutLeft.body.contains("\u4E57\u4E58\u4E5B"))
+        assertTrue(roundaboutLeft2.body.contains("\u4EA3\u4EB5\u4EB6\u4EA8"))
     }
 }

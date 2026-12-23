@@ -7,7 +7,7 @@
 **Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.8.12-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.9.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -25,7 +25,7 @@ MiBand Navigator reads active navigation notifications and relays compact, glanc
 - **4 Arrow Modes (`ArrowArt.kt`)**
   - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band firmware with zero missing-glyph boxes.
   - **Bold Block Arrows (Custom Font):** Solid 4-line block/triangle arrows (`█ ◢ ◣ ◤ ◥ ▲ ▼ ◎`) for bands running `fonts/Mili_cinco_zh.ft`.
-  - **Pixel Tiles (`fonts/Mili_cinco_deep_v5.ft`):** Crisp 72×72 (3×3 tile) pixel-art turn arrows, roundabout rings, U-turns, merges, and arrival pins.
+  - **Pixel Tiles (`fonts/Mili_cinco_deep_v6.ft`):** Crisp **96×96 px (4×4 tile)** pixel-art turn arrows, roundabout rings with exit numbers `1–4` inside, overpass flyover, highway off-ramps, U-turns, merges, and arrival pins.
   - **Compact 1-Line:** Ultra-short single-line ASCII arrows.
 - **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive.
 - **Compact Riding Layout:** Uppercase title (`150M  LEFT`, `NOW   U-TURN`), arrow block, road name truncated to `<= 16` chars, and optional `ETA | KM` footer.

@@ -551,7 +551,7 @@ fun SetupScreen() {
         )
         GuideLinkCard(
             title = "Custom Fonts (.ft) for Mi Band 5",
-            subtitle = "Flash Mili_cinco_deep_v5.ft for Pixel Tiles or Mili_cinco_zh.ft for Bold",
+            subtitle = "Flash Mili_cinco_deep_v6.ft for 4x4 Pixel Tiles",
             icon = Icons.Default.FontDownload,
             onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
@@ -979,10 +979,10 @@ fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle, showRoadName: Boo
                             PixelTilePreviewCanvas(
                                 direction = navData.direction,
                                 roundaboutDir = navData.roundaboutDirection,
-                                modifier = Modifier.size(width = 58.dp, height = 53.dp)
+                                modifier = Modifier.size(width = 70.dp, height = 70.dp)
                             )
                         }
-                        val footerText = message.body.trimStart('\n').lines().drop(3).joinToString("\n")
+                        val footerText = message.body.trimStart('\n').lines().drop(4).joinToString("\n")
                         if (footerText.isNotBlank()) {
                             Text(
                                 text = footerText,
@@ -1159,7 +1159,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.12", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

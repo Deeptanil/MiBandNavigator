@@ -100,7 +100,7 @@ object ArrowArt {
             navData.direction
         }
         val arrowBlock = if (style == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT) {
-            renderPixelTileRoundabout(navData.roundaboutDirection).joinToString("\n")
+            renderPixelTileRoundabout(navData.roundaboutDirection, navData.exitNumber).joinToString("\n")
         } else {
             renderArrow(effectiveArrowDir, style, navData.exitNumber)
         }
@@ -113,7 +113,9 @@ object ArrowArt {
             navData.nextInstruction.isNotEmpty() -> listOf(blankLine, navData.nextInstruction.take(10))
             navData.direction == NavDirection.ROUNDABOUT -> buildList {
                 add(blankLine)
-                if (navData.exitNumber != null) add("EXIT ${navData.exitNumber}")
+                val showExitText = navData.exitNumber != null &&
+                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..4)
+                if (showExitText) add("EXIT ${navData.exitNumber}")
                 if (showRoadName && road.isNotEmpty()) add(road)
             }
             navData.direction == NavDirection.ARRIVE_LEFT -> buildList {
@@ -398,49 +400,65 @@ object ArrowArt {
         }
     }
 
-    private fun renderPixelTileRoundabout(exitDir: NavDirection?): List<String> {
+    private fun renderPixelTileRoundabout(exitDir: NavDirection?, exitNumber: Int? = null): List<String> {
         val rows = when (exitDir) {
             NavDirection.TURN_LEFT,
             NavDirection.SHARP_LEFT,
             NavDirection.SLIGHT_LEFT,
-            NavDirection.KEEP_LEFT -> listOf("\u4E00\u4E56\u4E00", "\u4E57\u4E58\u4E5B", "\u4E5C\u4E5D\u4E5F")
+            NavDirection.KEEP_LEFT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB1\u4EB2\u4EA8", "\u4EA9\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EB6\u4EA8", "\u4EA9\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EB6\u4EA8", "\u4EA9\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EBC\u4EBD\u4EA8", "\u4EA9\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EA4\u4EA6\u4EA8", "\u4EA9\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
             NavDirection.SLIGHT_RIGHT,
-            NavDirection.KEEP_RIGHT -> listOf("\u4E00\u4E56\u4E00", "\u4E62\u4E58\u4E63", "\u4E64\u4E5D\u4E67")
-            else -> listOf("\u4E68\u4E69\u4E6A", "\u4E62\u4E58\u4E5B", "\u4E64\u4E5D\u4E5F")
+            NavDirection.KEEP_RIGHT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB1\u4EB2\u4EC4", "\u4EC5\u4EB3\u4EB4\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB5\u4EB6\u4EC4", "\u4EC5\u4EB7\u4EB8\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB5\u4EB6\u4EC4", "\u4EC5\u4EB9\u4EBA\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EBC\u4EBD\u4EC4", "\u4EC5\u4EBE\u4EC1\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EA4\u4EA6\u4EC4", "\u4EC5\u4EAA\u4EAB\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
+            else -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB1\u4EB2\u4EA8", "\u4EC5\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB5\u4EB6\u4EA8", "\u4EC5\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB5\u4EB6\u4EA8", "\u4EC5\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EBC\u4EBD\u4EA8", "\u4EC5\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EA4\u4EA6\u4EA8", "\u4EC5\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
         }
-        return rows.map { "   $it" }
+        return rows.map { " $it" }
     }
 
     private fun renderPixelTileLines(direction: NavDirection): List<String> {
         val pad = when (direction) {
             NavDirection.ARRIVE_LEFT -> ""
-            NavDirection.ARRIVE_RIGHT -> "    "
-            NavDirection.TURN_LEFT,
-            NavDirection.U_TURN,
-            NavDirection.U_TURN_LEFT,
-            NavDirection.U_TURN_RIGHT,
-            NavDirection.ROUNDABOUT -> "   "
-            else -> "  "
+            NavDirection.ARRIVE_RIGHT -> "  "
+            else -> " "
         }
         val rows = when (direction) {
-            NavDirection.TURN_LEFT -> listOf("\u4E01\u4E02\u4E00", "\u4E03\u4E04\u4E00", "\u4E00\u4E05\u4E00")
-            NavDirection.TURN_RIGHT -> listOf("\u4E00\u4E06\u4E08", "\u4E00\u4E09\u4E0A", "\u4E00\u4E0C\u4E00")
-            NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> listOf("\u4E0F\u4E10\u4E00", "\u4E11\u4E12\u4E14", "\u4E00\u4E15\u4E16")
-            NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> listOf("\u4E00\u4E17\u4E18", "\u4E19\u4E1A\u4E1B", "\u4E1C\u4E1D\u4E00")
-            NavDirection.SHARP_LEFT -> listOf("\u4E00\u4E1E\u4E1F", "\u4E20\u4E21\u4E22", "\u4E23\u4E24\u4E25")
-            NavDirection.SHARP_RIGHT -> listOf("\u4E26\u4E27\u4E00", "\u4E2A\u4E2E\u4E2F", "\u4E30\u4E34\u4E35")
-            NavDirection.STRAIGHT, NavDirection.FLYOVER, NavDirection.UNKNOWN -> listOf("\u4E38\u4E39\u4E3B", "\u4E00\u4E3C\u4E00", "\u4E00\u4E3D\u4E00")
-            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u4E3E\u4E40\u4E41", "\u4E42\u4E45\u4E46", "\u4E47\u4E48\u4E49")
-            NavDirection.U_TURN_RIGHT -> listOf("\u4E4B\u4E4D\u4E4E", "\u4E4F\u4E51\u4E52", "\u4E53\u4E54\u4E55")
-            NavDirection.ROUNDABOUT -> listOf("\u4E68\u4E69\u4E6A", "\u4E62\u4E58\u4E5B", "\u4E64\u4E5D\u4E5F")
-            NavDirection.MERGE -> listOf("\u4E6B\u4E6C\u4E6D", "\u4E6E\u4E6F\u4E71", "\u4E72\u4E73\u4E74")
-            NavDirection.KEEP_LEFT -> listOf("\u4E75\u4E76\u4E77", "\u4E78\u4E79\u4E7A", "\u4E00\u4E7B\u4E00")
-            NavDirection.KEEP_RIGHT -> listOf("\u4E7C\u4E7D\u4E7E", "\u4E7F\u4E80\u4E81", "\u4E00\u4E7B\u4E00")
-            NavDirection.ARRIVE_LEFT -> listOf("\u4E82\u4E83\u4E00", "\u4E84\u4E89\u4E00", "\u4E8A\u4E8B\u4E00")
-            NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u4E8C\u4E8D", "\u4E00\u4E8E\u4E8F", "\u4E00\u4E90\u4E92")
-            NavDirection.ARRIVE -> listOf("\u4E93\u4E94\u4E95", "\u4E96\u4E97\u4E98", "\u4E00\u4E99\u4E00")
+            NavDirection.TURN_LEFT -> listOf("\u4E01\u4E02\u4E00\u4E00", "\u4E03\u4E04\u4E05\u4E00", "\u4E06\u4E08\u4E09\u4E00", "\u4E00\u4E00\u4E0A\u4E00")
+            NavDirection.TURN_RIGHT -> listOf("\u4E00\u4E00\u4E0C\u4E0F", "\u4E00\u4E10\u4E11\u4E12", "\u4E00\u4E14\u4E15\u4E16", "\u4E00\u4E17\u4E00\u4E00")
+            NavDirection.SLIGHT_LEFT -> listOf("\u4E18\u4E19\u4E00\u4E00", "\u4E1A\u4E1B\u4E1C\u4E00", "\u4E00\u4E1D\u4E1E\u4E00", "\u4E00\u4E00\u4E17\u4E00")
+            NavDirection.SLIGHT_RIGHT -> listOf("\u4E00\u4E00\u4E1F\u4E20", "\u4E00\u4E21\u4E22\u4E23", "\u4E00\u4E24\u4E25\u4E00", "\u4E00\u4E0A\u4E00\u4E00")
+            NavDirection.SHARP_LEFT -> listOf("\u4E00\u4E00\u4E26\u4E27", "\u4E2A\u4E2E\u4E2F\u4E30", "\u4E34\u4E35\u4E38\u4E30", "\u4E39\u4E3B\u4E3C\u4E3D")
+            NavDirection.SHARP_RIGHT -> listOf("\u4E3E\u4E40\u4E00\u4E00", "\u4E41\u4E42\u4E45\u4E46", "\u4E41\u4E47\u4E48\u4E49", "\u4E4B\u4E4D\u4E4E\u4E4F")
+            NavDirection.STRAIGHT, NavDirection.UNKNOWN -> listOf("\u4E00\u4E51\u4E52\u4E00", "\u4E00\u4E53\u4E54\u4E00", "\u4E00\u4E55\u4E56\u4E00", "\u4E00\u4E57\u4E58\u4E00")
+            NavDirection.FLYOVER -> listOf("\u4E00\u4E5B\u4E5C\u4E00", "\u4E00\u4E5D\u4E5F\u4E00", "\u4E62\u4E63\u4E64\u4E67", "\u4E68\u4E69\u4E6A\u4E6B")
+            NavDirection.RAMP_LEFT -> listOf("\u4E6C\u4E6D\u4E6E\u4E00", "\u4E6F\u4E71\u4E72\u4E00", "\u4E00\u4E73\u4E74\u4E00", "\u4E00\u4E00\u4E75\u4E00")
+            NavDirection.RAMP_RIGHT -> listOf("\u4E00\u4E76\u4E77\u4E78", "\u4E00\u4E79\u4E7A\u4E7B", "\u4E00\u4E7C\u4E7D\u4E00", "\u4E00\u4E7E\u4E00\u4E00")
+            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u4E7F\u4E80\u4E81\u4E82", "\u4E83\u4E84\u4E89\u4E8A", "\u4E8B\u4E8C\u4E8D\u4E8E", "\u4E8F\u4E90\u4E92\u4E93")
+            NavDirection.U_TURN_RIGHT -> listOf("\u4E94\u4E95\u4E96\u4E97", "\u4E98\u4E99\u4E9A\u4E9C", "\u4E9D\u4E9E\u4E8B\u4E8C", "\u4E9F\u4EA0\u4E8F\u4E90")
+            NavDirection.ROUNDABOUT -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EA4\u4EA6\u4EA8", "\u4EC5\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            NavDirection.MERGE -> listOf("\u4E00\u4EC9\u4ECA\u4E00", "\u4E00\u4ECB\u4ECC\u4E00", "\u4E00\u4ECD\u4ECE\u4E00", "\u4ECF\u4ED0\u4ED1\u4ED2")
+            NavDirection.KEEP_LEFT -> listOf("\u4ED3\u4ED4\u4E00\u4ED6", "\u4ED7\u4ED8\u4EDA\u4EDB", "\u4E00\u4EDC\u4EDD\u4E00", "\u4E00\u4EDF\u4EE0\u4E00")
+            NavDirection.KEEP_RIGHT -> listOf("\u4EE3\u4E00\u4EE4\u4EE5", "\u4EE6\u4EE7\u4EE8\u4EE9", "\u4E00\u4EEA\u4EEB\u4E00", "\u4E00\u4EDF\u4EE0\u4E00")
+            NavDirection.ARRIVE_LEFT -> listOf("\u4EED\u4EEE\u4EEF\u4E00", "\u4EF1\u4EF3\u4EF5\u4E00", "\u4EF6\u4EF7\u4E00\u4E00", "\u4EF9\u4EFA\u4E00\u4E00")
+            NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u4EFB\u4EFC\u4EFD", "\u4E00\u4EFE\u4EFF\u4F00", "\u4E00\u4E00\u4F01\u4F02", "\u4E00\u4E00\u4F03\u4F04")
+            NavDirection.ARRIVE -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4E00\u4F08\u4F09\u4E00", "\u4E00\u4F0A\u4F0B\u4E00", "\u4E00\u4F0C\u4F0D\u4E00")
         }
         return rows.map { "$pad$it" }
     }
