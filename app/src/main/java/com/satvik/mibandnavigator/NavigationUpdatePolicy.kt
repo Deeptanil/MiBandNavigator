@@ -104,7 +104,9 @@ class NavigationUpdatePolicy(
         firedThresholds.add(crossed)
         lastNotifiedData = current
         lastLiveTickTimeMs = nowMs
-        val shouldAlert = vibrationEnabled
+        val isImportantThreshold = crossed <= 200 || current.direction == NavDirection.ARRIVE ||
+            current.direction == NavDirection.ARRIVE_LEFT || current.direction == NavDirection.ARRIVE_RIGHT
+        val shouldAlert = vibrationEnabled && isImportantThreshold
         if (shouldAlert) {
             lastAlertTimeMs = nowMs
         }

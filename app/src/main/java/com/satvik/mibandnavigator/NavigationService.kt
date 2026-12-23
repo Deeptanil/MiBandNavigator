@@ -36,10 +36,22 @@ class NavigationService : NotificationListenerService() {
             val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
             val data = lastActiveNavData
             if (keepAwake && data != null && bandConnectionMonitor.isSupportedBandConnected()) {
+                mutedBandAddress?.let { mac ->
+                    GadgetbridgeBridge.setAppAlertVibrationCount(this@NavigationService, mac, 0)
+                }
                 notifier.clear()
                 notifier.sendToBand(data, alert = true)
                 mainHandler.postDelayed(this, KEEP_AWAKE_INTERVAL_MS)
             }
+        }
+    }
+
+    private val remuteRunnable = Runnable {
+        val mac = mutedBandAddress ?: return@Runnable
+        if (activeNavigationPackage != null &&
+            getSharedPreferences("NavSettings", Context.MODE_PRIVATE).getBoolean("auto_mute_gadgetbridge", false)
+        ) {
+            GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 0)
         }
     }
 
@@ -152,9 +164,24 @@ class NavigationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)
-        if (sbn == null || !isSupportedSource(sbn)) return
+        if (sbn == null) return
+
+        if (!isSupportedSource(sbn)) {
+            maybeBrieflyUnmuteForOtherApp(sbn)
+            return
+        }
 
         handleMapsNotification(sbn)
+    }
+
+    private fun maybeBrieflyUnmuteForOtherApp(sbn: StatusBarNotification) {
+        val mac = mutedBandAddress ?: return
+        if (sbn.packageName == packageName || sbn.isOngoing) return
+        if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+
+        mainHandler.removeCallbacks(remuteRunnable)
+        GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 2)
+        mainHandler.postDelayed(remuteRunnable, OTHER_APP_UNMUTE_MS)
     }
 
     private fun handleMapsNotification(sbn: StatusBarNotification) {
@@ -217,10 +244,22 @@ class NavigationService : NotificationListenerService() {
         )
         if (!decision.shouldNotify) return
 
-        if (decision.shouldAlert) {
-            notifier.clear()
+        val mac = mutedBandAddress
+        if (decision.shouldAlert && mac != null) {
+            // Temporarily enable 1-pulse vibration for important turn/200m/50m/NOW alerts, then re-mute
+            mainHandler.removeCallbacks(remuteRunnable)
+            GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 1)
+            mainHandler.postDelayed({
+                if (decision.shouldAlert) notifier.clear()
+                notifier.sendToBand(cleanData, alert = true)
+                mainHandler.postDelayed(remuteRunnable, IMPORTANT_ALERT_REMUTE_MS)
+            }, IMPORTANT_ALERT_PRE_DELAY_MS)
+        } else {
+            if (decision.shouldAlert) {
+                notifier.clear()
+            }
+            notifier.sendToBand(cleanData, alert = decision.shouldAlert)
         }
-        notifier.sendToBand(cleanData, alert = decision.shouldAlert)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
@@ -265,6 +304,7 @@ class NavigationService : NotificationListenerService() {
 
     private fun clearNavigation() {
         mainHandler.removeCallbacks(keepAwakeRunnable)
+        mainHandler.removeCallbacks(remuteRunnable)
         mutedBandAddress?.let { mac ->
             GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 2)
             mutedBandAddress = null
@@ -279,5 +319,8 @@ class NavigationService : NotificationListenerService() {
     companion object {
         private const val BAND_CONNECTION_SETTLE_MS = 750L
         private const val KEEP_AWAKE_INTERVAL_MS = 6_000L
+        private const val IMPORTANT_ALERT_PRE_DELAY_MS = 150L
+        private const val IMPORTANT_ALERT_REMUTE_MS = 1_500L
+        private const val OTHER_APP_UNMUTE_MS = 2_500L
     }
 }

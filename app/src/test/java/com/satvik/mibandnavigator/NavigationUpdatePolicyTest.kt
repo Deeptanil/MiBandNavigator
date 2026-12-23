@@ -36,18 +36,19 @@ class NavigationUpdatePolicyTest {
         assertFalse(policy.evaluate(baseTurn.copy(distance = "600 m", distanceMeters = 600), nowMs = 1_000L).shouldNotify)
         assertFalse(policy.evaluate(baseTurn.copy(distance = "520 m", distanceMeters = 520), nowMs = 2_000L).shouldNotify)
 
-        // Cross 500m after cooldown
+        // Cross 500m after cooldown (notifies silently; vibration reserved for 200m/50m/NOW)
         val at500 = policy.evaluate(baseTurn.copy(distance = "490 m", distanceMeters = 490), nowMs = 5_000L)
         assertTrue(at500.shouldNotify)
-        assertTrue(at500.shouldAlert)
+        assertFalse(at500.shouldAlert)
         assertEquals(DistanceThreshold.M500, at500.crossedThreshold)
 
         // Intermediate ticks between 500m and 200m are suppressed
         assertFalse(policy.evaluate(baseTurn.copy(distance = "350 m", distanceMeters = 350), nowMs = 6_000L).shouldNotify)
 
-        // Cross 200m after cooldown
+        // Cross 200m after cooldown -> vibrates
         val at200 = policy.evaluate(baseTurn.copy(distance = "195 m", distanceMeters = 195), nowMs = 10_000L)
         assertTrue(at200.shouldNotify)
+        assertTrue(at200.shouldAlert)
         assertEquals(DistanceThreshold.M200, at200.crossedThreshold)
 
         // Cross 50m (urgent, even if within cooldown)
