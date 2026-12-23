@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat
 class NavigationService : NotificationListenerService() {
 
     private val tag = "NavService"
-    private val googleMapsPackage = "com.google.android.apps.maps"
 
     private val parser = NavigationParser()
     private val updatePolicy = NavigationUpdatePolicy()
@@ -115,7 +114,7 @@ class NavigationService : NotificationListenerService() {
 
         val currentNavigation = activeNotifications
             ?.asSequence()
-            ?.filter { it.packageName == googleMapsPackage }
+            ?.filter(::isSupportedSource)
             ?.sortedByDescending { it.postTime }
             ?.firstOrNull(::isActiveNavigationNotification)
 
@@ -128,7 +127,7 @@ class NavigationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)
-        if (sbn?.packageName != googleMapsPackage) return
+        if (sbn == null || !isSupportedSource(sbn)) return
 
         handleMapsNotification(sbn)
     }
@@ -176,9 +175,21 @@ class NavigationService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         super.onNotificationRemoved(sbn)
-        if (sbn?.packageName == googleMapsPackage && sbn.key == activeNavigationKey) {
+        if (sbn != null && isSupportedSource(sbn) && sbn.key == activeNavigationKey) {
             syncCurrentNavigation()
         }
+    }
+
+    private fun isSupportedSource(sbn: StatusBarNotification): Boolean {
+        val customPkg = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+            .getString("custom_maps_package", "")
+            .orEmpty()
+        return MapsPackageMatcher.isSupportedNavigationSource(
+            packageName = sbn.packageName,
+            ownPackageName = packageName,
+            notificationCategory = sbn.notification.category,
+            customPackageFilter = customPkg
+        )
     }
 
     private fun isActiveNavigationNotification(sbn: StatusBarNotification): Boolean {
