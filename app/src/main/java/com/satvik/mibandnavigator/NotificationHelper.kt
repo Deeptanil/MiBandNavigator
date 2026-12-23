@@ -32,12 +32,13 @@ class NotificationHelper(private val context: Context) {
     fun sendToBand(navData: NavData, alert: Boolean = true) {
         val isCompact = sharedPrefs.getBoolean("compact_mode", false)
         val isBoldBlock = sharedPrefs.getBoolean("bold_block_arrows", false)
+        val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
         val style = when {
             isCompact -> ArrowStyle.COMPACT_1_LINE
             isBoldBlock -> ArrowStyle.BOLD_BLOCK
             else -> ArrowStyle.ASCII_4_LINE
         }
-        val message = ArrowArt.formatNotification(navData, style = style)
+        val message = ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName)
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_map)

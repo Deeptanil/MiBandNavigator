@@ -59,28 +59,39 @@ object ArrowArt {
     fun formatNotification(
         navData: NavData,
         compactMode: Boolean,
-        nowMinutesOfDay: Int? = currentMinutesOfDay()
+        nowMinutesOfDay: Int? = currentMinutesOfDay(),
+        showRoadName: Boolean = true
     ): BandMessage = formatNotification(
         navData = navData,
         style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE,
-        nowMinutesOfDay = nowMinutesOfDay
+        nowMinutesOfDay = nowMinutesOfDay,
+        showRoadName = showRoadName
     )
 
     fun formatNotification(
         navData: NavData,
         style: ArrowStyle,
-        nowMinutesOfDay: Int? = currentMinutesOfDay()
+        nowMinutesOfDay: Int? = currentMinutesOfDay(),
+        showRoadName: Boolean = true
     ): BandMessage {
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = formatActionTag(navData.direction, navData.exitNumber)
         val arrowBlock = renderArrow(navData.direction, style, navData.exitNumber)
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
+        val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
         val footerLines = if (navData.nextInstruction.isNotEmpty()) {
             listOf(navData.nextInstruction.take(10))
         } else {
-            listOf(road, timeLeft).filter { it.isNotEmpty() }
+            buildList {
+                if (showRoadName) {
+                    if (road.isNotEmpty()) add(road)
+                } else {
+                    add(blankLine)
+                }
+                if (timeLeft.isNotEmpty()) add(timeLeft)
+            }
         }
 
         val bodyParts = buildList {
@@ -141,7 +152,7 @@ object ArrowArt {
 
         val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)$").find(cleanEta)
         if (minMatch != null) {
-            return "${minMatch.groupValues[1]}m"
+            return "${minMatch.groupValues[1]}mins"
         }
 
         val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)
@@ -154,7 +165,7 @@ object ArrowArt {
                 return if (diff >= 60) {
                     "${diff / 60}h ${diff % 60}m"
                 } else {
-                    "${diff}m"
+                    "${diff}mins"
                 }
             }
         }
@@ -274,8 +285,8 @@ object ArrowArt {
         )
         val rightArrow = listOf(
             "${pad3}█◣",
-            "${pad3}███◣",
-            "${pad3}███◤",
+            "${pad4}██◣",
+            "${pad4}██◤",
             "${pad3}█◤"
         )
         val upArrow = listOf(

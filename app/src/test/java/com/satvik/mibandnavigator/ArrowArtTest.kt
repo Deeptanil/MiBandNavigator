@@ -60,7 +60,7 @@ class ArrowArtTest {
             distanceMeters = 150
         )
 
-        // 22:03 -> 22:18 = 15m
+        // 22:03 -> 22:18 = 15mins
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("TURN", msg.title)
         assertTrue(msg.fullText.startsWith("TURN:"))
@@ -72,7 +72,17 @@ class ArrowArtTest {
         val bottomLine = allLines.last()
 
         assertTrue("Expected <= 10 chars, got $roadLine", roadLine.length <= 10)
-        assertEquals("15m", bottomLine)
+        assertEquals("15mins", bottomLine)
+
+        val hiddenRoad = ArrowArt.formatNotification(
+            nav,
+            style = ArrowStyle.BOLD_BLOCK,
+            nowMinutesOfDay = 22 * 60 + 3,
+            showRoadName = false
+        )
+        assertFalse(hiddenRoad.fullText.contains("100 Feet"))
+        assertEquals("1h 20m", ArrowArt.formatTimeLeft("1 hr 20 min"))
+        assertEquals("50mins", ArrowArt.formatTimeLeft("50 min"))
 
         // When nextInstruction is set, it replaces road + eta footer
         val doubleTurn = ArrowArt.formatNotification(
@@ -80,7 +90,7 @@ class ArrowArtTest {
             style = ArrowStyle.BOLD_BLOCK
         )
         assertTrue(doubleTurn.fullText.endsWith("THEN RIGHT"))
-        assertFalse(doubleTurn.fullText.contains("15m"))
+        assertFalse(doubleTurn.fullText.contains("15mins"))
 
         for (style in ArrowStyle.entries) {
             for (dir in NavDirection.entries) {

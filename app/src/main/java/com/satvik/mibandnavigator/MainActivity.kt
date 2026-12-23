@@ -516,6 +516,7 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var compactEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
     var boldBlockEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("bold_block_arrows", false)) }
+    var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
@@ -551,6 +552,14 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
                         Text("Uses solid block glyphs from custom .ft fonts", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = boldBlockEnabled, onCheckedChange = { boldBlockEnabled = it; saveBool("bold_block_arrows", it) })
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Show Road Name", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Off replaces road line with a blank line", fontSize = 12.sp, color = TextGray)
+                    }
+                    Switch(checked = showRoadNameEnabled, onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) })
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -592,7 +601,8 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
                         compactEnabled -> ArrowStyle.COMPACT_1_LINE
                         boldBlockEnabled -> ArrowStyle.BOLD_BLOCK
                         else -> ArrowStyle.ASCII_4_LINE
-                    }
+                    },
+                    showRoadName = showRoadNameEnabled
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -644,9 +654,9 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
 }
 
 @Composable
-fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle) {
-    val message = remember(navData, style) {
-        ArrowArt.formatNotification(navData, style = style)
+fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle, showRoadName: Boolean = true) {
+    val message = remember(navData, style, showRoadName) {
+        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName)
     }
 
     // Real Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px pill (~11-12 chars/line)
@@ -733,7 +743,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.13", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.14", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -811,6 +821,7 @@ fun TestNavigationSection() {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var presetIndex by remember { mutableIntStateOf(0) }
+    val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
     var arrowStyle by remember {
         mutableStateOf(
             when {
@@ -868,7 +879,7 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle)
+                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName)
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
