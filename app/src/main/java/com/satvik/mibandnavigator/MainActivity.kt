@@ -100,9 +100,9 @@ fun MainAppController() {
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableIntStateOf(0) }
     var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
-    var showUpdateDialog by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var isCachedReady by remember { mutableStateOf(false) }
     var updateError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -110,62 +110,29 @@ fun MainAppController() {
         val update = AppUpdater.checkForUpdate(context)
         if (update != null) {
             availableUpdate = update
-            showUpdateDialog = true
+            isCachedReady = AppUpdater.isUpdateCached(context, update)
             AppUpdater.notifyUpdateAvailable(context, update)
         }
     }
 
-    if (showUpdateDialog && availableUpdate != null) {
-        val update = availableUpdate!!
-        AlertDialog(
-            onDismissRequest = { if (!isDownloading) showUpdateDialog = false },
-            title = { Text("Update Available: v${update.versionName}") },
-            text = {
-                Column {
-                    Text("Build ${update.buildCode} is ready to install.")
-                    if (isDownloading) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        LinearProgressIndicator(
-                            progress = { downloadProgress },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    if (updateError != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(updateError!!, color = Color(0xFFF87171), fontSize = 12.sp)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    enabled = !isDownloading,
-                    onClick = {
-                        isDownloading = true
-                        updateError = null
-                        scope.launch {
-                            val ok = AppUpdater.downloadAndInstall(context, update) { p ->
-                                downloadProgress = p
-                            }
-                            isDownloading = false
-                            if (!ok) {
-                                updateError = "Download failed. Try again."
-                            } else {
-                                showUpdateDialog = false
-                            }
-                        }
-                    }
-                ) {
-                    Text(if (isDownloading) "Downloading..." else "Update Now")
-                }
-            },
-            dismissButton = {
-                if (!isDownloading) {
-                    TextButton(onClick = { showUpdateDialog = false }) {
-                        Text("Later")
-                    }
-                }
+    fun startDownloadOrInstall(update: AppUpdateInfo) {
+        if (AppUpdater.isUpdateCached(context, update)) {
+            isCachedReady = true
+            AppUpdater.installCachedUpdate(context, update)
+            return
+        }
+        isDownloading = true
+        updateError = null
+        scope.launch {
+            val ok = AppUpdater.downloadAndInstall(context, update) { p ->
+                downloadProgress = p
             }
-        )
+            isDownloading = false
+            isCachedReady = AppUpdater.isUpdateCached(context, update)
+            if (!ok) {
+                updateError = "Download failed. Tap to retry."
+            }
+        }
     }
 
     Scaffold(
@@ -173,13 +140,25 @@ fun MainAppController() {
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             when (selectedTab) {
-                0 -> NavigateScreen()
+                0 -> NavigateScreen(
+                    availableUpdate = availableUpdate,
+                    isCachedReady = isCachedReady,
+                    isDownloading = isDownloading,
+                    onGoToUpdates = { selectedTab = 2 }
+                )
                 1 -> SetupScreen()
                 2 -> SettingsScreen(
+                    availableUpdate = availableUpdate,
+                    isCachedReady = isCachedReady,
+                    isDownloading = isDownloading,
+                    downloadProgress = downloadProgress,
+                    updateError = updateError,
                     onUpdateFound = { update ->
                         availableUpdate = update
-                        showUpdateDialog = true
-                    }
+                        isCachedReady = AppUpdater.isUpdateCached(context, update)
+                        updateError = null
+                    },
+                    onActionUpdate = { update -> startDownloadOrInstall(update) }
                 )
             }
         }
@@ -327,7 +306,12 @@ fun MiBandIcon(modifier: Modifier = Modifier, tint: Color = Color.White, showTic
 // SCREEN 1: NAVIGATE
 // ==========================================
 @Composable
-fun NavigateScreen() {
+fun NavigateScreen(
+    availableUpdate: AppUpdateInfo? = null,
+    isCachedReady: Boolean = false,
+    isDownloading: Boolean = false,
+    onGoToUpdates: () -> Unit = {}
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasPermission by remember { mutableStateOf(false) }
@@ -348,7 +332,34 @@ fun NavigateScreen() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         HeaderSection(isListening = hasPermission)
-        Spacer(modifier = Modifier.height(24.dp))
+        if (availableUpdate != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable { onGoToUpdates() },
+                shape = RoundedCornerShape(12.dp),
+                color = CyanAccent.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = when {
+                            isDownloading -> "Downloading v${availableUpdate.versionName}..."
+                            isCachedReady -> "v${availableUpdate.versionName} ready — Tap to Install"
+                            else -> "Update v${availableUpdate.versionName} available"
+                        },
+                        color = CyanAccent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Icon(Icons.Default.SystemUpdate, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
 
         ReadyCard(
             hasPermission = hasPermission,
@@ -426,12 +437,13 @@ fun SetupScreen() {
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("4-STEP SETUP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
+        Text("SETUP STEPS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
 
         SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Nearby Devices, and Post Notifications.")
         SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Allowlist in Gadgetbridge / Zepp", desc = "Enable app alerts for MiBand Navigator (com.deeptanil.mibandnavigator).")
-        SetupStepCard(step = "3", icon = Icons.Default.Tune, title = "Pick Arrow & Alert Style", desc = "Use 4-Line ASCII on stock firmware, or Bold Block after flashing Mili_cinco_zh.ft.")
-        SetupStepCard(step = "4", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps.")
+        SetupStepCard(step = "3", icon = Icons.Default.Vibration, title = "Enable Gadgetbridge Auto-Mute (Optional)", desc = "In Gadgetbridge -> Developer options -> Intent API, enable 'Allow 3rd party apps to change settings' and restart Gadgetbridge for tiered 1x/3x/4x vibrations.")
+        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 4-Line ASCII, Bold Block (after flashing Mili_cinco_zh.ft), or 1-Line, and Left/Right-Hand Traffic in Settings.")
+        SetupStepCard(step = "5", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps, Waze, OsmAnd, or Mappls.")
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("GUIDES & RESOURCES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
@@ -506,21 +518,93 @@ fun CompatibleDevicesSection() {
 // SCREEN 3: SETTINGS
 // ==========================================
 @Composable
-fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
+fun SegmentedSelectorRow(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        color = SlateBackground
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            options.forEachIndexed { index, label ->
+                val selected = index == selectedIndex
+                Surface(
+                    modifier = Modifier.weight(1f).clickable { onSelected(index) },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (selected) CyanAccent else Color.Transparent
+                ) {
+                    Text(
+                        text = label,
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
+                        textAlign = TextAlign.Center,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) Color.Black else TextGray,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+            Text(subtitle, fontSize = 12.sp, color = TextGray, lineHeight = 16.sp)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+fun SettingsScreen(
+    availableUpdate: AppUpdateInfo? = null,
+    isCachedReady: Boolean = false,
+    isDownloading: Boolean = false,
+    downloadProgress: Float = 0f,
+    updateError: String? = null,
+    onUpdateFound: (AppUpdateInfo) -> Unit = {},
+    onActionUpdate: (AppUpdateInfo) -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sharedPrefs = context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
 
-    var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
-    var compactEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("compact_mode", false)) }
-    var boldBlockEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("bold_block_arrows", false)) }
+    var arrowStyle by remember {
+        mutableStateOf(
+            when {
+                sharedPrefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
+                sharedPrefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
+                else -> ArrowStyle.ASCII_4_LINE
+            }
+        )
+    }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
+    var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
+    var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
+    var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
-    var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
-    var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
     fun saveBool(key: String, value: Boolean) {
@@ -528,149 +612,191 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
-        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 24.dp))
+        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 20.dp))
 
-        Text("NAVIGATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("DISPLAY STYLE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Vibration on turn change", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Force vibration when arrow changes", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = vibrationEnabled, onCheckedChange = { vibrationEnabled = it; saveBool("vibrate_turn", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Compact 1-Line Mode", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("1-line ASCII arrow instead of 4-line block", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = compactEnabled, onCheckedChange = { compactEnabled = it; saveBool("compact_mode", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Bold Block Arrows (Custom Font)", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Uses solid block glyphs from custom .ft fonts", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = boldBlockEnabled, onCheckedChange = { boldBlockEnabled = it; saveBool("bold_block_arrows", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Show Road Name", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Off replaces road line with a blank line", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = showRoadNameEnabled, onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Live Distance Updates", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Silent 50m/5s distance refreshes between turns", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = liveDistanceEnabled, onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Right-Hand Traffic Roundabouts", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Off: Exit 1 = Left (IN/UK) • On: Exit 1 = Right (US/EU)", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = rightHandTrafficEnabled, onCheckedChange = { rightHandTrafficEnabled = it; saveBool("right_hand_traffic", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Keep Display Awake (6s)", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Re-sends nav every 6s so screen stays on", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = keepDisplayAwakeEnabled, onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) })
-                }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Auto-Mute Band Vibration (Gadgetbridge)", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Sets app alert repeats to 0 while navigating; restores on end", fontSize = 12.sp, color = TextGray)
-                    }
-                    Switch(checked = autoMuteGadgetbridge, onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) })
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-        Text("DEVELOPER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-            Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.BugReport, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("Debug mode", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Print full payload to Logcat", fontSize = 12.sp, color = TextGray)
-                    }
-                }
-                Switch(checked = debugEnabled, onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) })
-            }
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("MI BAND 5 DISPLAY (12-14 CHARS)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                Spacer(modifier = Modifier.height(16.dp))
-                WatchDisplaySimulator(
-                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
-                    style = when {
-                        compactEnabled -> ArrowStyle.COMPACT_1_LINE
-                        boldBlockEnabled -> ArrowStyle.BOLD_BLOCK
-                        else -> ArrowStyle.ASCII_4_LINE
+                Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text("4-Line ASCII for stock firmware • Bold Block for custom .ft", fontSize = 12.sp, color = TextGray)
+                Spacer(modifier = Modifier.height(10.dp))
+                SegmentedSelectorRow(
+                    options = listOf("4-Line ASCII", "Bold Block", "1-Line"),
+                    selectedIndex = when (arrowStyle) {
+                        ArrowStyle.ASCII_4_LINE -> 0
+                        ArrowStyle.BOLD_BLOCK -> 1
+                        ArrowStyle.COMPACT_1_LINE -> 2
                     },
-                    showRoadName = showRoadNameEnabled
+                    onSelected = { idx ->
+                        arrowStyle = when (idx) {
+                            1 -> ArrowStyle.BOLD_BLOCK
+                            2 -> ArrowStyle.COMPACT_1_LINE
+                            else -> ArrowStyle.ASCII_4_LINE
+                        }
+                        sharedPrefs.edit()
+                            .putBoolean("compact_mode", arrowStyle == ArrowStyle.COMPACT_1_LINE)
+                            .putBoolean("bold_block_arrows", arrowStyle == ArrowStyle.BOLD_BLOCK)
+                            .apply()
+                    }
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show Road Name",
+                    subtitle = "Off replaces road line with a blank line",
+                    checked = showRoadNameEnabled,
+                    onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("TRAFFIC SIDE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Roundabout Exit Direction", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text("Sets Exit 1 / Exit 3 direction when Maps omits left/right", fontSize = 12.sp, color = TextGray)
+                Spacer(modifier = Modifier.height(10.dp))
+                SegmentedSelectorRow(
+                    options = listOf("Left-Hand (IN/UK)", "Right-Hand (US/EU)"),
+                    selectedIndex = if (rightHandTrafficEnabled) 1 else 0,
+                    onSelected = { idx ->
+                        rightHandTrafficEnabled = idx == 1
+                        saveBool("right_hand_traffic", rightHandTrafficEnabled)
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("ALERTS & BAND", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                SettingsToggleRow(
+                    title = "Turn Vibration",
+                    subtitle = "Vibrate on turn change, 200m, 50m, and NOW",
+                    checked = vibrationEnabled,
+                    onCheckedChange = { vibrationEnabled = it; saveBool("vibrate_turn", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Auto-Mute Band (Gadgetbridge)",
+                    subtitle = "1x far, 3x <=50m, 0x on 6s refresh, 4x for other apps",
+                    checked = autoMuteGadgetbridge,
+                    onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Live Distance Updates",
+                    subtitle = "Silent 50m/5s distance refreshes between turns",
+                    checked = liveDistanceEnabled,
+                    onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Keep Display Awake (6s)",
+                    subtitle = "Re-sends nav every 6s so screen stays on",
+                    checked = keepDisplayAwakeEnabled,
+                    onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
         Text("APP UPDATES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Check for Updates", fontWeight = FontWeight.Bold, color = TextActive)
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            updateStatus ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
+                            text = if (availableUpdate != null) "Update v${availableUpdate.versionName} (build ${availableUpdate.buildCode})" else "App Version",
+                            fontWeight = FontWeight.Bold,
+                            color = TextActive,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            text = updateError
+                                ?: updateStatus
+                                ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
                             fontSize = 12.sp,
-                            color = TextGray
+                            color = if (updateError != null) Color(0xFFF87171) else TextGray
                         )
                     }
-                    Button(
-                        enabled = !checkingUpdate,
-                        onClick = {
-                            checkingUpdate = true
-                            updateStatus = "Checking GitHub Releases..."
-                            scope.launch {
-                                val update = AppUpdater.checkForUpdate(context)
-                                checkingUpdate = false
-                                if (update != null) {
-                                    updateStatus = "Update v${update.versionName} available"
-                                    AppUpdater.notifyUpdateAvailable(context, update)
-                                    onUpdateFound(update)
-                                } else {
-                                    updateStatus = "You're on the latest version"
+                    if (availableUpdate != null) {
+                        Button(
+                            enabled = !isDownloading,
+                            onClick = { onActionUpdate(availableUpdate) },
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                        ) {
+                            Text(
+                                text = when {
+                                    isDownloading -> "${(downloadProgress * 100).toInt()}%"
+                                    isCachedReady -> "Install Now"
+                                    else -> "Download"
+                                },
+                                color = Color.Black,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    } else {
+                        Button(
+                            enabled = !checkingUpdate,
+                            onClick = {
+                                checkingUpdate = true
+                                updateStatus = "Checking GitHub Releases..."
+                                scope.launch {
+                                    val update = AppUpdater.checkForUpdate(context)
+                                    checkingUpdate = false
+                                    if (update != null) {
+                                        updateStatus = "v${update.versionName} available"
+                                        AppUpdater.notifyUpdateAvailable(context, update)
+                                        onUpdateFound(update)
+                                    } else {
+                                        updateStatus = "You're on the latest version"
+                                    }
                                 }
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
-                    ) {
-                        Text(if (checkingUpdate) "..." else "Check", color = Color.Black, fontWeight = FontWeight.Bold)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                        ) {
+                            Text(if (checkingUpdate) "..." else "Check", color = Color.Black, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
+                if (isDownloading) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    LinearProgressIndicator(
+                        progress = { downloadProgress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("DEVELOPER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                SettingsToggleRow(
+                    title = "Debug mode",
+                    subtitle = "Print full notification payloads to Logcat",
+                    checked = debugEnabled,
+                    onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("MI BAND 5 DISPLAY", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Spacer(modifier = Modifier.height(16.dp))
+                WatchDisplaySimulator(
+                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
+                    style = arrowStyle,
+                    showRoadName = showRoadNameEnabled
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
 
@@ -770,7 +896,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.6.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.7.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

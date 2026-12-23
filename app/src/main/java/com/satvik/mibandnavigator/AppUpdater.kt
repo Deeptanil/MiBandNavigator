@@ -143,6 +143,18 @@ object AppUpdater {
         }
     }
 
+    fun isUpdateCached(context: Context, update: AppUpdateInfo): Boolean {
+        val apkFile = File(File(context.cacheDir, "updates"), "app-release-b${update.buildCode}.apk")
+        return apkFile.exists() && apkFile.length() > 0L
+    }
+
+    fun installCachedUpdate(context: Context, update: AppUpdateInfo): Boolean {
+        val apkFile = File(File(context.cacheDir, "updates"), "app-release-b${update.buildCode}.apk")
+        if (!apkFile.exists() || apkFile.length() <= 0L) return false
+        launchInstaller(context, apkFile)
+        return true
+    }
+
     internal fun parseCachedBuildCode(fileName: String): Long? =
         Regex("^app-release-b(\\d+)\\.apk$").find(fileName)?.groupValues?.get(1)?.toLongOrNull()
 

@@ -7,7 +7,7 @@
 **Google Maps turn-by-turn navigation for Mi Smart Band 5 (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.6.2-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.7.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -28,7 +28,8 @@ MiBand Navigator reads active Google Maps navigation notifications and relays co
   - **Compact 1-Line:** Ultra-short single-line ASCII arrows.
 - **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive.
 - **Compact Riding Layout:** Uppercase title (`150M  LEFT`, `NOW   U-TURN`), arrow block, road name truncated to `<= 16` chars, and optional `ETA | KM` footer.
-- **Anti-Spam Threshold Alerting:** Alerts only on maneuver/road changes or when crossing `500m`, `200m`, `50m`, and `NOW` (with `25m` hysteresis and a `4s` cooldown). Optional **Live Distance Updates** toggle sends silent `50m`/`5s` refreshes between turns.
+- **Smart Vibration & Auto-Mute (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0`) while navigating, pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp).
+- **Keep Display Awake (6s) & In-App Updates:** Optional 6s refresh while navigating, plus background GitHub Release checks with inline download progress and cached **Install Now** support.
 - **Multi-App Navigation Detection:** Automatically detects Google Maps (including patched `.apps.maps` variants), Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and `CATEGORY_NAVIGATION` apps.
 
 ## Installation
@@ -50,9 +51,10 @@ cd MiBandNavigator
 1. **Connect your band** in **Gadgetbridge** (or Zepp Life / Zepp) and keep it running in the background.
 2. **Grant permissions** when opening MiBand Navigator (Notification Access, Nearby Devices, Post Notifications).
 3. **Allowlist `com.deeptanil.mibandnavigator`** in Gadgetbridge (or Zepp Life App Alerts).
-   - *Optional (No Band Buzz):* In Gadgetbridge, set notification vibration for MiBand Navigator to **None**.
-4. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
-5. **Test before riding:** Use the **Mi Band 5 Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
+   - *Optional (Auto-Mute & Tiered Vibration):* In **Gadgetbridge -> Developer options -> Intent API**, enable **Allow 3rd party apps to change settings**, restart Gadgetbridge, and turn on **Auto-Mute Band (Gadgetbridge)** in MiBand Navigator **Settings**.
+4. **Configure Display & Traffic Side** in **Settings** (`4-Line ASCII` / `Bold Block` / `1-Line`, `Left-Hand` / `Right-Hand` roundabouts, **Show Road Name**, **Keep Display Awake (6s)**).
+5. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
+6. **Test before riding:** Use the **Mi Band 5 Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
 
 See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, and custom `.ft` font guide.
 
