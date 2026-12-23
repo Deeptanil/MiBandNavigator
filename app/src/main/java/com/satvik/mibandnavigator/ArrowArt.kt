@@ -179,17 +179,32 @@ object ArrowArt {
             return "< 1 min"
         }
 
-        val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)
+        val clockMatch = Regex("(?i)(\\d{1,2}):(\\d{2})(?:\\s*(am|pm))?").find(cleanEta)
         if (clockMatch != null && nowMinutesOfDay != null) {
-            val hh = clockMatch.groupValues[1].toIntOrNull()
+            val rawHh = clockMatch.groupValues[1].toIntOrNull()
             val mm = clockMatch.groupValues[2].toIntOrNull()
-            if (hh != null && mm != null && hh in 0..23 && mm in 0..59) {
-                var diff = (hh * 60 + mm) - nowMinutesOfDay
-                if (diff < 0) diff += 24 * 60
+            val amPm = clockMatch.groupValues[3].lowercase()
+            if (rawHh != null && mm != null && rawHh in 0..23 && mm in 0..59) {
+                val diff = if (amPm.isNotEmpty()) {
+                    val hh24 = when {
+                        amPm == "pm" && rawHh < 12 -> rawHh + 12
+                        amPm == "am" && rawHh == 12 -> 0
+                        else -> rawHh
+                    }
+                    (hh24 * 60 + mm - nowMinutesOfDay + 24 * 60) % (24 * 60)
+                } else if (rawHh in 1..12) {
+                    // Phone/Maps may emit 12-hour clock without AM/PM (e.g., "11:55" at 23:50)
+                    val candidateA = (rawHh * 60 + mm - nowMinutesOfDay + 24 * 60) % (24 * 60)
+                    val altHh = if (rawHh == 12) 0 else rawHh + 12
+                    val candidateB = (altHh * 60 + mm - nowMinutesOfDay + 24 * 60) % (24 * 60)
+                    minOf(candidateA, candidateB)
+                } else {
+                    (rawHh * 60 + mm - nowMinutesOfDay + 24 * 60) % (24 * 60)
+                }
                 return if (diff >= 60) {
                     "${diff / 60}h ${diff % 60}m"
                 } else {
-                    "${diff} mins"
+                    "$diff mins"
                 }
             }
         }

@@ -83,6 +83,9 @@ class ArrowArtTest {
         assertFalse(hiddenRoad.fullText.contains("100 Feet"))
         assertEquals("1h 20m", ArrowArt.formatTimeLeft("1 hr 20 min"))
         assertEquals("50 mins", ArrowArt.formatTimeLeft("50 min"))
+        assertEquals("5 mins", ArrowArt.formatTimeLeft("11:55", nowMinutesOfDay = 23 * 60 + 50))
+        assertEquals("5 mins", ArrowArt.formatTimeLeft("11:55 pm", nowMinutesOfDay = 23 * 60 + 50))
+        assertEquals("15 mins", ArrowArt.formatTimeLeft("12:05 am", nowMinutesOfDay = 23 * 60 + 50))
 
         // When nextInstruction is set, it replaces road + eta footer after a blank line
         val doubleTurn = ArrowArt.formatNotification(
