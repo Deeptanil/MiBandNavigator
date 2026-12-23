@@ -415,7 +415,7 @@ object ArrowArt {
 
     private fun renderPixelTileLines(direction: NavDirection): List<String> {
         val rows = when (direction) {
-            NavDirection.TURN_LEFT -> listOf("\u2475\u2476\u2474", "\u2477\u2478\u2474", "\u2474\u2479\u2474")
+            NavDirection.TURN_LEFT -> listOf("\u25CE\u25CF\u25B2", "\u25B3\u25BC\u25B2", "\u25B2\u25BD\u25B2")
             NavDirection.TURN_RIGHT -> listOf("\u2474\u247A\u247B", "\u2474\u247C\u247D", "\u2474\u247E\u2474")
             NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> listOf("\u247F\u2480\u2474", "\u2481\u2482\u2483", "\u2474\u2484\u2485")
             NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> listOf("\u2474\u2486\u2487", "\u2488\u2489\u248A", "\u248B\u248C\u2474")

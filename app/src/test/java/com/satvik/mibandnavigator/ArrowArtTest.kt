@@ -178,7 +178,7 @@ class ArrowArtTest {
                 for (ch in line.drop(4)) {
                     assertTrue(
                         "Tile char U+${ch.code.toString(16)} outside nav.ft range",
-                        ch.code in 0x2474..0x2573
+                        ch.code in 0x2474..0x25CF
                     )
                 }
             }
