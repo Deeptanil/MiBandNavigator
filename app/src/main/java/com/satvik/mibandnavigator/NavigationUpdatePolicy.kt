@@ -88,7 +88,10 @@ class NavigationUpdatePolicy(
             )
         }
 
-        val isUrgent = crossed <= 50 || current.direction == NavDirection.ARRIVE
+        val isUrgent = crossed <= 50 ||
+            current.direction == NavDirection.ARRIVE ||
+            current.direction == NavDirection.ARRIVE_LEFT ||
+            current.direction == NavDirection.ARRIVE_RIGHT
         val inCooldown = lastAlertTimeMs != Long.MIN_VALUE && (nowMs - lastAlertTimeMs) < cooldownMs
         if (!isUrgent && inCooldown) {
             return AlertDecision(

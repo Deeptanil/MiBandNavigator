@@ -21,6 +21,8 @@ enum class NavDirection {
     RAMP_RIGHT,
     FLYOVER,
     ARRIVE,
+    ARRIVE_LEFT,
+    ARRIVE_RIGHT,
     UNKNOWN
 }
 
@@ -69,7 +71,7 @@ class NavigationParser {
             ?: ""
 
         val distanceMeters = parseDistanceMeters(extractedDistance)
-            ?: if (dir == NavDirection.ARRIVE) 0 else null
+            ?: if (dir == NavDirection.ARRIVE || dir == NavDirection.ARRIVE_LEFT || dir == NavDirection.ARRIVE_RIGHT) 0 else null
 
         // Clean road name: prefer `text`, fall back to `title` or `textLines` when `text` has no road
         val roadFromText = cleanRoadName(text)
@@ -155,7 +157,7 @@ class NavigationParser {
             NavDirection.STRAIGHT -> "THEN STRT"
             NavDirection.FLYOVER -> "THEN FLYVR"
             NavDirection.MERGE -> "THEN MERGE"
-            NavDirection.ARRIVE -> "THEN END"
+            NavDirection.ARRIVE, NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT -> "THEN END"
             NavDirection.UNKNOWN -> ""
         }
     }
@@ -255,6 +257,8 @@ class NavigationParser {
 
     private fun detectDirection(value: String): NavDirection = when {
         value.contains("roundabout") || Regex("\\bexit\\s+\\d+\\b").containsMatchIn(value) -> NavDirection.ROUNDABOUT
+        (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("left") -> NavDirection.ARRIVE_LEFT
+        (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("right") -> NavDirection.ARRIVE_RIGHT
         value.contains("arrive") || value.contains("arriving") || value.contains("destination") -> NavDirection.ARRIVE
         value.contains("u-turn left") || value.contains("u turn left") || value.contains("left u-turn") -> NavDirection.U_TURN_LEFT
         value.contains("u-turn right") || value.contains("u turn right") || value.contains("right u-turn") -> NavDirection.U_TURN_RIGHT

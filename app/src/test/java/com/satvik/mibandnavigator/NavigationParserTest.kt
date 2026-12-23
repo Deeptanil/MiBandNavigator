@@ -82,7 +82,9 @@ class NavigationParserTest {
             "Make a left U-turn" to NavDirection.U_TURN_LEFT,
             "Make a right U-turn" to NavDirection.U_TURN_RIGHT,
             "Make a U-turn" to NavDirection.U_TURN,
-            "Arrive at destination" to NavDirection.ARRIVE
+            "Arrive at destination" to NavDirection.ARRIVE,
+            "Arrive at Home on the left" to NavDirection.ARRIVE_LEFT,
+            "Your destination is on the right" to NavDirection.ARRIVE_RIGHT
         )
 
         cases.forEach { (instruction, expected) ->

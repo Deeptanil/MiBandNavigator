@@ -88,10 +88,21 @@ object ArrowArt {
 
         val hasExtraContext = navData.nextInstruction.isNotEmpty() || navData.direction == NavDirection.ROUNDABOUT
         val footerLines = when {
-            navData.nextInstruction.isNotEmpty() -> listOf(navData.nextInstruction.take(10))
+            navData.nextInstruction.isNotEmpty() -> listOf(blankLine, navData.nextInstruction.take(10))
             navData.direction == NavDirection.ROUNDABOUT -> buildList {
-                if (showRoadName && road.isNotEmpty()) add(road)
+                add(blankLine)
                 if (navData.exitNumber != null) add("EXIT ${navData.exitNumber}")
+                if (showRoadName && road.isNotEmpty()) add(road)
+            }
+            navData.direction == NavDirection.ARRIVE_LEFT -> buildList {
+                add(blankLine)
+                add("END LEFT")
+                if (showRoadName && road.isNotEmpty()) add(road)
+            }
+            navData.direction == NavDirection.ARRIVE_RIGHT -> buildList {
+                add(blankLine)
+                add("END RIGHT")
+                if (showRoadName && road.isNotEmpty()) add(road)
             }
             else -> buildList {
                 if (showRoadName) {
@@ -161,7 +172,7 @@ object ArrowArt {
 
         val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)$").find(cleanEta)
         if (minMatch != null) {
-            return "${minMatch.groupValues[1]}mins"
+            return "${minMatch.groupValues[1]} mins"
         }
 
         val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)
@@ -174,7 +185,7 @@ object ArrowArt {
                 return if (diff >= 60) {
                     "${diff / 60}h ${diff % 60}m"
                 } else {
-                    "${diff}mins"
+                    "${diff} mins"
                 }
             }
         }
@@ -216,12 +227,12 @@ object ArrowArt {
         NavDirection.SLIGHT_LEFT, NavDirection.SLIGHT_RIGHT -> "SLIGHT"
         NavDirection.STRAIGHT -> "STRAIGHT"
         NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
-        NavDirection.ROUNDABOUT -> if (exitNumber != null) "EXIT $exitNumber" else "ROUND"
+        NavDirection.ROUNDABOUT -> "ROUNDABOUT"
         NavDirection.MERGE -> "MERGE"
         NavDirection.KEEP_LEFT, NavDirection.KEEP_RIGHT -> "KEEP"
         NavDirection.RAMP_LEFT, NavDirection.RAMP_RIGHT -> "RAMP"
         NavDirection.FLYOVER -> "FLYOVER"
-        NavDirection.ARRIVE -> "ARRIVE"
+        NavDirection.ARRIVE, NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT -> "ARRIVE"
         NavDirection.UNKNOWN -> "NAV"
     }
 
@@ -243,6 +254,8 @@ object ArrowArt {
         NavDirection.RAMP_RIGHT -> "|=>"
         NavDirection.FLYOVER -> "/^\\"
         NavDirection.ARRIVE -> "[END]"
+        NavDirection.ARRIVE_LEFT -> "<[END]"
+        NavDirection.ARRIVE_RIGHT -> "[END]>"
         NavDirection.UNKNOWN -> "---"
     }
 
@@ -258,14 +271,16 @@ object ArrowArt {
             NavDirection.KEEP_LEFT,
             NavDirection.RAMP_LEFT,
             NavDirection.U_TURN,
-            NavDirection.U_TURN_LEFT -> leftArrow
+            NavDirection.U_TURN_LEFT,
+            NavDirection.ARRIVE_LEFT -> leftArrow
 
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
             NavDirection.SLIGHT_RIGHT,
             NavDirection.KEEP_RIGHT,
             NavDirection.RAMP_RIGHT,
-            NavDirection.U_TURN_RIGHT -> rightArrow
+            NavDirection.U_TURN_RIGHT,
+            NavDirection.ARRIVE_RIGHT -> rightArrow
 
             NavDirection.STRAIGHT,
             NavDirection.FLYOVER,
@@ -294,8 +309,8 @@ object ArrowArt {
         )
         val rightArrow = listOf(
             "${pad3}█◣",
-            "${pad4}██◣",
-            "${pad4}██◤",
+            "${pad2}███◣",
+            "${pad2}███◤",
             "${pad3}█◤"
         )
         val upArrow = listOf(
@@ -312,14 +327,16 @@ object ArrowArt {
             NavDirection.KEEP_LEFT,
             NavDirection.RAMP_LEFT,
             NavDirection.U_TURN,
-            NavDirection.U_TURN_LEFT -> leftArrow
+            NavDirection.U_TURN_LEFT,
+            NavDirection.ARRIVE_LEFT -> leftArrow
 
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
             NavDirection.SLIGHT_RIGHT,
             NavDirection.KEEP_RIGHT,
             NavDirection.RAMP_RIGHT,
-            NavDirection.U_TURN_RIGHT -> rightArrow
+            NavDirection.U_TURN_RIGHT,
+            NavDirection.ARRIVE_RIGHT -> rightArrow
 
             NavDirection.STRAIGHT,
             NavDirection.FLYOVER,

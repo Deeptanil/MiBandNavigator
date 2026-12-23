@@ -60,7 +60,7 @@ class ArrowArtTest {
             distanceMeters = 150
         )
 
-        // 22:03 -> 22:18 = 15mins
+        // 22:03 -> 22:18 = 15 mins
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("TURN", msg.title)
         assertTrue(msg.fullText.startsWith("TURN:"))
@@ -72,7 +72,7 @@ class ArrowArtTest {
         val bottomLine = allLines.last()
 
         assertTrue("Expected <= 10 chars, got $roadLine", roadLine.length <= 10)
-        assertEquals("15mins", bottomLine)
+        assertEquals("15 mins", bottomLine)
 
         val hiddenRoad = ArrowArt.formatNotification(
             nav,
@@ -82,17 +82,17 @@ class ArrowArtTest {
         )
         assertFalse(hiddenRoad.fullText.contains("100 Feet"))
         assertEquals("1h 20m", ArrowArt.formatTimeLeft("1 hr 20 min"))
-        assertEquals("50mins", ArrowArt.formatTimeLeft("50 min"))
+        assertEquals("50 mins", ArrowArt.formatTimeLeft("50 min"))
 
-        // When nextInstruction is set, it replaces road + eta footer
+        // When nextInstruction is set, it replaces road + eta footer after a blank line
         val doubleTurn = ArrowArt.formatNotification(
             nav.copy(nextInstruction = "THEN RIGHT"),
             style = ArrowStyle.BOLD_BLOCK
         )
-        assertTrue(doubleTurn.fullText.endsWith("THEN RIGHT"))
-        assertFalse(doubleTurn.fullText.contains("15mins"))
+        assertTrue(doubleTurn.fullText.contains("\n\u3000\nTHEN RIGHT"))
+        assertFalse(doubleTurn.fullText.contains("15 mins"))
 
-        // Roundabout hides time-left and shows directional arrow + exit context
+        // Roundabout uses ROUNDABOUT title, hides time-left, and puts blank line before EXIT 2
         val roundabout = ArrowArt.formatNotification(
             nav.copy(
                 direction = NavDirection.ROUNDABOUT,
@@ -101,9 +101,10 @@ class ArrowArtTest {
             ),
             style = ArrowStyle.BOLD_BLOCK
         )
-        assertTrue(roundabout.fullText.contains("EXIT 2"))
+        assertEquals("ROUNDABOUT", roundabout.title)
+        assertTrue(roundabout.fullText.contains("\n\u3000\nEXIT 2"))
         assertTrue(roundabout.fullText.contains("◢██◣"))
-        assertFalse(roundabout.fullText.contains("15mins"))
+        assertFalse(roundabout.fullText.contains("15 mins"))
 
         for (style in ArrowStyle.entries) {
             for (dir in NavDirection.entries) {
@@ -133,7 +134,7 @@ class ArrowArtTest {
     @Test
     fun titleOmitsLeftRightAndSplitsCleanly() {
         val roundabout = NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 2, distanceMeters = 200)
-        assertEquals("200M\nEXIT 2", ArrowArt.formatTitle(roundabout))
+        assertEquals("200M\nROUNDABOUT", ArrowArt.formatTitle(roundabout))
 
         val slightRight = NavData("500 m", "MG Rd", NavDirection.SLIGHT_RIGHT, distanceMeters = 500)
         assertEquals("500M\nSLIGHT", ArrowArt.formatTitle(slightRight))
