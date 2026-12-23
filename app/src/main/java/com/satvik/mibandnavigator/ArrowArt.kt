@@ -418,7 +418,6 @@ object ArrowArt {
             NavDirection.ARRIVE_LEFT -> ""
             NavDirection.ARRIVE_RIGHT -> "    "
             NavDirection.TURN_LEFT,
-            NavDirection.TURN_RIGHT,
             NavDirection.U_TURN,
             NavDirection.U_TURN_LEFT,
             NavDirection.U_TURN_RIGHT,
