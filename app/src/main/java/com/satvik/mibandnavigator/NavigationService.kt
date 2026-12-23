@@ -27,6 +27,20 @@ class NavigationService : NotificationListenerService() {
 
     private var activeNavigationKey: String? = null
     private var activeNavigationPackage: String? = null
+    private var lastActiveNavData: NavData? = null
+
+    private val keepAwakeRunnable = object : Runnable {
+        override fun run() {
+            val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+            val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
+            val data = lastActiveNavData
+            if (keepAwake && data != null && bandConnectionMonitor.isSupportedBandConnected()) {
+                notifier.clear()
+                notifier.sendToBand(data, alert = true)
+                mainHandler.postDelayed(this, KEEP_AWAKE_INTERVAL_MS)
+            }
+        }
+    }
 
     private val uiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -178,6 +192,13 @@ class NavigationService : NotificationListenerService() {
 
         activeNavigationKey = sbn.key
         activeNavigationPackage = sbn.packageName
+        lastActiveNavData = cleanData
+
+        val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
+        mainHandler.removeCallbacks(keepAwakeRunnable)
+        if (keepAwake) {
+            mainHandler.postDelayed(keepAwakeRunnable, KEEP_AWAKE_INTERVAL_MS)
+        }
 
         val decision = updatePolicy.evaluate(
             current = cleanData,
@@ -201,14 +222,10 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun isSupportedSource(sbn: StatusBarNotification): Boolean {
-        val customPkg = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
-            .getString("custom_maps_package", "")
-            .orEmpty()
         return MapsPackageMatcher.isSupportedNavigationSource(
             packageName = sbn.packageName,
             ownPackageName = packageName,
-            notificationCategory = sbn.notification.category,
-            customPackageFilter = customPkg
+            notificationCategory = sbn.notification.category
         )
     }
 
@@ -238,13 +255,16 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun clearNavigation() {
+        mainHandler.removeCallbacks(keepAwakeRunnable)
         notifier.clear()
         updatePolicy.reset()
         activeNavigationKey = null
         activeNavigationPackage = null
+        lastActiveNavData = null
     }
 
     companion object {
         private const val BAND_CONNECTION_SETTLE_MS = 750L
+        private const val KEEP_AWAKE_INTERVAL_MS = 5_000L
     }
 }

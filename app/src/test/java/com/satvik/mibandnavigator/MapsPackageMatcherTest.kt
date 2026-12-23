@@ -15,19 +15,11 @@ class MapsPackageMatcherTest {
     }
 
     @Test
-    fun matchesOtherNavigationAppsAndCustomFilter() {
+    fun matchesOtherNavigationApps() {
         assertTrue(MapsPackageMatcher.isSupportedNavigationSource("com.waze", "com.deeptanil.mibandnavigator", null))
         assertTrue(MapsPackageMatcher.isSupportedNavigationSource("net.osmand.plus", "com.deeptanil.mibandnavigator", null))
         assertTrue(MapsPackageMatcher.isSupportedNavigationSource("com.mmi.maps", "com.deeptanil.mibandnavigator", null))
         assertTrue(MapsPackageMatcher.isSupportedNavigationSource("app.organicmaps", "com.deeptanil.mibandnavigator", null))
-        assertTrue(
-            MapsPackageMatcher.isSupportedNavigationSource(
-                "com.custom.nav",
-                "com.deeptanil.mibandnavigator",
-                null,
-                customPackageFilter = "custom.nav"
-            )
-        )
     }
 
     @Test
