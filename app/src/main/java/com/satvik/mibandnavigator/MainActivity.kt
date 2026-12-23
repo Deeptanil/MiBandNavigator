@@ -582,8 +582,8 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Keep Display Awake (5s)", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Re-sends nav every 5s so screen stays on (disable GB vibration)", fontSize = 12.sp, color = TextGray)
+                        Text("Keep Display Awake (6s)", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Re-sends nav every 6s so screen stays on (disable GB vibration)", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = keepDisplayAwakeEnabled, onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) })
                 }
@@ -761,7 +761,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.5.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.5.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

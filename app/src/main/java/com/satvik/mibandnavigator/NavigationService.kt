@@ -265,6 +265,6 @@ class NavigationService : NotificationListenerService() {
 
     companion object {
         private const val BAND_CONNECTION_SETTLE_MS = 750L
-        private const val KEEP_AWAKE_INTERVAL_MS = 5_000L
+        private const val KEEP_AWAKE_INTERVAL_MS = 6_000L
     }
 }
