@@ -410,10 +410,21 @@ object ArrowArt {
             NavDirection.KEEP_RIGHT -> listOf("\u4E00\u5173\u4E00", "\u5193\u5187\u5194", "\u5195\u518C\u5196")
             else -> listOf("\u5198\u519A\u519C", "\u5193\u5187\u5189", "\u5195\u518C\u518D")
         }
-        return rows.map { "    $it" }
+        return rows.map { "   $it" }
     }
 
     private fun renderPixelTileLines(direction: NavDirection): List<String> {
+        val pad = when (direction) {
+            NavDirection.ARRIVE_LEFT -> ""
+            NavDirection.ARRIVE_RIGHT -> "    "
+            NavDirection.TURN_LEFT,
+            NavDirection.TURN_RIGHT,
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT,
+            NavDirection.U_TURN_RIGHT,
+            NavDirection.ROUNDABOUT -> "   "
+            else -> "  "
+        }
         val rows = when (direction) {
             NavDirection.TURN_LEFT -> listOf("\u4E01\u4E02\u4E00", "\u4E04\u4E05\u4E00", "\u4E00\u4E06\u4E00")
             NavDirection.TURN_RIGHT -> listOf("\u4E00\u4E08\u4E0A", "\u4E00\u4E0C\u4E0F", "\u4E00\u4E10\u4E00")
@@ -432,6 +443,6 @@ object ArrowArt {
             NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u51EF\u51F4", "\u4E00\u5214\u5319", "\u4E00\u531B\u531C")
             NavDirection.ARRIVE -> listOf("\u531E\u531F\u5321", "\u5322\u5323\u5324", "\u4E00\u5325\u4E00")
         }
-        return rows.map { "    $it" }
+        return rows.map { "$pad$it" }
     }
 }

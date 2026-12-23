@@ -173,9 +173,10 @@ class ArrowArtTest {
             val lines = art.split("\n")
             assertEquals("Expected 3 tile rows for $direction", 3, lines.size)
             for (line in lines) {
-                assertEquals("Expected 4 spaces + 3 tiles for $direction", 7, line.length)
-                assertTrue(line.startsWith("    "))
-                for (ch in line.drop(4)) {
+                val tiles = line.trimStart(' ')
+                assertEquals("Expected 3 tile chars for $direction", 3, tiles.length)
+                assertTrue("Expected <= 4 leading spaces for $direction", line.length <= 7)
+                for (ch in tiles) {
                     assertTrue(
                         "Tile char U+${ch.code.toString(16)} outside CJK tile range",
                         ch.code in 0x4E00..0x5325
