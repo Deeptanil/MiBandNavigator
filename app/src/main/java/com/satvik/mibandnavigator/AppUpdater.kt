@@ -161,6 +161,7 @@ object AppUpdater {
     suspend fun downloadAndInstall(
         context: Context,
         update: AppUpdateInfo,
+        autoLaunchInstaller: Boolean = true,
         onProgress: (Float) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
@@ -169,8 +170,10 @@ object AppUpdater {
         // Reuse already-downloaded APK for this exact build instead of re-downloading
         if (apkFile.exists() && apkFile.length() > 0L) {
             onProgress(1f)
-            withContext(Dispatchers.Main) {
-                launchInstaller(context, apkFile)
+            if (autoLaunchInstaller) {
+                withContext(Dispatchers.Main) {
+                    launchInstaller(context, apkFile)
+                }
             }
             return@withContext true
         }
@@ -208,8 +211,10 @@ object AppUpdater {
                 tempFile.delete()
             }
 
-            withContext(Dispatchers.Main) {
-                launchInstaller(context, apkFile)
+            if (autoLaunchInstaller) {
+                withContext(Dispatchers.Main) {
+                    launchInstaller(context, apkFile)
+                }
             }
             true
         } catch (_: Exception) {

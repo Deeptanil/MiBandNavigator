@@ -110,8 +110,25 @@ fun MainAppController() {
         val update = AppUpdater.checkForUpdate(context)
         if (update != null) {
             availableUpdate = update
-            isCachedReady = AppUpdater.isUpdateCached(context, update)
+            val alreadyCached = AppUpdater.isUpdateCached(context, update)
+            isCachedReady = alreadyCached
             AppUpdater.notifyUpdateAvailable(context, update)
+            if (!alreadyCached) {
+                isDownloading = true
+                updateError = null
+                val ok = AppUpdater.downloadAndInstall(
+                    context = context,
+                    update = update,
+                    autoLaunchInstaller = false
+                ) { p ->
+                    downloadProgress = p
+                }
+                isDownloading = false
+                isCachedReady = AppUpdater.isUpdateCached(context, update)
+                if (!ok) {
+                    updateError = "Auto-download failed. Tap to retry."
+                }
+            }
         }
     }
 
@@ -121,10 +138,15 @@ fun MainAppController() {
             AppUpdater.installCachedUpdate(context, update)
             return
         }
+        if (isDownloading) return
         isDownloading = true
         updateError = null
         scope.launch {
-            val ok = AppUpdater.downloadAndInstall(context, update) { p ->
+            val ok = AppUpdater.downloadAndInstall(
+                context = context,
+                update = update,
+                autoLaunchInstaller = true
+            ) { p ->
                 downloadProgress = p
             }
             isDownloading = false
@@ -144,7 +166,12 @@ fun MainAppController() {
                     availableUpdate = availableUpdate,
                     isCachedReady = isCachedReady,
                     isDownloading = isDownloading,
-                    onGoToUpdates = { selectedTab = 2 }
+                    downloadProgress = downloadProgress,
+                    onUpdateBannerClick = {
+                        availableUpdate?.let { update ->
+                            if (isCachedReady) startDownloadOrInstall(update) else selectedTab = 2
+                        }
+                    }
                 )
                 1 -> SetupScreen()
                 2 -> SettingsScreen(
@@ -310,7 +337,8 @@ fun NavigateScreen(
     availableUpdate: AppUpdateInfo? = null,
     isCachedReady: Boolean = false,
     isDownloading: Boolean = false,
-    onGoToUpdates: () -> Unit = {}
+    downloadProgress: Float = 0f,
+    onUpdateBannerClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -333,42 +361,74 @@ fun NavigateScreen(
     ) {
         HeaderSection(isListening = hasPermission)
         if (availableUpdate != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth().clickable { onGoToUpdates() },
-                shape = RoundedCornerShape(12.dp),
-                color = CyanAccent.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.35f))
+            Spacer(modifier = Modifier.height(14.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onUpdateBannerClick() },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CyanAccent.copy(alpha = 0.14f)),
+                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f))
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = when {
-                            isDownloading -> "Downloading v${availableUpdate.versionName}..."
-                            isCachedReady -> "v${availableUpdate.versionName} ready — Tap to Install"
-                            else -> "Update v${availableUpdate.versionName} available"
-                        },
-                        color = CyanAccent,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Icon(Icons.Default.SystemUpdate, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(18.dp))
+                Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.SystemUpdate, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = when {
+                                        isCachedReady -> "Update v${availableUpdate.versionName} Ready"
+                                        isDownloading -> "Downloading Update v${availableUpdate.versionName}"
+                                        else -> "Update v${availableUpdate.versionName} Available"
+                                    },
+                                    color = TextActive,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = when {
+                                        isCachedReady -> "Tap here to install now"
+                                        isDownloading -> "${(downloadProgress * 100).toInt()}% downloaded in background"
+                                        else -> "Tap to view in Settings"
+                                    },
+                                    color = CyanAccent,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                        if (isCachedReady) {
+                            Surface(color = CyanAccent, shape = RoundedCornerShape(8.dp)) {
+                                Text(
+                                    "Install",
+                                    color = Color.Black,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+                    }
+                    if (isDownloading) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { downloadProgress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         ReadyCard(
             hasPermission = hasPermission,
             onEnableClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-        ZeppStrip()
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
         TestNavigationSection()
         Spacer(modifier = Modifier.height(32.dp))
     }
@@ -377,23 +437,41 @@ fun NavigateScreen(
 @Composable
 fun ReadyCard(hasPermission: Boolean, onEnableClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-        Column(modifier = Modifier.padding(vertical = 32.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-
-            // DYNAMIC ICON INJECTION
-            if (hasPermission) {
-                MiBandIcon(modifier = Modifier.size(80.dp), tint = CyanAccent, showTick = true)
-            } else {
-                MiBandIcon(modifier = Modifier.size(80.dp), tint = Color.DarkGray, showTick = false)
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MiBandIcon(
+                    modifier = Modifier.size(54.dp),
+                    tint = if (hasPermission) CyanAccent else TextGray,
+                    showTick = hasPermission
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (hasPermission) "Listening for Navigation" else "Notification Access Needed",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = TextActive
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (hasPermission) {
+                            "Relaying Maps, Waze, OsmAnd & Mappls turns to your Mi Band 5."
+                        } else {
+                            "Grant Notification Access so MiBand Navigator can read active turns."
+                        },
+                        fontSize = 12.sp,
+                        color = TextGray,
+                        lineHeight = 16.sp
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(if (hasPermission) "Service Running" else "Permission Required", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(if (hasPermission) "Your phone is actively listening to Google Maps and forwarding alerts to your Mi Band." else "Please grant Notification Access so this app can read Maps data.", textAlign = TextAlign.Center, fontSize = 13.sp, color = TextGray)
-
             if (!hasPermission) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Button(onClick = onEnableClick, colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Button(
+                    onClick = onEnableClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                ) {
                     Text("Grant Notification Access", color = Color.Black, fontWeight = FontWeight.Bold)
                 }
             }
@@ -894,7 +972,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.7.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
