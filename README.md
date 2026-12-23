@@ -7,7 +7,7 @@
 **Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.8.2-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.8.3-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -28,7 +28,7 @@ MiBand Navigator reads active navigation notifications and relays compact, glanc
   - **Compact 1-Line:** Ultra-short single-line ASCII arrows.
 - **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive.
 - **Compact Riding Layout:** Uppercase title (`150M  LEFT`, `NOW   U-TURN`), arrow block, road name truncated to `<= 16` chars, and optional `ETA | KM` footer.
-- **Smart Vibration & Auto-Mute (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0`) while navigating, pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp).
+- **Smart Vibration & Auto-Mute (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0`) while navigating, pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp). Can also disable band **Night Mode** during trips and restore your **Scheduled** or **Sunset** setting when navigation ends.
 - **Keep Display Awake & In-App Updates:** Optional 6s refresh while navigating, plus background GitHub Release checks with inline download progress and cached **Install Now** support.
 - **Multi-App Navigation Detection:** Automatically detects Google Maps (including patched `.apps.maps` variants), Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and `CATEGORY_NAVIGATION` apps.
 

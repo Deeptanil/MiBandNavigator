@@ -693,6 +693,10 @@ fun SettingsScreen(
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
+    var disableNightModeNav by remember { mutableStateOf(sharedPrefs.getBoolean("disable_night_mode_nav", false)) }
+    var nightModeRestore by remember {
+        mutableStateOf(sharedPrefs.getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SCHEDULED) ?: GadgetbridgeBridge.NIGHT_MODE_SCHEDULED)
+    }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
@@ -782,6 +786,27 @@ fun SettingsScreen(
                     checked = autoMuteGadgetbridge,
                     onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
                 )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Disable Night Mode on Trip",
+                    subtitle = "Turns off band Night Mode while navigating (Intent API)",
+                    checked = disableNightModeNav,
+                    onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
+                )
+                if (disableNightModeNav) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("Restore Night Mode After Trip", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    SegmentedSelectorRow(
+                        options = listOf("Scheduled", "Sunset"),
+                        selectedIndex = if (nightModeRestore == GadgetbridgeBridge.NIGHT_MODE_SUNSET) 1 else 0,
+                        onSelected = { idx ->
+                            val mode = if (idx == 1) GadgetbridgeBridge.NIGHT_MODE_SUNSET else GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
+                            nightModeRestore = mode
+                            sharedPrefs.edit().putString("night_mode_restore", mode).apply()
+                        }
+                    )
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
                     title = "Live Distance Updates",
@@ -978,7 +1003,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

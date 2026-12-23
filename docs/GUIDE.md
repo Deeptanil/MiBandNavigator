@@ -13,7 +13,7 @@ If you haven't set up Gadgetbridge yet:
 4. **Enable Smart Vibration Control (Recommended):**
    - Open Gadgetbridge **Menu → Settings → Developer options → Intent API**.
    - Enable **Allow 3rd party apps to change settings**, then **force-close and reopen Gadgetbridge** once.
-   - In MiBand Navigator **Settings → ALERTS & BAND**, turn ON **Auto-Mute Band (Gadgetbridge)**.
+   - In MiBand Navigator **Settings → ALERTS & BAND**, turn ON **Auto-Mute Band (Gadgetbridge)** and/or **Disable Night Mode on Trip** (restores **Scheduled** or **Sunset** when navigation ends).
 5. **Disable Battery Optimization** for both **Gadgetbridge** and **MiBand Navigator** so Android doesn't kill them in the background.
 
 ---

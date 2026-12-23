@@ -29,6 +29,7 @@ class NavigationService : NotificationListenerService() {
     private var activeNavigationPackage: String? = null
     private var lastActiveNavData: NavData? = null
     private var mutedBandAddress: String? = null
+    private var nightModeBandAddress: String? = null
 
     private val keepAwakeRunnable = object : Runnable {
         override fun run() {
@@ -230,6 +231,13 @@ class NavigationService : NotificationListenerService() {
             }
         }
 
+        if (wasInactive && sharedPrefs.getBoolean("disable_night_mode_nav", false)) {
+            bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
+                GadgetbridgeBridge.setNightMode(this, mac, GadgetbridgeBridge.NIGHT_MODE_OFF)
+                nightModeBandAddress = mac
+            }
+        }
+
         val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
         mainHandler.removeCallbacks(keepAwakeRunnable)
         if (keepAwake) {
@@ -309,6 +317,13 @@ class NavigationService : NotificationListenerService() {
         mutedBandAddress?.let { mac ->
             GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 2)
             mutedBandAddress = null
+        }
+        nightModeBandAddress?.let { mac ->
+            val restoreMode = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+                .getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SCHEDULED)
+                ?: GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
+            GadgetbridgeBridge.setNightMode(this, mac, restoreMode)
+            nightModeBandAddress = null
         }
         notifier.clear()
         updatePolicy.reset()
