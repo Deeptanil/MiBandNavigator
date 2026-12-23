@@ -646,6 +646,14 @@ fun SettingsScreen(
                     checked = showRoadNameEnabled,
                     onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
                 )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Spacer(modifier = Modifier.height(12.dp))
+                WatchDisplaySimulator(
+                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
+                    style = arrowStyle,
+                    showRoadName = showRoadNameEnabled
+                )
             }
         }
 
@@ -784,22 +792,6 @@ fun SettingsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        Text("NOTIFICATION PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("MI BAND 5 DISPLAY", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                Spacer(modifier = Modifier.height(16.dp))
-                WatchDisplaySimulator(
-                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
-                    style = arrowStyle,
-                    showRoadName = showRoadNameEnabled
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text("Forwarded via Gadgetbridge / Zepp -> Mi Band 5", fontSize = 11.sp, color = TextGray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-            }
-        }
-
         Spacer(modifier = Modifier.height(32.dp))
         AboutNavigatorSection()
         Spacer(modifier = Modifier.height(80.dp))
@@ -896,7 +888,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.7.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.7.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
