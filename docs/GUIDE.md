@@ -42,7 +42,7 @@ If you haven't set up Gadgetbridge yet:
 ## 4. Custom `.ft` Fonts (Bold Block & Pixel Tiles — Mi Band 5 Only)
 Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks and custom tiles.
 - **For Pixel Tiles (Recommended — 72×66 pixel-art arrows, roundabouts, U-turns, pins):**
-  1. Download [`fonts/Mili_cinco_deep_v4.ft`](../fonts/Mili_cinco_deep_v4.ft) onto your phone.
+  1. Download [`fonts/Mili_cinco_deep_v5.ft`](../fonts/Mili_cinco_deep_v5.ft) onto your phone.
   2. Open **Gadgetbridge → Mi Band 5 → Flash `.ft` / Firmware** (or open the `.ft` file with Gadgetbridge) and wait for the band to reboot.
   3. Select **Tiles** under **Settings → DISPLAY STYLE → Arrow Mode**.
   4. *(Reversible: re-flash [`fonts/Mili_cinco_zh.ft`](../fonts/Mili_cinco_zh.ft) anytime to revert.)*

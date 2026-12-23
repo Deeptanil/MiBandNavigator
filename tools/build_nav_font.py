@@ -13,15 +13,15 @@ import math
 import struct
 from pathlib import Path
 
-W, H = 72, 66
-TILE_W, TILE_H = 24, 22
+W, H = 72, 72
+TILE_W, TILE_H = 24, 24
 COLS, ROWS = 3, 3
 
 # 152 contiguous BMP slots present in Mili_cinco_zh.ft:
 # U+2474..U+249B (40 slots, idx 402..441) + U+2500..U+254B (76 slots, idx 442..517) + U+2550..U+2573 (36 slots, idx 518..553)
 AVAILABLE_CODEPOINTS = list(range(0x2474, 0x249C)) + list(range(0x2500, 0x254C)) + list(range(0x2550, 0x2574))
 
-FONT_DATA_START = 0x826
+FONT_DATA_START = 0x820
 GLYPH_STRIDE = 73
 
 
@@ -213,7 +213,7 @@ def encode_tile(tile_rows: list[tuple[int, ...]], advance: int = 24) -> bytes:
         buf[r * 3] = (val >> 16) & 0xFF
         buf[r * 3 + 1] = (val >> 8) & 0xFF
         buf[r * 3 + 2] = val & 0xFF
-    buf[66] = advance
+    buf[72] = advance
     return bytes(buf)
 
 
@@ -238,7 +238,7 @@ def find_clean_cjk_slots(data: bytes, cp_to_idx: dict[int, int]) -> list[int]:
         if gi is None:
             continue
         off = FONT_DATA_START + gi * GLYPH_STRIDE
-        if data[off + 66] == 24 and data[off + 67 : off + 73] == b"\x00" * 6:
+        if data[off + 72] == 24:
             slots.append(cp)
     return slots
 
@@ -246,10 +246,10 @@ def find_clean_cjk_slots(data: bytes, cp_to_idx: dict[int, int]) -> list[int]:
 def main() -> None:
     repo = Path(__file__).resolve().parent.parent
     src_font = repo / "fonts" / "Mili_cinco_zh.ft"
-    dst_font = repo / "fonts" / "Mili_cinco_deep_v4.ft"
+    dst_font = repo / "fonts" / "Mili_cinco_deep_v5.ft"
 
     data = bytearray(src_font.read_bytes())
-    data[4] = 10  # FONT 10 so Mi Band 5 applies over stock/FONT 9
+    data[4] = 11  # FONT 11 so Mi Band 5 applies over FONT 10
     cp_to_idx = build_codepoint_index(data)
     available_slots = find_clean_cjk_slots(data, cp_to_idx)
     icons = build_icons()
@@ -282,9 +282,9 @@ def main() -> None:
     for tile, cp in tile_to_cp.items():
         idx = cp_to_idx[cp]
         off = FONT_DATA_START + idx * GLYPH_STRIDE
-        # Write only the 66 bitmap bytes (preserving original adv=24 and tail=0)
+        # Write all 72 bitmap bytes (24x24 rows), preserving adv=24 at byte 72
         encoded = encode_tile(tile, advance=24)
-        data[off : off + 66] = encoded[:66]
+        data[off : off + 72] = encoded[:72]
 
     dst_font.write_bytes(data)
     print(f"Wrote {dst_font} ({len(data)} bytes)")
