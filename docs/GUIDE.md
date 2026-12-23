@@ -3,8 +3,9 @@
 ## 1. Setting Up Gadgetbridge (Mi Smart Band 5)
 If you haven't set up Gadgetbridge yet:
 1. **Install Gadgetbridge** from [F-Droid](https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/) or [GitHub/Codeberg](https://codeberg.org/Freeyourgadget/Gadgetbridge/releases).
-2. **Pair your Mi Smart Band 5** (requires the Huami BLE Auth Key):
-   - Follow the official [Gadgetbridge Huami Pairing Guide](https://gadgetbridge.org/basics/topics/huami-pairing/) and [Xiaomi Band Docs](https://gadgetbridge.org/gadgets/wearables/xiaomi/).
+2. **Pair your Mi Band** (requires the Huami BLE Auth Key):
+   - Follow the official [Gadgetbridge Huami/Xiaomi Server Pairing Guide](https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/) and [Xiaomi Band Docs](https://gadgetbridge.org/gadgets/wearables/xiaomi/).
+   - You can also use the [XiaomiKey online tool by melianmiko](https://xiaomikey.mmk.pw/) to retrieve your auth key.
    - Once paired, tap your band in Gadgetbridge to verify it says **Connected**.
 3. **Allowlist MiBand Navigator in Gadgetbridge:**
    - Open Gadgetbridge **Menu → Settings → Notifications → Applications list** (or **Blacklist/Whitelist**).

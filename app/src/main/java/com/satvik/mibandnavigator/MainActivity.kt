@@ -534,9 +534,15 @@ fun SetupScreen() {
         )
         GuideLinkCard(
             title = "Gadgetbridge Official Docs",
-            subtitle = "Huami / Mi Band pairing & auth key external documentation",
+            subtitle = "Huami / Xiaomi server pairing & auth key documentation",
             icon = Icons.Default.BluetoothConnected,
-            onClick = { openUrl("https://gadgetbridge.org/basics/topics/huami-pairing/") }
+            onClick = { openUrl("https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/") }
+        )
+        GuideLinkCard(
+            title = "XiaomiKey Auth Key Tool",
+            subtitle = "Online tool by melianmiko to fetch your band's auth key",
+            icon = Icons.Default.VpnKey,
+            onClick = { openUrl("https://xiaomikey.mmk.pw/") }
         )
         GuideLinkCard(
             title = "Custom Font (Mili_cinco_zh.ft)",
@@ -972,7 +978,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
