@@ -180,7 +180,7 @@ class NavigationService : NotificationListenerService() {
         if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
 
         mainHandler.removeCallbacks(remuteRunnable)
-        GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 2)
+        GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, OTHER_APP_VIBRATION_COUNT)
         mainHandler.postDelayed(remuteRunnable, OTHER_APP_UNMUTE_MS)
     }
 
@@ -246,11 +246,12 @@ class NavigationService : NotificationListenerService() {
 
         val mac = mutedBandAddress
         if (decision.shouldAlert && mac != null) {
-            // Temporarily enable 1-pulse vibration for important turn/200m/50m/NOW alerts, then re-mute
+            // Sudden escalation: 1 pulse when far/200m, 3 pulses when very close (<=50m/NOW)
+            val pulseCount = decision.alertCount.coerceAtLeast(1)
             mainHandler.removeCallbacks(remuteRunnable)
-            GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 1)
+            GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, pulseCount)
             mainHandler.postDelayed({
-                if (decision.shouldAlert) notifier.clear()
+                notifier.clear()
                 notifier.sendToBand(cleanData, alert = true)
                 mainHandler.postDelayed(remuteRunnable, IMPORTANT_ALERT_REMUTE_MS)
             }, IMPORTANT_ALERT_PRE_DELAY_MS)
@@ -322,5 +323,6 @@ class NavigationService : NotificationListenerService() {
         private const val IMPORTANT_ALERT_PRE_DELAY_MS = 150L
         private const val IMPORTANT_ALERT_REMUTE_MS = 1_500L
         private const val OTHER_APP_UNMUTE_MS = 2_500L
+        private const val OTHER_APP_VIBRATION_COUNT = 4
     }
 }

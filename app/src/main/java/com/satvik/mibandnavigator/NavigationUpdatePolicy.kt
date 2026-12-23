@@ -11,7 +11,8 @@ data class AlertDecision(
     val shouldNotify: Boolean,
     val shouldAlert: Boolean,
     val crossedThreshold: DistanceThreshold? = null,
-    val reason: String = ""
+    val reason: String = "",
+    val alertCount: Int = 0
 )
 
 class NavigationUpdatePolicy(
@@ -53,11 +54,16 @@ class NavigationUpdatePolicy(
             if (vibrationEnabled) {
                 lastAlertTimeMs = nowMs
             }
+            val isVeryClose = (current.distanceMeters != null && current.distanceMeters <= 50) ||
+                current.direction == NavDirection.ARRIVE ||
+                current.direction == NavDirection.ARRIVE_LEFT ||
+                current.direction == NavDirection.ARRIVE_RIGHT
             return AlertDecision(
                 shouldNotify = true,
                 shouldAlert = vibrationEnabled,
                 crossedThreshold = current.distanceMeters?.let { toThresholdEnum(matchingThreshold(it)) },
-                reason = "maneuver_changed"
+                reason = "maneuver_changed",
+                alertCount = if (vibrationEnabled) (if (isVeryClose) 3 else 1) else 0
             )
         }
 
@@ -104,9 +110,15 @@ class NavigationUpdatePolicy(
         firedThresholds.add(crossed)
         lastNotifiedData = current
         lastLiveTickTimeMs = nowMs
-        val isImportantThreshold = crossed <= 200 || current.direction == NavDirection.ARRIVE ||
+        val isVeryClose = crossed <= 50 || current.direction == NavDirection.ARRIVE ||
             current.direction == NavDirection.ARRIVE_LEFT || current.direction == NavDirection.ARRIVE_RIGHT
+        val isImportantThreshold = crossed <= 200 || isVeryClose
         val shouldAlert = vibrationEnabled && isImportantThreshold
+        val alertCount = when {
+            !shouldAlert -> 0
+            isVeryClose -> 3
+            else -> 1
+        }
         if (shouldAlert) {
             lastAlertTimeMs = nowMs
         }
@@ -115,7 +127,8 @@ class NavigationUpdatePolicy(
             shouldNotify = true,
             shouldAlert = shouldAlert,
             crossedThreshold = toThresholdEnum(crossed),
-            reason = "threshold_crossed_$crossed"
+            reason = "threshold_crossed_$crossed",
+            alertCount = alertCount
         )
     }
 
