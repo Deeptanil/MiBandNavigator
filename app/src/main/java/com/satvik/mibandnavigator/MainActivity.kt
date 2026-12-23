@@ -688,7 +688,7 @@ fun SettingsScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
                     title = "Auto-Mute Band (Gadgetbridge)",
-                    subtitle = "1x far, 3x <=50m, 0x on 6s refresh, 4x for other apps",
+                    subtitle = "0x on refresh, 1x far, 3x <=50m, 4x for other apps",
                     checked = autoMuteGadgetbridge,
                     onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
                 )
@@ -701,8 +701,8 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
-                    title = "Keep Display Awake (6s)",
-                    subtitle = "Re-sends nav every 6s so screen stays on",
+                    title = "Keep Display Awake",
+                    subtitle = "Re-send info every 6s so screen stays on",
                     checked = keepDisplayAwakeEnabled,
                     onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
                 )
