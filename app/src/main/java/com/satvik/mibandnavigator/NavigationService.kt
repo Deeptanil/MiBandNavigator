@@ -160,6 +160,7 @@ class NavigationService : NotificationListenerService() {
         val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
         val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", false)
+        val rightHandTraffic = sharedPrefs.getBoolean("right_hand_traffic", false)
 
         val title = extras.getCharSequence("android.title")?.toString() ?: ""
         val rawText = extras.getCharSequence("android.text")?.toString() ?: ""
@@ -172,7 +173,7 @@ class NavigationService : NotificationListenerService() {
             Log.d(tag, "Nav payload [${sbn.packageName}]: title=$title, text=$text, subText=$subText, lines=${textLines?.contentToString()}")
         }
 
-        val cleanData = parser.parseMapsData(title, text, subText, textLines)
+        val cleanData = parser.parseMapsData(title, text, subText, textLines, rightHandTraffic)
         if (cleanData.direction == NavDirection.UNKNOWN) return
 
         activeNavigationKey = sbn.key
@@ -223,13 +224,16 @@ class NavigationService : NotificationListenerService() {
         val extras = sbn.notification.extras
         val rawText = extras.getCharSequence("android.text")?.toString().orEmpty()
         val bigText = extras.getCharSequence("android.bigText")?.toString().orEmpty()
+        val rightHandTraffic = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+            .getBoolean("right_hand_traffic", false)
         return parser.parseMapsData(
             title = extras.getCharSequence("android.title")?.toString().orEmpty(),
             text = if (bigText.length > rawText.length) bigText else rawText,
             subText = extras.getCharSequence("android.subText")?.toString().orEmpty(),
             textLines = extras.getCharSequenceArray("android.textLines")
                 ?.map { it.toString() }
-                ?.toTypedArray()
+                ?.toTypedArray(),
+            rightHandTraffic = rightHandTraffic
         )
     }
 

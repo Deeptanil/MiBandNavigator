@@ -518,6 +518,7 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
     var boldBlockEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("bold_block_arrows", false)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
+    var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var customMapsPkg by remember { mutableStateOf(sharedPrefs.getString("custom_maps_package", "") ?: "") }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
@@ -569,6 +570,14 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
                         Text("Silent 50m/5s distance refreshes between turns", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = liveDistanceEnabled, onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) })
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Right-Hand Traffic Roundabouts", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Off: Exit 1 = Left (IN/UK) • On: Exit 1 = Right (US/EU)", fontSize = 12.sp, color = TextGray)
+                    }
+                    Switch(checked = rightHandTrafficEnabled, onCheckedChange = { rightHandTrafficEnabled = it; saveBool("right_hand_traffic", it) })
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 OutlinedTextField(
@@ -756,7 +765,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.5.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.5.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

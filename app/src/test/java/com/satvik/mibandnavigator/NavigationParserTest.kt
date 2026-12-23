@@ -161,4 +161,15 @@ class NavigationParserTest {
         assertEquals(NavDirection.TURN_LEFT, lanes.direction)
         assertEquals("NH 44", lanes.roadName)
     }
+
+    @Test
+    fun flipsRoundaboutExitDirectionsForRightHandTraffic() {
+        val ex1 = parser.parseMapsData("200 m", "At the roundabout, take the 1st exit", "", null, rightHandTraffic = true)
+        val ex2 = parser.parseMapsData("200 m", "At the roundabout, take the 2nd exit", "", null, rightHandTraffic = true)
+        val ex3 = parser.parseMapsData("200 m", "At the roundabout, take the 3rd exit", "", null, rightHandTraffic = true)
+
+        assertEquals(NavDirection.TURN_RIGHT, ex1.roundaboutDirection)
+        assertEquals(NavDirection.STRAIGHT, ex2.roundaboutDirection)
+        assertEquals(NavDirection.TURN_LEFT, ex3.roundaboutDirection)
+    }
 }

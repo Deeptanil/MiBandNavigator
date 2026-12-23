@@ -40,7 +40,13 @@ data class NavData(
 
 class NavigationParser {
 
-    fun parseMapsData(title: String, text: String, subText: String, textLines: Array<String>?): NavData {
+    fun parseMapsData(
+        title: String,
+        text: String,
+        subText: String,
+        textLines: Array<String>?,
+        rightHandTraffic: Boolean = false
+    ): NavData {
         val lines = textLines.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         val primaryText = "$title $text".lowercase()
         val supplementalText = lines.joinToString(" ").lowercase()
@@ -59,7 +65,7 @@ class NavigationParser {
             null
         }
         val roundaboutDirection = if (dir == NavDirection.ROUNDABOUT) {
-            detectRoundaboutExitDirection(combinedText, exitNumber)
+            detectRoundaboutExitDirection(combinedText, exitNumber, rightHandTraffic)
         } else {
             null
         }
@@ -118,15 +124,19 @@ class NavigationParser {
         )
     }
 
-    private fun detectRoundaboutExitDirection(text: String, exitNumber: Int?): NavDirection? {
+    private fun detectRoundaboutExitDirection(
+        text: String,
+        exitNumber: Int?,
+        rightHandTraffic: Boolean = false
+    ): NavDirection? {
         return when {
             text.contains("u-turn") || text.contains("u turn") -> NavDirection.U_TURN_LEFT
             text.contains("left") -> NavDirection.TURN_LEFT
             text.contains("right") -> NavDirection.TURN_RIGHT
             text.contains("straight") || text.contains("continue") -> NavDirection.STRAIGHT
-            exitNumber == 1 -> NavDirection.TURN_LEFT
+            exitNumber == 1 -> if (rightHandTraffic) NavDirection.TURN_RIGHT else NavDirection.TURN_LEFT
             exitNumber == 2 -> NavDirection.STRAIGHT
-            exitNumber == 3 -> NavDirection.TURN_RIGHT
+            exitNumber == 3 -> if (rightHandTraffic) NavDirection.TURN_LEFT else NavDirection.TURN_RIGHT
             exitNumber != null && exitNumber >= 4 -> NavDirection.U_TURN_LEFT
             else -> null
         }
