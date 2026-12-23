@@ -743,7 +743,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.14", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.15", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -801,19 +801,36 @@ private data class PreviewPreset(
     val data: NavData
 )
 
+private val previewParser = NavigationParser()
+
+private fun parsedPreset(
+    label: String,
+    title: String,
+    text: String,
+    subText: String,
+    textLines: Array<String>? = null
+) = PreviewPreset(label, previewParser.parseMapsData(title, text, subText, textLines))
+
 private val previewPresets = listOf(
-    PreviewPreset("LEFT", NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150)),
-    PreviewPreset("RIGHT", NavData("200 m", "NH 44", NavDirection.TURN_RIGHT, "22:19", "3.2 km", 200)),
-    PreviewPreset("SHARP LEFT", NavData("50 m", "100 Feet Rd", NavDirection.SHARP_LEFT, "22:20", "1.1 km", 50)),
-    PreviewPreset("ROUNDABOUT EXIT 2", NavData("200 m", "Silk Board Flyover", NavDirection.ROUNDABOUT, "22:22", "2.5 km", 200, exitNumber = 2)),
-    PreviewPreset("U-TURN", NavData("Now", "Outer Ring Rd", NavDirection.U_TURN_LEFT, "22:24", "4.0 km", 0)),
-    PreviewPreset("SLIGHT RIGHT", NavData("500 m", "Indiranagar 12th Main", NavDirection.SLIGHT_RIGHT, "22:25", "5.1 km", 500)),
-    PreviewPreset("MERGE", NavData("300 m", "Bellary Rd", NavDirection.MERGE, "22:26", "6.2 km", 300)),
-    PreviewPreset("DOUBLE TURN", NavData("100 m", "MG Rd", NavDirection.TURN_RIGHT, "22:26", "6.2 km", 100, nextInstruction = "THEN RIGHT")),
-    PreviewPreset("FLYOVER", NavData("400 m", "Hebbal Flyover", NavDirection.FLYOVER, "22:27", "5.8 km", 400)),
-    PreviewPreset("RAMP LEFT", NavData("250 m", "ORR Exit", NavDirection.RAMP_LEFT, "22:28", "4.9 km", 250)),
-    PreviewPreset("RAMP RIGHT", NavData("250 m", "Airport Ramp", NavDirection.RAMP_RIGHT, "22:29", "4.5 km", 250)),
-    PreviewPreset("ARRIVE", NavData("Now", "Home", NavDirection.ARRIVE, "22:30", "0.0 km", 0))
+    parsedPreset("LEFT", "150 m", "Turn left onto MG Rd", "12 min • 3.4 km"),
+    parsedPreset("RIGHT", "200 m", "Turn right onto NH 44", "18 min • 5.2 km"),
+    parsedPreset("SHARP LEFT", "50 m", "Sharp left onto 100 Feet Rd", "4 min • 0.8 km"),
+    parsedPreset("SHARP RIGHT", "80 m", "Sharp right onto Brigade Rd", "6 min • 1.1 km"),
+    parsedPreset("SLIGHT LEFT", "300 m", "Slight left onto Residency Rd", "9 min • 2.4 km"),
+    parsedPreset("SLIGHT RIGHT", "500 m", "Bear right onto Indiranagar 12th Main", "36 min • 8.1 km"),
+    parsedPreset("STRAIGHT", "600 m", "Continue onto Outer Ring Rd", "1 hr 20 min • 24 km"),
+    parsedPreset("HEAD COMPASS", "Head north-east toward C Block Rd", "", "15 min • 4.2 km"),
+    parsedPreset("FLYOVER", "400 m", "Take the flyover onto Hebbal Flyover", "22 min • 9.8 km"),
+    parsedPreset("MERGE", "300 m", "Merge onto Bellary Rd", "14 min • 6.2 km"),
+    parsedPreset("KEEP LEFT", "250 m", "Keep left at the fork", "11 min • 3.0 km"),
+    parsedPreset("KEEP RIGHT", "250 m", "Keep right onto Express Hwy", "16 min • 7.5 km"),
+    parsedPreset("RAMP LEFT", "250 m", "Take the ramp on the left onto ORR", "10 min • 4.9 km"),
+    parsedPreset("RAMP RIGHT", "250 m", "Take exit right onto Airport Ramp", "8 min • 4.5 km"),
+    parsedPreset("ROUNDABOUT EX 2", "200 m", "At the roundabout, take the 2nd exit onto Silk Board", "7 min • 2.5 km"),
+    parsedPreset("U-TURN LEFT", "Now", "Make a left U-turn onto Outer Ring Rd", "19 min • 4.0 km"),
+    parsedPreset("U-TURN RIGHT", "100 m", "Make a right U-turn onto Ring Rd", "21 min • 4.4 km"),
+    parsedPreset("DOUBLE TURN", "100 m", "Turn right onto MG Rd", "5 min • 1.2 km", arrayOf("100 m", "Turn right onto MG Rd", "Then turn right")),
+    parsedPreset("ARRIVE", "Now", "Arrive at Home", "0 min • 0.0 km")
 )
 
 @Composable
@@ -911,7 +928,7 @@ fun TestNavigationSection() {
                     colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
                 ) {
                     Text(
-                        "Send Test Alert (${currentPreset.label})",
+                        "Send Test Alert (${presetIndex + 1}/${previewPresets.size}: ${currentPreset.label})",
                         color = Color.Black,
                         fontWeight = FontWeight.Bold
                     )
