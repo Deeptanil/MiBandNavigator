@@ -455,7 +455,7 @@ fun ReadyCard(hasPermission: Boolean, onEnableClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (hasPermission) {
-                            "Relaying Maps, Waze, OsmAnd & Mappls turns to your Mi Band 5."
+                            "Relaying Maps, Waze, OsmAnd & Mappls turns to your Mi Band."
                         } else {
                             "Grant Notification Access so MiBand Navigator can read active turns."
                         },
@@ -493,7 +493,7 @@ fun SetupScreen() {
         modifier = Modifier.fillMaxSize().background(SlateBackground).padding(20.dp).verticalScroll(rememberScrollState())
     ) {
         Text("Setup Guide", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Text("Connect Google Maps to your Mi Smart Band 5 via Gadgetbridge or Zepp.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 20.dp))
+        Text("Connect Google Maps to your Mi Band via Gadgetbridge or Zepp.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 20.dp))
 
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -509,7 +509,7 @@ fun SetupScreen() {
                 Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     MiBandIcon(modifier = Modifier.size(30.dp), tint = CyanAccent, showTick = false)
-                    Text("Mi Band 5", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
+                    Text("Mi Band", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -534,7 +534,7 @@ fun SetupScreen() {
         )
         GuideLinkCard(
             title = "Gadgetbridge Official Docs",
-            subtitle = "Huami / Mi Band 5 pairing & auth key external documentation",
+            subtitle = "Huami / Mi Band pairing & auth key external documentation",
             icon = Icons.Default.BluetoothConnected,
             onClick = { openUrl("https://gadgetbridge.org/basics/topics/huami-pairing/") }
         )
@@ -972,7 +972,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -980,7 +980,7 @@ fun AboutNavigatorSection() {
         // --- DEVELOPER CREDITS ---
         Spacer(modifier = Modifier.height(32.dp))
         Text(
-            "Originally by Satvik (7week)\nMi Band 5 & Gadgetbridge Fork by Deeptanil",
+            "Originally by Satvik (7week)\nMi Band & Gadgetbridge Fork by Deeptanil",
             textAlign = TextAlign.Center,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -1089,7 +1089,7 @@ fun TestNavigationSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "MI BAND 5 PREVIEW & TEST BENCH",
+                "MI BAND PREVIEW & TEST BENCH",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextGray,
