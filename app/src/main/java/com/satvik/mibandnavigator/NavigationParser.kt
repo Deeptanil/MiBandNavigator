@@ -32,7 +32,8 @@ data class NavData(
     val totalDistance: String = "",
     val distanceMeters: Int? = null,
     val exitNumber: Int? = null,
-    val nextInstruction: String = ""
+    val nextInstruction: String = "",
+    val roundaboutDirection: NavDirection? = null
 )
 
 class NavigationParser {
@@ -52,6 +53,11 @@ class NavigationParser {
 
         val exitNumber = if (dir == NavDirection.ROUNDABOUT) {
             parseExitNumber(combinedText)
+        } else {
+            null
+        }
+        val roundaboutDirection = if (dir == NavDirection.ROUNDABOUT) {
+            detectRoundaboutExitDirection(combinedText, exitNumber)
         } else {
             null
         }
@@ -105,8 +111,23 @@ class NavigationParser {
             totalDistance = parsedTotalDist,
             distanceMeters = distanceMeters,
             exitNumber = exitNumber,
-            nextInstruction = nextInstruction
+            nextInstruction = nextInstruction,
+            roundaboutDirection = roundaboutDirection
         )
+    }
+
+    private fun detectRoundaboutExitDirection(text: String, exitNumber: Int?): NavDirection? {
+        return when {
+            text.contains("u-turn") || text.contains("u turn") -> NavDirection.U_TURN_LEFT
+            text.contains("left") -> NavDirection.TURN_LEFT
+            text.contains("right") -> NavDirection.TURN_RIGHT
+            text.contains("straight") || text.contains("continue") -> NavDirection.STRAIGHT
+            exitNumber == 1 -> NavDirection.TURN_LEFT
+            exitNumber == 2 -> NavDirection.STRAIGHT
+            exitNumber == 3 -> NavDirection.TURN_RIGHT
+            exitNumber != null && exitNumber >= 4 -> NavDirection.U_TURN_LEFT
+            else -> null
+        }
     }
 
     private fun extractNextInstruction(text: String, lines: List<String>): String {

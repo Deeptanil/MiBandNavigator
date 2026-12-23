@@ -69,6 +69,7 @@ class NavigationParserTest {
         )
         assertEquals(NavDirection.ROUNDABOUT, roundabout.direction)
         assertEquals(2, roundabout.exitNumber)
+        assertEquals(NavDirection.STRAIGHT, roundabout.roundaboutDirection)
         assertEquals("Airport Rd", roundabout.roadName)
 
         val cases = mapOf(

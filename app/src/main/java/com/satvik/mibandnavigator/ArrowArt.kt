@@ -76,21 +76,30 @@ object ArrowArt {
     ): BandMessage {
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = formatActionTag(navData.direction, navData.exitNumber)
-        val arrowBlock = renderArrow(navData.direction, style, navData.exitNumber)
+        val effectiveArrowDir = if (navData.direction == NavDirection.ROUNDABOUT && navData.roundaboutDirection != null) {
+            navData.roundaboutDirection
+        } else {
+            navData.direction
+        }
+        val arrowBlock = renderArrow(effectiveArrowDir, style, navData.exitNumber)
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
         val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
-        val footerLines = if (navData.nextInstruction.isNotEmpty()) {
-            listOf(navData.nextInstruction.take(10))
-        } else {
-            buildList {
+        val hasExtraContext = navData.nextInstruction.isNotEmpty() || navData.direction == NavDirection.ROUNDABOUT
+        val footerLines = when {
+            navData.nextInstruction.isNotEmpty() -> listOf(navData.nextInstruction.take(10))
+            navData.direction == NavDirection.ROUNDABOUT -> buildList {
+                if (showRoadName && road.isNotEmpty()) add(road)
+                if (navData.exitNumber != null) add("EXIT ${navData.exitNumber}")
+            }
+            else -> buildList {
                 if (showRoadName) {
                     if (road.isNotEmpty()) add(road)
                 } else {
                     add(blankLine)
                 }
-                if (timeLeft.isNotEmpty()) add(timeLeft)
+                if (!hasExtraContext && timeLeft.isNotEmpty()) add(timeLeft)
             }
         }
 

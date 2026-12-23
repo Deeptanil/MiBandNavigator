@@ -92,6 +92,19 @@ class ArrowArtTest {
         assertTrue(doubleTurn.fullText.endsWith("THEN RIGHT"))
         assertFalse(doubleTurn.fullText.contains("15mins"))
 
+        // Roundabout hides time-left and shows directional arrow + exit context
+        val roundabout = ArrowArt.formatNotification(
+            nav.copy(
+                direction = NavDirection.ROUNDABOUT,
+                exitNumber = 2,
+                roundaboutDirection = NavDirection.STRAIGHT
+            ),
+            style = ArrowStyle.BOLD_BLOCK
+        )
+        assertTrue(roundabout.fullText.contains("EXIT 2"))
+        assertTrue(roundabout.fullText.contains("◢██◣"))
+        assertFalse(roundabout.fullText.contains("15mins"))
+
         for (style in ArrowStyle.entries) {
             for (dir in NavDirection.entries) {
                 val m = ArrowArt.formatNotification(

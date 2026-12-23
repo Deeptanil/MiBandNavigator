@@ -743,7 +743,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.4.15", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.4.16", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -826,7 +826,9 @@ private val previewPresets = listOf(
     parsedPreset("KEEP RIGHT", "250 m", "Keep right onto Express Hwy", "16 min • 7.5 km"),
     parsedPreset("RAMP LEFT", "250 m", "Take the ramp on the left onto ORR", "10 min • 4.9 km"),
     parsedPreset("RAMP RIGHT", "250 m", "Take exit right onto Airport Ramp", "8 min • 4.5 km"),
+    parsedPreset("ROUNDABOUT EX 1", "200 m", "At the roundabout, take the 1st exit onto MG Rd", "7 min • 2.5 km"),
     parsedPreset("ROUNDABOUT EX 2", "200 m", "At the roundabout, take the 2nd exit onto Silk Board", "7 min • 2.5 km"),
+    parsedPreset("ROUNDABOUT EX 3", "200 m", "At the roundabout, take the 3rd exit onto NH 44", "7 min • 2.5 km"),
     parsedPreset("U-TURN LEFT", "Now", "Make a left U-turn onto Outer Ring Rd", "19 min • 4.0 km"),
     parsedPreset("U-TURN RIGHT", "100 m", "Make a right U-turn onto Ring Rd", "21 min • 4.4 km"),
     parsedPreset("DOUBLE TURN", "100 m", "Turn right onto MG Rd", "5 min • 1.2 km", arrayOf("100 m", "Turn right onto MG Rd", "Then turn right")),
