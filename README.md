@@ -4,10 +4,10 @@
 
 # MiBand Navigator
 
-**Google Maps turn-by-turn navigation for Mi Smart Band 5 (via Gadgetbridge / Zepp)**
+**Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.8.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.8.1-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -18,12 +18,12 @@
 
 ## Overview
 
-MiBand Navigator reads active Google Maps navigation notifications and relays compact, glanceable turn-by-turn alerts to your Mi Smart Band 5 over standard Android notifications (`nav_channel`), without needing a custom BLE connection.
+MiBand Navigator reads active navigation notifications and relays compact, glanceable turn-by-turn alerts to your Mi Band over standard Android notifications (`nav_channel`), without needing a custom BLE connection.
 
 ## Features
 
 - **3 Arrow Modes (`ArrowArt.kt`)**
-  - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band 5 firmware with zero missing-glyph boxes.
+  - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band firmware with zero missing-glyph boxes.
   - **Bold Block Arrows (Custom Font):** Solid 4-line block/triangle arrows (`█ ◢ ◣ ◤ ◥ ▲ ▼ ◎`) for bands running a custom `.ft` font.
   - **Compact 1-Line:** Ultra-short single-line ASCII arrows.
 - **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive.
@@ -54,7 +54,7 @@ cd MiBandNavigator
    - *Optional (Auto-Mute & Tiered Vibration):* In **Gadgetbridge -> Developer options -> Intent API**, enable **Allow 3rd party apps to change settings**, restart Gadgetbridge, and turn on **Auto-Mute Band (Gadgetbridge)** in MiBand Navigator **Settings**.
 4. **Configure Display & Traffic Side** in **Settings** (`4-Line ASCII` / `Bold Block` / `1-Line`, `Left-Hand` / `Right-Hand` roundabouts, **Show Road Name**, **Keep Display Awake**).
 5. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
-6. **Test before riding:** Use the **Mi Band 5 Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
+6. **Test before riding:** Use the **Mi Band Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
 
 See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, and custom `.ft` font guide.
 
@@ -82,7 +82,7 @@ Google Maps Notification
    -> NavigationParser (maneuver, distance in m, exit #, road name)
    -> NavigationUpdatePolicy (thresholds, hysteresis, cooldown, live ticks)
    -> ArrowArt + NotificationHelper (nav_channel, CATEGORY_NAVIGATION)
-   -> Gadgetbridge / Zepp -> Mi Band 5
+   -> Gadgetbridge / Zepp -> Mi Band
 ```
 
 ## Privacy
@@ -90,4 +90,4 @@ Google Maps Notification
 Navigation data stays on your device and is never uploaded. The `INTERNET` permission is used solely to check GitHub Releases for app updates.
 
 ---
-*Originally by [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) — customized for Mi Band 5 & Gadgetbridge by Deeptanil.*
+*Originally by [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) — customized for Mi Band & Gadgetbridge by Deeptanil.*
