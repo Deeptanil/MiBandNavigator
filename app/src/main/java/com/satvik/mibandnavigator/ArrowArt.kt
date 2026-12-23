@@ -1,11 +1,13 @@
 package com.satvik.mibandnavigator
 
+import android.content.SharedPreferences
 import java.util.Calendar
 
 enum class ArrowStyle {
     ASCII_4_LINE,
     COMPACT_1_LINE,
-    BOLD_BLOCK
+    BOLD_BLOCK,
+    PIXEL_TILES
 }
 
 data class BandMessage(
@@ -34,6 +36,21 @@ object ArrowArt {
         exitNumber = exitNumber
     )
 
+    fun styleFromPrefs(prefs: SharedPreferences): ArrowStyle = when {
+        prefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
+        prefs.getBoolean("pixel_tile_arrows", false) -> ArrowStyle.PIXEL_TILES
+        prefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
+        else -> ArrowStyle.ASCII_4_LINE
+    }
+
+    fun saveStyleToPrefs(prefs: SharedPreferences, style: ArrowStyle) {
+        prefs.edit()
+            .putBoolean("compact_mode", style == ArrowStyle.COMPACT_1_LINE)
+            .putBoolean("pixel_tile_arrows", style == ArrowStyle.PIXEL_TILES)
+            .putBoolean("bold_block_arrows", style == ArrowStyle.BOLD_BLOCK)
+            .apply()
+    }
+
     fun renderArrow(
         direction: NavDirection,
         style: ArrowStyle,
@@ -43,6 +60,7 @@ object ArrowArt {
             ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
             ArrowStyle.ASCII_4_LINE -> renderBigLines(direction, exitNumber)
             ArrowStyle.BOLD_BLOCK -> renderBoldBlockLines(direction, exitNumber)
+            ArrowStyle.PIXEL_TILES -> renderPixelTileLines(direction)
         }
 
         val maxLineLen = if (style == ArrowStyle.BOLD_BLOCK) MAX_BOLD_LINE_LENGTH else MAX_ASCII_LINE_LENGTH
@@ -81,7 +99,11 @@ object ArrowArt {
         } else {
             navData.direction
         }
-        val arrowBlock = renderArrow(effectiveArrowDir, style, navData.exitNumber)
+        val arrowBlock = if (style == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT) {
+            renderPixelTileRoundabout(navData.roundaboutDirection).joinToString("\n")
+        } else {
+            renderArrow(effectiveArrowDir, style, navData.exitNumber)
+        }
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
         val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
@@ -374,5 +396,42 @@ object ArrowArt {
             )
             NavDirection.UNKNOWN -> listOf("${pad3}██", "${pad3}██")
         }
+    }
+
+    private fun renderPixelTileRoundabout(exitDir: NavDirection?): List<String> {
+        val rows = when (exitDir) {
+            NavDirection.TURN_LEFT,
+            NavDirection.SHARP_LEFT,
+            NavDirection.SLIGHT_LEFT,
+            NavDirection.KEEP_LEFT -> listOf("\u2474\u251A\u2474", "\u251B\u251C\u251D", "\u251E\u251F\u2520")
+            NavDirection.TURN_RIGHT,
+            NavDirection.SHARP_RIGHT,
+            NavDirection.SLIGHT_RIGHT,
+            NavDirection.KEEP_RIGHT -> listOf("\u2474\u251A\u2474", "\u2521\u251C\u2522", "\u2523\u251F\u2524")
+            else -> listOf("\u2525\u2526\u2527", "\u2521\u251C\u251D", "\u2523\u251F\u2520")
+        }
+        return rows.map { "    $it" }
+    }
+
+    private fun renderPixelTileLines(direction: NavDirection): List<String> {
+        val rows = when (direction) {
+            NavDirection.TURN_LEFT -> listOf("\u2475\u2476\u2474", "\u2477\u2478\u2474", "\u2474\u2479\u2474")
+            NavDirection.TURN_RIGHT -> listOf("\u2474\u247A\u247B", "\u2474\u247C\u247D", "\u2474\u247E\u2474")
+            NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> listOf("\u247F\u2480\u2474", "\u2481\u2482\u2483", "\u2474\u2484\u2485")
+            NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> listOf("\u2474\u2486\u2487", "\u2488\u2489\u248A", "\u248B\u248C\u2474")
+            NavDirection.SHARP_LEFT -> listOf("\u2474\u248D\u248E", "\u248F\u2490\u2491", "\u2492\u2493\u2494")
+            NavDirection.SHARP_RIGHT -> listOf("\u2495\u2496\u2474", "\u2497\u2498\u2499", "\u249A\u249B\u2500")
+            NavDirection.STRAIGHT, NavDirection.FLYOVER, NavDirection.UNKNOWN -> listOf("\u2501\u2502\u2503", "\u2504\u2505\u2506", "\u2474\u2507\u2474")
+            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u2508\u2509\u250A", "\u250B\u250C\u250D", "\u250E\u250F\u2510")
+            NavDirection.U_TURN_RIGHT -> listOf("\u2511\u2512\u2513", "\u2514\u2515\u2516", "\u2517\u2518\u2519")
+            NavDirection.ROUNDABOUT -> listOf("\u2525\u2526\u2527", "\u2521\u251C\u251D", "\u2523\u251F\u2520")
+            NavDirection.MERGE -> listOf("\u2528\u2529\u252A", "\u252B\u252C\u252D", "\u252E\u252F\u2530")
+            NavDirection.KEEP_LEFT -> listOf("\u2531\u2532\u2533", "\u2534\u2535\u2536", "\u2474\u2537\u2474")
+            NavDirection.KEEP_RIGHT -> listOf("\u2538\u2539\u253A", "\u253B\u253C\u253D", "\u2474\u2537\u2474")
+            NavDirection.ARRIVE_LEFT -> listOf("\u253E\u253F\u2474", "\u2540\u2541\u2474", "\u2542\u2543\u2474")
+            NavDirection.ARRIVE_RIGHT -> listOf("\u2474\u2544\u2545", "\u2474\u2546\u2547", "\u2474\u2548\u2549")
+            NavDirection.ARRIVE -> listOf("\u254A\u254B\u2550", "\u2551\u2552\u2553", "\u2474\u2554\u2474")
+        }
+        return rows.map { "    $it" }
     }
 }

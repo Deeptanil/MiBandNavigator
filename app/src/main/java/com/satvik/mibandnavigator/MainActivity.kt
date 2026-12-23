@@ -545,10 +545,10 @@ fun SetupScreen() {
             onClick = { openUrl("https://xiaomikey.mmk.pw/") }
         )
         GuideLinkCard(
-            title = "Custom Font (Mili_cinco_zh.ft)",
-            subtitle = "Download & flash for Bold Block Arrows on Mi Band 5",
+            title = "Custom Fonts (.ft) for Mi Band 5",
+            subtitle = "Flash Mili_cinco_nav.ft for Pixel Tiles or Mili_cinco_zh.ft for Bold Block",
             icon = Icons.Default.FontDownload,
-            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-bold-block-arrows-custom-ft-font--mi-band-5-only") }
+            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
         GuideLinkCard(
             title = "GitHub Releases",
@@ -680,15 +680,7 @@ fun SettingsScreen(
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
 
-    var arrowStyle by remember {
-        mutableStateOf(
-            when {
-                sharedPrefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
-                sharedPrefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
-                else -> ArrowStyle.ASCII_4_LINE
-            }
-        )
-    }
+    var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
@@ -712,25 +704,24 @@ fun SettingsScreen(
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-                Text("4-Line ASCII for stock firmware • Bold Block for custom .ft", fontSize = 12.sp, color = TextGray)
+                Text("ASCII (stock) • Bold (zh.ft) • Tiles (nav.ft) • 1-Line", fontSize = 12.sp, color = TextGray)
                 Spacer(modifier = Modifier.height(10.dp))
                 SegmentedSelectorRow(
-                    options = listOf("4-Line ASCII", "Bold Block", "1-Line"),
+                    options = listOf("ASCII", "Bold", "Tiles", "1-Line"),
                     selectedIndex = when (arrowStyle) {
                         ArrowStyle.ASCII_4_LINE -> 0
                         ArrowStyle.BOLD_BLOCK -> 1
-                        ArrowStyle.COMPACT_1_LINE -> 2
+                        ArrowStyle.PIXEL_TILES -> 2
+                        ArrowStyle.COMPACT_1_LINE -> 3
                     },
                     onSelected = { idx ->
                         arrowStyle = when (idx) {
                             1 -> ArrowStyle.BOLD_BLOCK
-                            2 -> ArrowStyle.COMPACT_1_LINE
+                            2 -> ArrowStyle.PIXEL_TILES
+                            3 -> ArrowStyle.COMPACT_1_LINE
                             else -> ArrowStyle.ASCII_4_LINE
                         }
-                        sharedPrefs.edit()
-                            .putBoolean("compact_mode", arrowStyle == ArrowStyle.COMPACT_1_LINE)
-                            .putBoolean("bold_block_arrows", arrowStyle == ArrowStyle.BOLD_BLOCK)
-                            .apply()
+                        ArrowArt.saveStyleToPrefs(sharedPrefs, arrowStyle)
                     }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
@@ -1003,7 +994,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.8.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.8.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1102,15 +1093,7 @@ fun TestNavigationSection() {
     val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var presetIndex by remember { mutableIntStateOf(0) }
     val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
-    var arrowStyle by remember {
-        mutableStateOf(
-            when {
-                sharedPrefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
-                sharedPrefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
-                else -> ArrowStyle.ASCII_4_LINE
-            }
-        )
-    }
+    var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val currentPreset = previewPresets[presetIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1129,18 +1112,17 @@ fun TestNavigationSection() {
             TextButton(onClick = {
                 arrowStyle = when (arrowStyle) {
                     ArrowStyle.ASCII_4_LINE -> ArrowStyle.BOLD_BLOCK
-                    ArrowStyle.BOLD_BLOCK -> ArrowStyle.COMPACT_1_LINE
+                    ArrowStyle.BOLD_BLOCK -> ArrowStyle.PIXEL_TILES
+                    ArrowStyle.PIXEL_TILES -> ArrowStyle.COMPACT_1_LINE
                     ArrowStyle.COMPACT_1_LINE -> ArrowStyle.ASCII_4_LINE
                 }
-                sharedPrefs.edit()
-                    .putBoolean("compact_mode", arrowStyle == ArrowStyle.COMPACT_1_LINE)
-                    .putBoolean("bold_block_arrows", arrowStyle == ArrowStyle.BOLD_BLOCK)
-                    .apply()
+                ArrowArt.saveStyleToPrefs(sharedPrefs, arrowStyle)
             }) {
                 Text(
                     when (arrowStyle) {
                         ArrowStyle.ASCII_4_LINE -> "4-Line ASCII"
                         ArrowStyle.BOLD_BLOCK -> "Bold Block"
+                        ArrowStyle.PIXEL_TILES -> "Pixel Tiles"
                         ArrowStyle.COMPACT_1_LINE -> "1-Line"
                     },
                     color = CyanAccent,

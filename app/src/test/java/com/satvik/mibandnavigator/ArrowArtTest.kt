@@ -165,4 +165,28 @@ class ArrowArtTest {
             }
         }
     }
+
+    @Test
+    fun pixelTilesUseThreeByThreeNavFontSlotsAndRespectBounds() {
+        for (direction in NavDirection.entries) {
+            val art = ArrowArt.renderArrow(direction, style = ArrowStyle.PIXEL_TILES)
+            val lines = art.split("\n")
+            assertEquals("Expected 3 tile rows for $direction", 3, lines.size)
+            for (line in lines) {
+                assertEquals("Expected 4 spaces + 3 tiles for $direction", 7, line.length)
+                assertTrue(line.startsWith("    "))
+                for (ch in line.drop(4)) {
+                    assertTrue(
+                        "Tile char U+${ch.code.toString(16)} outside nav.ft range",
+                        ch.code in 0x2474..0x2573
+                    )
+                }
+            }
+        }
+        val roundaboutLeft = ArrowArt.formatNotification(
+            NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 1, distanceMeters = 200, roundaboutDirection = NavDirection.TURN_LEFT),
+            style = ArrowStyle.PIXEL_TILES
+        )
+        assertTrue(roundaboutLeft.body.contains("\u251B\u251C\u251D"))
+    }
 }
