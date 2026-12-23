@@ -18,3 +18,4 @@ keystore.properties
 keystore/
 __pycache__/
 *.pyc
+fonts/Mili_cinco_zh.ft
