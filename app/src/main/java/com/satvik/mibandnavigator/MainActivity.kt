@@ -519,6 +519,7 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
+    var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
@@ -583,9 +584,17 @@ fun SettingsScreen(onUpdateFound: (AppUpdateInfo) -> Unit = {}) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Keep Display Awake (6s)", fontWeight = FontWeight.Bold, color = TextActive)
-                        Text("Re-sends nav every 6s so screen stays on (disable GB vibration)", fontSize = 12.sp, color = TextGray)
+                        Text("Re-sends nav every 6s so screen stays on", fontSize = 12.sp, color = TextGray)
                     }
                     Switch(checked = keepDisplayAwakeEnabled, onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) })
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Auto-Mute Band Vibration (Gadgetbridge)", fontWeight = FontWeight.Bold, color = TextActive)
+                        Text("Sets app alert repeats to 0 while navigating; restores on end", fontSize = 12.sp, color = TextGray)
+                    }
+                    Switch(checked = autoMuteGadgetbridge, onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) })
                 }
             }
         }
@@ -761,7 +770,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.5.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.6.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

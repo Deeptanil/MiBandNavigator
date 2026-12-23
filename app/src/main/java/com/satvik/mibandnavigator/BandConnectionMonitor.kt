@@ -14,29 +14,34 @@ class BandConnectionMonitor(context: Context) {
     private val bluetoothManager = appContext.getSystemService(BluetoothManager::class.java)
 
     @SuppressLint("MissingPermission")
-    fun isSupportedBandConnected(): Boolean {
+    fun isSupportedBandConnected(): Boolean = getConnectedBandAddress() != null
+
+    @SuppressLint("MissingPermission")
+    fun getConnectedBandAddress(): String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            return false
+            return null
         }
 
-        val adapter = bluetoothManager?.adapter ?: return false
-        if (!adapter.isEnabled) return false
+        val adapter = bluetoothManager?.adapter ?: return null
+        if (!adapter.isEnabled) return null
 
         return try {
             val bondedNamesByAddress = adapter.bondedDevices.associate { device ->
                 device.address to device.name.orEmpty()
             }
 
-            bluetoothManager.getConnectedDevices(BluetoothProfile.GATT).any { device ->
-                val currentName = device.name.orEmpty()
-                val bondedName = bondedNamesByAddress[device.address].orEmpty()
-                isSupportedBandName(currentName) || isSupportedBandName(bondedName)
-            }
+            bluetoothManager.getConnectedDevices(BluetoothProfile.GATT)
+                .firstOrNull { device ->
+                    val currentName = device.name.orEmpty()
+                    val bondedName = bondedNamesByAddress[device.address].orEmpty()
+                    isSupportedBandName(currentName) || isSupportedBandName(bondedName)
+                }
+                ?.address
         } catch (_: SecurityException) {
-            false
+            null
         }
     }
 

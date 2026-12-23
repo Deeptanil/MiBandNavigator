@@ -28,6 +28,7 @@ class NavigationService : NotificationListenerService() {
     private var activeNavigationKey: String? = null
     private var activeNavigationPackage: String? = null
     private var lastActiveNavData: NavData? = null
+    private var mutedBandAddress: String? = null
 
     private val keepAwakeRunnable = object : Runnable {
         override fun run() {
@@ -190,9 +191,17 @@ class NavigationService : NotificationListenerService() {
         val cleanData = parser.parseMapsData(title, text, subText, textLines, rightHandTraffic)
         if (cleanData.direction == NavDirection.UNKNOWN) return
 
+        val wasInactive = activeNavigationPackage == null
         activeNavigationKey = sbn.key
         activeNavigationPackage = sbn.packageName
         lastActiveNavData = cleanData
+
+        if (wasInactive && sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) {
+            bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
+                GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 0)
+                mutedBandAddress = mac
+            }
+        }
 
         val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
         mainHandler.removeCallbacks(keepAwakeRunnable)
@@ -256,6 +265,10 @@ class NavigationService : NotificationListenerService() {
 
     private fun clearNavigation() {
         mainHandler.removeCallbacks(keepAwakeRunnable)
+        mutedBandAddress?.let { mac ->
+            GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 2)
+            mutedBandAddress = null
+        }
         notifier.clear()
         updatePolicy.reset()
         activeNavigationKey = null
