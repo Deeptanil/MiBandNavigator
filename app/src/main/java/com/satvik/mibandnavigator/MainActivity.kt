@@ -716,7 +716,7 @@ fun SettingsScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            text = if (availableUpdate != null) "Update v${availableUpdate.versionName} (build ${availableUpdate.buildCode})" else "App Version",
+                            text = if (availableUpdate != null) "Update v${availableUpdate.versionName}" else "App Version",
                             fontWeight = FontWeight.Bold,
                             color = TextActive,
                             fontSize = 14.sp
@@ -724,7 +724,7 @@ fun SettingsScreen(
                         Text(
                             text = updateError
                                 ?: updateStatus
-                                ?: "Current: v${AppUpdater.getCurrentVersionName(context)} (build ${AppUpdater.getCurrentVersionCode(context)})",
+                                ?: "Current: v${AppUpdater.getCurrentVersionName(context)}",
                             fontSize = 12.sp,
                             color = if (updateError != null) Color(0xFFF87171) else TextGray
                         )
@@ -888,7 +888,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.7.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.7.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

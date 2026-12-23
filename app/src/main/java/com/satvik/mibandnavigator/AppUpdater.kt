@@ -119,7 +119,7 @@ object AppUpdater {
         val notification = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle("MiBand Navigator v${update.versionName} available")
-            .setContentText("Tap to download and install build ${update.buildCode}")
+            .setContentText("Tap to download and install")
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
