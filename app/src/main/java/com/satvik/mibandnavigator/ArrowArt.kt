@@ -403,34 +403,34 @@ object ArrowArt {
             NavDirection.TURN_LEFT,
             NavDirection.SHARP_LEFT,
             NavDirection.SLIGHT_LEFT,
-            NavDirection.KEEP_LEFT -> listOf("\u2474\u251A\u2474", "\u251B\u251C\u251D", "\u251E\u251F\u2520")
+            NavDirection.KEEP_LEFT -> listOf("\u4E00\u5173\u4E00", "\u5181\u5187\u5189", "\u518A\u518C\u518D")
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
             NavDirection.SLIGHT_RIGHT,
-            NavDirection.KEEP_RIGHT -> listOf("\u2474\u251A\u2474", "\u2521\u251C\u2522", "\u2523\u251F\u2524")
-            else -> listOf("\u2525\u2526\u2527", "\u2521\u251C\u251D", "\u2523\u251F\u2520")
+            NavDirection.KEEP_RIGHT -> listOf("\u4E00\u5173\u4E00", "\u5193\u5187\u5194", "\u5195\u518C\u5196")
+            else -> listOf("\u5198\u519A\u519C", "\u5193\u5187\u5189", "\u5195\u518C\u518D")
         }
         return rows.map { "    $it" }
     }
 
     private fun renderPixelTileLines(direction: NavDirection): List<String> {
         val rows = when (direction) {
-            NavDirection.TURN_LEFT -> listOf("\u25A0\u25A0\u25A0", "\u25A0\u25A0\u25A0", "\u25A0\u25A0\u25A0")
-            NavDirection.TURN_RIGHT -> listOf("\u2474\u247A\u247B", "\u2474\u247C\u247D", "\u2474\u247E\u2474")
-            NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> listOf("\u247F\u2480\u2474", "\u2481\u2482\u2483", "\u2474\u2484\u2485")
-            NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> listOf("\u2474\u2486\u2487", "\u2488\u2489\u248A", "\u248B\u248C\u2474")
-            NavDirection.SHARP_LEFT -> listOf("\u2474\u248D\u248E", "\u248F\u2490\u2491", "\u2492\u2493\u2494")
-            NavDirection.SHARP_RIGHT -> listOf("\u2495\u2496\u2474", "\u2497\u2498\u2499", "\u249A\u249B\u2500")
-            NavDirection.STRAIGHT, NavDirection.FLYOVER, NavDirection.UNKNOWN -> listOf("\u2501\u2502\u2503", "\u2504\u2505\u2506", "\u2474\u2507\u2474")
-            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u2508\u2509\u250A", "\u250B\u250C\u250D", "\u250E\u250F\u2510")
-            NavDirection.U_TURN_RIGHT -> listOf("\u2511\u2512\u2513", "\u2514\u2515\u2516", "\u2517\u2518\u2519")
-            NavDirection.ROUNDABOUT -> listOf("\u2525\u2526\u2527", "\u2521\u251C\u251D", "\u2523\u251F\u2520")
-            NavDirection.MERGE -> listOf("\u2528\u2529\u252A", "\u252B\u252C\u252D", "\u252E\u252F\u2530")
-            NavDirection.KEEP_LEFT -> listOf("\u2531\u2532\u2533", "\u2534\u2535\u2536", "\u2474\u2537\u2474")
-            NavDirection.KEEP_RIGHT -> listOf("\u2538\u2539\u253A", "\u253B\u253C\u253D", "\u2474\u2537\u2474")
-            NavDirection.ARRIVE_LEFT -> listOf("\u253E\u253F\u2474", "\u2540\u2541\u2474", "\u2542\u2543\u2474")
-            NavDirection.ARRIVE_RIGHT -> listOf("\u2474\u2544\u2545", "\u2474\u2546\u2547", "\u2474\u2548\u2549")
-            NavDirection.ARRIVE -> listOf("\u254A\u254B\u2550", "\u2551\u2552\u2553", "\u2474\u2554\u2474")
+            NavDirection.TURN_LEFT -> listOf("\u4E01\u4E02\u4E00", "\u4E04\u4E05\u4E00", "\u4E00\u4E06\u4E00")
+            NavDirection.TURN_RIGHT -> listOf("\u4E00\u4E08\u4E0A", "\u4E00\u4E0C\u4E0F", "\u4E00\u4E10\u4E00")
+            NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> listOf("\u4E11\u4E14\u4E00", "\u4E17\u4E18\u4E1D", "\u4E00\u4E1E\u4E20")
+            NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> listOf("\u4E00\u4E22\u4E23", "\u4E24\u4E27\u4E2A", "\u4E35\u4E38\u4E00")
+            NavDirection.SHARP_LEFT -> listOf("\u4E00\u4E3C\u4E40", "\u4E42\u4E4D\u4E4F", "\u4E51\u4E52\u4E53")
+            NavDirection.SHARP_RIGHT -> listOf("\u4E58\u4E5F\u4E00", "\u4E63\u4E69\u4E6B", "\u4E6C\u4E6F\u4E8B")
+            NavDirection.STRAIGHT, NavDirection.FLYOVER, NavDirection.UNKNOWN -> listOf("\u4E8C\u4E8D\u4E8E", "\u4E8F\u4E90\u4E92", "\u4E00\u4E93\u4E00")
+            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u4E95\u4E97\u4E98", "\u4E99\u4E9D\u4E9E", "\u4E9F\u4EC3\u4EE4")
+            NavDirection.U_TURN_RIGHT -> listOf("\u513F\u5142\u5143", "\u5146\u5152\u5154", "\u5168\u516B\u5171")
+            NavDirection.ROUNDABOUT -> listOf("\u5198\u519A\u519C", "\u5193\u5187\u5189", "\u5195\u518C\u518D")
+            NavDirection.MERGE -> listOf("\u519D\u519E\u519F", "\u51A0\u51A2\u51A3", "\u51A4\u51A5\u51A6")
+            NavDirection.KEEP_LEFT -> listOf("\u51A7\u51AA\u51AD", "\u51AE\u51B0\u51B3", "\u4E00\u51B4\u4E00")
+            NavDirection.KEEP_RIGHT -> listOf("\u51B9\u51C4\u51CA", "\u51CF\u51DF\u51E0", "\u4E00\u51B4\u4E00")
+            NavDirection.ARRIVE_LEFT -> listOf("\u51E2\u51E3\u4E00", "\u51E4\u51E6\u4E00", "\u51EB\u51ED\u4E00")
+            NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u51EF\u51F4", "\u4E00\u5214\u5319", "\u4E00\u531B\u531C")
+            NavDirection.ARRIVE -> listOf("\u531E\u531F\u5321", "\u5322\u5323\u5324", "\u4E00\u5325\u4E00")
         }
         return rows.map { "    $it" }
     }

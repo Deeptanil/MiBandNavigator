@@ -229,19 +229,35 @@ def build_codepoint_index(data: bytes) -> dict[int, int]:
     return cp_to_idx
 
 
+def find_clean_cjk_slots(data: bytes, cp_to_idx: dict[int, int]) -> list[int]:
+    slots: list[int] = []
+    for cp in range(0x4E00, 0xA000):
+        if cp == 0x4E2D:  # keep '中' intact as a canary glyph
+            continue
+        gi = cp_to_idx.get(cp)
+        if gi is None:
+            continue
+        off = FONT_DATA_START + gi * GLYPH_STRIDE
+        if data[off + 66] == 24 and data[off + 67 : off + 73] == b"\x00" * 6:
+            slots.append(cp)
+    return slots
+
+
 def main() -> None:
     repo = Path(__file__).resolve().parent.parent
     src_font = repo / "fonts" / "Mili_cinco_zh.ft"
-    dst_font = repo / "fonts" / "Mili_cinco_nav.ft"
+    dst_font = repo / "fonts" / "Mili_cinco_deep_v4.ft"
 
     data = bytearray(src_font.read_bytes())
+    data[4] = 10  # FONT 10 so Mi Band 5 applies over stock/FONT 9
     cp_to_idx = build_codepoint_index(data)
+    available_slots = find_clean_cjk_slots(data, cp_to_idx)
     icons = build_icons()
 
     tile_to_cp: dict[tuple[tuple[int, ...], ...], int] = {}
     # Reserve first slot for 24px-wide blank tile so rows align identically
     blank_tile = tuple(tuple(0 for _ in range(TILE_W)) for _ in range(TILE_H))
-    slot_iter = iter(AVAILABLE_CODEPOINTS)
+    slot_iter = iter(available_slots)
     blank_cp = next(slot_iter)
     tile_to_cp[blank_tile] = blank_cp
 
@@ -261,12 +277,14 @@ def main() -> None:
             rows_out.append("".join(line_chars))
         icon_strings[name] = rows_out
 
-    print(f"Unique 24x22 tiles used: {len(tile_to_cp)} / {len(AVAILABLE_CODEPOINTS)} slots")
+    print(f"Unique 24x22 tiles used: {len(tile_to_cp)} / {len(available_slots)} slots")
 
     for tile, cp in tile_to_cp.items():
         idx = cp_to_idx[cp]
         off = FONT_DATA_START + idx * GLYPH_STRIDE
-        data[off : off + GLYPH_STRIDE] = encode_tile(tile, advance=24)
+        # Write only the 66 bitmap bytes (preserving original adv=24 and tail=0)
+        encoded = encode_tile(tile, advance=24)
+        data[off : off + 66] = encoded[:66]
 
     dst_font.write_bytes(data)
     print(f"Wrote {dst_font} ({len(data)} bytes)")

@@ -177,8 +177,8 @@ class ArrowArtTest {
                 assertTrue(line.startsWith("    "))
                 for (ch in line.drop(4)) {
                     assertTrue(
-                        "Tile char U+${ch.code.toString(16)} outside nav.ft range",
-                        ch.code in 0x2474..0x25CF
+                        "Tile char U+${ch.code.toString(16)} outside CJK tile range",
+                        ch.code in 0x4E00..0x5325
                     )
                 }
             }
@@ -187,6 +187,6 @@ class ArrowArtTest {
             NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 1, distanceMeters = 200, roundaboutDirection = NavDirection.TURN_LEFT),
             style = ArrowStyle.PIXEL_TILES
         )
-        assertTrue(roundaboutLeft.body.contains("\u251B\u251C\u251D"))
+        assertTrue(roundaboutLeft.body.contains("\u5181\u5187\u5189"))
     }
 }
