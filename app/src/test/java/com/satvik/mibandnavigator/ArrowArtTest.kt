@@ -189,5 +189,6 @@ class ArrowArtTest {
             style = ArrowStyle.PIXEL_TILES
         )
         assertTrue(roundaboutLeft2.body.contains("\u4EA3\u4EB5\u4EB6\u4EA8"))
+        assertTrue(roundaboutLeft2.body.contains("       200M"))
     }
 }

@@ -138,9 +138,15 @@ object ArrowArt {
             }
         }
 
+        val formattedDistLine = if (style == ArrowStyle.PIXEL_TILES && distLine.isNotEmpty()) {
+            centerTextForBand(distLine)
+        } else {
+            distLine
+        }
+
         val bodyParts = buildList {
             add(arrowBlock)
-            if (distLine.isNotEmpty()) add(distLine)
+            if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
             addAll(footerLines)
         }
 
@@ -153,6 +159,11 @@ object ArrowArt {
             title = actionLine,
             body = cappedBody
         )
+    }
+
+    private fun centerTextForBand(text: String): String {
+        val spaces = (15 - text.length * 2).coerceIn(2, 10)
+        return " ".repeat(spaces) + text
     }
 
     fun formatTitle(navData: NavData): String {
