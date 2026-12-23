@@ -150,4 +150,15 @@ class NavigationParserTest {
             assertEquals(input, expectedRoad, res.roadName)
         }
     }
+
+    @Test
+    fun ignoresReroutingAndParsesCommaDistancesAndLaneHints() {
+        val reroute = parser.parseMapsData("Rerouting...", "Searching for GPS", "", null)
+        assertEquals(NavDirection.UNKNOWN, reroute.direction)
+
+        val lanes = parser.parseMapsData("1,200 m", "Use the left 2 lanes to turn left onto NH 44", "", null)
+        assertEquals(1200, lanes.distanceMeters)
+        assertEquals(NavDirection.TURN_LEFT, lanes.direction)
+        assertEquals("NH 44", lanes.roadName)
+    }
 }

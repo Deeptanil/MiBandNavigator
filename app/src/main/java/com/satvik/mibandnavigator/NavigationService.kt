@@ -26,6 +26,7 @@ class NavigationService : NotificationListenerService() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var activeNavigationKey: String? = null
+    private var activeNavigationPackage: String? = null
 
     private val uiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -112,11 +113,20 @@ class NavigationService : NotificationListenerService() {
             return
         }
 
-        val currentNavigation = activeNotifications
+        val candidates = activeNotifications
             ?.asSequence()
             ?.filter(::isSupportedSource)
+            ?.filter(::isActiveNavigationNotification)
             ?.sortedByDescending { it.postTime }
-            ?.firstOrNull(::isActiveNavigationNotification)
+            ?.toList()
+            .orEmpty()
+
+        val lockedPkg = activeNavigationPackage
+        val currentNavigation = if (lockedPkg != null) {
+            candidates.firstOrNull { it.packageName == lockedPkg } ?: candidates.firstOrNull()
+        } else {
+            candidates.firstOrNull()
+        }
 
         if (currentNavigation == null) {
             clearNavigation()
@@ -140,24 +150,33 @@ class NavigationService : NotificationListenerService() {
 
         if (!isActiveNavigationNotification(sbn)) return
 
+        // Watch only the first active navigation app until it finishes/dismisses
+        val lockedPkg = activeNavigationPackage
+        if (lockedPkg != null && sbn.packageName != lockedPkg) {
+            return
+        }
+
         val extras = sbn.notification.extras
         val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
         val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", false)
 
         val title = extras.getCharSequence("android.title")?.toString() ?: ""
-        val text = extras.getCharSequence("android.text")?.toString() ?: ""
+        val rawText = extras.getCharSequence("android.text")?.toString() ?: ""
+        val bigText = extras.getCharSequence("android.bigText")?.toString() ?: ""
+        val text = if (bigText.length > rawText.length) bigText else rawText
         val subText = extras.getCharSequence("android.subText")?.toString() ?: ""
         val textLines = extras.getCharSequenceArray("android.textLines")?.map { it.toString() }?.toTypedArray()
 
         if (sharedPrefs.getBoolean("debug_mode", false)) {
-            Log.d(tag, "Maps payload: title=$title, text=$text, subText=$subText, lines=${textLines?.contentToString()}")
+            Log.d(tag, "Nav payload [${sbn.packageName}]: title=$title, text=$text, subText=$subText, lines=${textLines?.contentToString()}")
         }
 
         val cleanData = parser.parseMapsData(title, text, subText, textLines)
         if (cleanData.direction == NavDirection.UNKNOWN) return
 
         activeNavigationKey = sbn.key
+        activeNavigationPackage = sbn.packageName
 
         val decision = updatePolicy.evaluate(
             current = cleanData,
@@ -202,9 +221,11 @@ class NavigationService : NotificationListenerService() {
 
     private fun parseNavigation(sbn: StatusBarNotification): NavData {
         val extras = sbn.notification.extras
+        val rawText = extras.getCharSequence("android.text")?.toString().orEmpty()
+        val bigText = extras.getCharSequence("android.bigText")?.toString().orEmpty()
         return parser.parseMapsData(
             title = extras.getCharSequence("android.title")?.toString().orEmpty(),
-            text = extras.getCharSequence("android.text")?.toString().orEmpty(),
+            text = if (bigText.length > rawText.length) bigText else rawText,
             subText = extras.getCharSequence("android.subText")?.toString().orEmpty(),
             textLines = extras.getCharSequenceArray("android.textLines")
                 ?.map { it.toString() }
@@ -216,6 +237,7 @@ class NavigationService : NotificationListenerService() {
         notifier.clear()
         updatePolicy.reset()
         activeNavigationKey = null
+        activeNavigationPackage = null
     }
 
     companion object {

@@ -170,9 +170,13 @@ object ArrowArt {
             return "${hrMinMatch.groupValues[1]}h ${hrMinMatch.groupValues[2]}m"
         }
 
-        val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)$").find(cleanEta)
+        val minMatch = Regex("(?i)^(?:in\\s+)?(\\d+)\\s*(?:min|mins|m)(?:\\s*\\(.*\\))?$").find(cleanEta)
         if (minMatch != null) {
             return "${minMatch.groupValues[1]} mins"
+        }
+
+        if (Regex("(?i)^\\d+\\s*(?:sec|secs|s)$").containsMatchIn(cleanEta)) {
+            return "< 1 min"
         }
 
         val clockMatch = Regex("(\\d{1,2}):(\\d{2})").find(cleanEta)

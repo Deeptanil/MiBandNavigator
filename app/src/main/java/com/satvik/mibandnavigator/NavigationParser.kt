@@ -170,8 +170,8 @@ class NavigationParser {
         ) {
             return "Now"
         }
-        val match = Regex("(?i)\\b(?:in\\s+)?(\\d+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
-        return match?.groupValues?.get(1)?.trim()
+        val match = Regex("(?i)\\b(?:in\\s+)?([0-9,]+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
+        return match?.groupValues?.get(1)?.replace(",", "")?.trim()
     }
 
     private fun isEtaLine(raw: String): Boolean {
@@ -184,12 +184,13 @@ class NavigationParser {
         var cleaned = raw.trim()
         val compass = "(?:north[-\\s]?east|north[-\\s]?west|south[-\\s]?east|south[-\\s]?west|north|south|east|west)"
         val prefixes = listOf(
-            Regex("(?i)^at\\s+(?:the\\s+)?roundabout,?\\s*(?:take\\s+(?:the\\s+)?(?:\\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth)\\s+exit\\s*(?:onto|on|toward|towards)?\\s*)?"),
+            Regex("(?i)^use\\s+(?:the\\s+)?.*?\\blanes?\\s+to\\s+"),
+            Regex("(?i)^at\\s+(?:the\\s+)?(?:roundabout|rotary|traffic\\s+circle|fork),?\\s*(?:take\\s+(?:the\\s+)?(?:\\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth)\\s+exit\\s*(?:onto|on|toward|towards)?\\s*)?"),
             Regex("(?i)^take\\s+(?:the\\s+)?(?:\\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth)\\s+exit\\s*(?:onto|on|toward|towards)?\\s*"),
-            Regex("(?i)^(?:head|go|drive|walk|proceed)\\s+(?:$compass\\s+)?(?:onto|on|toward|towards)?\\s*"),
+            Regex("(?i)^(?:head|go|drive|walk|proceed|stay|follow)\\s+(?:$compass\\s+)?(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^$compass\\s+(?:onto|on|toward|towards)\\s*"),
             Regex("(?i)^continue\\s+(?:straight\\s+)?(?:$compass\\s+)?(?:onto|on|to|toward|towards)?\\s*"),
-            Regex("(?i)^turn\\s+(?:(?:sharp|slight)\\s+)?(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
+            Regex("(?i)^turn\\s+(?:(?:sharp|slight)\\s+)?(?:left|right)\\s*(?:to\\s+stay\\s+on|onto|on|toward|towards)?\\s*"),
             Regex("(?i)^sharp\\s+(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^slight\\s+(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^bear\\s+(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
@@ -197,8 +198,9 @@ class NavigationParser {
             Regex("(?i)^make\\s+a\\s+(?:(?:left|right)\\s+)?u-?turn\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^u-?turn\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^merge\\s*(?:onto|on|with)?\\s*"),
-            Regex("(?i)^take\\s+(?:the\\s+)?(?:exit|ramp|flyover)\\s*(?:onto|on|toward|towards)?\\s*"),
+            Regex("(?i)^take\\s+(?:the\\s+)?(?:exit|ramp|flyover|slip\\s+road|service\\s+road|underpass|overpass)\\s*(?:[a-z0-9-]+\\s+)?(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^towards?\\s+"),
+            Regex("(?i)^to\\s+stay\\s+on\\s+"),
             Regex("(?i)^onto\\s+"),
             Regex("(?i)^arrive\\s+at\\s+"),
             Regex("(?i)^your\\s+destination\\s+is\\s+(?:on\\s+the\\s+(?:left|right)\\s*:?\\s*)?")
@@ -219,7 +221,7 @@ class NavigationParser {
     }
 
     fun parseDistanceMeters(raw: String): Int? {
-        val normalized = raw.trim().lowercase()
+        val normalized = raw.trim().lowercase().replace(",", "").removePrefix("<").trim()
         if (normalized.isEmpty()) return null
         if (normalized == "now" || normalized.startsWith("arriving")) return 0
 
@@ -256,7 +258,8 @@ class NavigationParser {
     }
 
     private fun detectDirection(value: String): NavDirection = when {
-        value.contains("roundabout") || Regex("\\bexit\\s+\\d+\\b").containsMatchIn(value) -> NavDirection.ROUNDABOUT
+        value.contains("rerouting") || value.contains("searching for gps") || value.contains("calculating") -> NavDirection.UNKNOWN
+        value.contains("roundabout") || value.contains("rotary") || value.contains("traffic circle") -> NavDirection.ROUNDABOUT
         (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("left") -> NavDirection.ARRIVE_LEFT
         (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("right") -> NavDirection.ARRIVE_RIGHT
         value.contains("arrive") || value.contains("arriving") || value.contains("destination") -> NavDirection.ARRIVE
@@ -271,12 +274,13 @@ class NavigationParser {
         value.contains("slight right") || value.contains("bear right") -> NavDirection.SLIGHT_RIGHT
         value.contains("merge") -> NavDirection.MERGE
         value.contains("flyover") || value.contains("overpass") -> NavDirection.FLYOVER
-        (value.contains("ramp") || value.contains("exit")) && value.contains("left") -> NavDirection.RAMP_LEFT
-        (value.contains("ramp") || value.contains("exit")) && value.contains("right") -> NavDirection.RAMP_RIGHT
+        (value.contains("ramp") || value.contains("exit") || value.contains("slip road")) && value.contains("left") -> NavDirection.RAMP_LEFT
+        (value.contains("ramp") || value.contains("exit") || value.contains("slip road")) && value.contains("right") -> NavDirection.RAMP_RIGHT
         value.contains("left") -> NavDirection.TURN_LEFT
         value.contains("right") -> NavDirection.TURN_RIGHT
         value.contains("straight") || value.contains("toward") || value.contains("continue") ||
-            value.contains("head ") ||
+            value.contains("head ") || value.contains("stay on") || value.contains("follow ") ||
+            value.contains("underpass") || value.contains("tunnel") ||
             Regex("\\b(?:north[-\\s]?east|north[-\\s]?west|south[-\\s]?east|south[-\\s]?west|north|south|east|west)\\b").containsMatchIn(value) -> NavDirection.STRAIGHT
         else -> NavDirection.UNKNOWN
     }
