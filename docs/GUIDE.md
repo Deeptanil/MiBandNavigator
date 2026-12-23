@@ -1,29 +1,48 @@
 # MiBand Navigator — Setup & Feature Guide
 
-## 1. Quick Setup (Gadgetbridge or Zepp)
+## 1. Setting Up Gadgetbridge (Mi Smart Band 5)
+If you haven't set up Gadgetbridge yet:
+1. **Install Gadgetbridge** from [F-Droid](https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/) or [GitHub/Codeberg](https://codeberg.org/Freeyourgadget/Gadgetbridge/releases).
+2. **Pair your Mi Smart Band 5** (requires the Huami BLE Auth Key):
+   - Follow the official [Gadgetbridge Huami Pairing Guide](https://gadgetbridge.org/basics/topics/huami-pairing/) and [Xiaomi Band Docs](https://gadgetbridge.org/gadgets/wearables/xiaomi/).
+   - Once paired, tap your band in Gadgetbridge to verify it says **Connected**.
+3. **Allowlist MiBand Navigator in Gadgetbridge:**
+   - Open Gadgetbridge **Menu → Settings → Notifications → Applications list** (or **Blacklist/Whitelist**).
+   - Make sure **`MiBand Navigator`** (`com.deeptanil.mibandnavigator`) is **allowed** (not blacklisted).
+4. **Enable Smart Vibration Control (Recommended):**
+   - Open Gadgetbridge **Menu → Settings → Developer options → Intent API**.
+   - Enable **Allow 3rd party apps to change settings**, then **force-close and reopen Gadgetbridge** once.
+   - In MiBand Navigator **Settings → ALERTS & BAND**, turn ON **Auto-Mute Band (Gadgetbridge)**.
+5. **Disable Battery Optimization** for both **Gadgetbridge** and **MiBand Navigator** so Android doesn't kill them in the background.
+
+---
+
+## 2. Quick Setup in MiBand Navigator
 1. **Install the signed APK** from [GitHub Releases](https://github.com/Deeptanil/MiBandNavigator/releases).
    - If **Google Play Protect** blocks it (new personal signing key), tap **More details → Install anyway**, or temporarily toggle off *Scan apps with Play Protect* in Play Store → Play Protect → Settings, install, and turn it back on.
 2. **Grant Permissions** in MiBand Navigator:
-   - **Notification Access** (reads active Google Maps notifications)
+   - **Notification Access** (reads active navigation notifications)
    - **Nearby Devices** (detects connected Mi Band)
    - **Post Notifications** (relays formatted alerts)
-3. **Allowlist `com.deeptanil.mibandnavigator`** in **Gadgetbridge** (recommended) or **Zepp Life / Zepp → App Alerts**.
-4. **Disable Battery Optimization** for both **MiBand Navigator** and **Gadgetbridge / Zepp** so Android doesn't kill them in the background.
+3. **Pick your Display Style & Traffic Side** in **Settings** (`4-Line ASCII` / `Bold Block` / `1-Line`, `Left-Hand` / `Right-Hand` roundabouts, **Show Road Name**, **Keep Display Awake (6s)**).
 
 ---
 
-## 2. Reducing or Silencing Band Vibration
-- **Built-in Anti-Spam:** By default, alerts only fire on maneuver/road changes and at `500m`, `200m`, `50m`, and `NOW` (with `25m` hysteresis and a `4s` cooldown).
-- **Live Distance Updates (Settings):** Turn **ON** for silent distance refreshes between turns; keep **OFF** if your Gadgetbridge build buzzes on every update.
-- **No Vibration at All:** Turn **OFF** *Vibration on turn change* in MiBand Navigator **Settings**, and in **Gadgetbridge → Mi Band 5 → Notification settings**, set vibration for **MiBand Navigator** to **None**.
+## 3. Tiered Vibration & Silencing
+- **With Auto-Mute Band (Gadgetbridge) ON:**
+  - `500m`, `Live Distance`, and `Keep Display Awake (6s)` refreshes run with **0 vibration**.
+  - Far turn changes / `200m` give **1x light pulse**.
+  - Very close (`<= 50m`, `NOW`, `ARRIVE`) gives **3x strong pulses**.
+  - Other apps (like WhatsApp) briefly unmute for **4x pulses** so you can tell messages apart from turns.
+- **Without Auto-Mute:** Alerts only fire on maneuver/road changes and `200m`, `50m`, and `NOW` (with `25m` hysteresis and a `4s` cooldown).
 
 ---
 
-## 3. Bold Block Arrows (Custom `.ft` Font — Mi Band 5 Only)
+## 4. Bold Block Arrows (Custom `.ft` Font — Mi Band 5 Only)
 Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks. To use **Bold Block Arrows**:
 1. Download [`fonts/Mili_cinco_zh.ft`](../fonts/Mili_cinco_zh.ft) onto your phone.
 2. Open **Gadgetbridge → Mi Band 5 → Flash `.ft` / Firmware** (or open the `.ft` file with Gadgetbridge) and wait for the band to reboot.
-3. Enable **Bold Block Arrows (Custom Font)** in MiBand Navigator **Settings**.
+3. Select **Bold Block** under **Settings → DISPLAY STYLE → Arrow Mode**.
 
 **Precautions:**
 - **Mi Band 5 only:** Never flash `Mili_cinco_zh.ft` onto a Mi Band 4, 6, 7, or 8.
@@ -31,6 +50,6 @@ Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks. To use **Bold
 
 ---
 
-## 4. In-App Auto-Updates
-- MiBand Navigator checks GitHub Releases every time you open the app (and via **Settings → Check for Updates**).
-- Downloaded APKs are cached per build (`cacheDir/updates/`) so you never re-download the same update twice, and are automatically deleted once the new version is installed and opened.
+## 5. In-App Auto-Updates
+- MiBand Navigator checks GitHub Releases every time you open the app (and via **Settings → APP UPDATES → Check**) in the background.
+- Downloaded APKs are cached per version until installed (showing **Install Now**), and are automatically deleted once the new version opens.
