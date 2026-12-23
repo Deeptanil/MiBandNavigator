@@ -77,34 +77,25 @@ object ArrowArt {
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
 
-        val spacer = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
         val footerLines = if (navData.nextInstruction.isNotEmpty()) {
             listOf(navData.nextInstruction.take(10))
         } else {
             listOf(road, timeLeft).filter { it.isNotEmpty() }
         }
-        val arrowLineCount = arrowBlock.split("\n").size
-
-        val titleText = actionLine
-        val firstBodyLine = if (distLine.isNotEmpty()) distLine else "GO"
-        val headerPreview = "$titleText:$firstBodyLine"
-        val headerLines = if (headerPreview.length > 11) 2 else 1
-        val baseLines = headerLines + arrowLineCount + footerLines.size
-        val useSpacers = style != ArrowStyle.COMPACT_1_LINE && (baseLines + 1) <= NO_SCROLL_LINES
 
         val bodyParts = buildList {
-            add(firstBodyLine)
             add(arrowBlock)
-            if (useSpacers) add(spacer)
+            if (distLine.isNotEmpty()) add(distLine)
             addAll(footerLines)
         }
 
-        val joined = bodyParts.joinToString("\n")
-        val maxBodyLines = (MAX_TOTAL_LINES - headerLines).coerceAtLeast(1)
-        val cappedBody = joined.split("\n").take(maxBodyLines).joinToString("\n")
+        // Start body on a new line so Gadgetbridge doesn't shift line 1 of the arrow after "title:"
+        val rawBody = "\n" + bodyParts.joinToString("\n")
+        val maxBodyLines = (MAX_TOTAL_LINES - 1).coerceAtLeast(1)
+        val cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
 
         return BandMessage(
-            title = titleText,
+            title = actionLine,
             body = cappedBody
         )
     }

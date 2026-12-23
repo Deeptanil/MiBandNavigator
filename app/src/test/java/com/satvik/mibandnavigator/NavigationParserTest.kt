@@ -132,4 +132,19 @@ class NavigationParserTest {
         assertEquals(NavDirection.TURN_RIGHT, result.direction)
         assertEquals("THEN RIGHT", result.nextInstruction)
     }
+
+    @Test
+    fun handlesCompassDirectionsInVariousFormats() {
+        val cases = listOf(
+            "Head south-east on Ring Rd" to "Ring Rd",
+            "Go north west toward NH 44" to "NH 44",
+            "Northeast onto Outer Ring Rd" to "Outer Ring Rd",
+            "Continue southwest on MG Rd" to "MG Rd"
+        )
+        for ((input, expectedRoad) in cases) {
+            val res = parser.parseMapsData("200 m", input, "", null)
+            assertEquals(input, NavDirection.STRAIGHT, res.direction)
+            assertEquals(input, expectedRoad, res.roadName)
+        }
+    }
 }

@@ -63,7 +63,8 @@ class ArrowArtTest {
         // 22:03 -> 22:18 = 15m
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("TURN", msg.title)
-        assertTrue(msg.fullText.startsWith("TURN:150M"))
+        assertTrue(msg.fullText.startsWith("TURN:"))
+        assertTrue(msg.body.contains("\n150M\n"))
 
         val allLines = msg.fullText.split("\n")
         assertTrue("Expected <= 11 lines, got ${allLines.size}", allLines.size <= 11)

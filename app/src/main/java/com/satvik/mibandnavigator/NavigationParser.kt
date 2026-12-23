@@ -159,11 +159,13 @@ class NavigationParser {
 
     fun cleanRoadName(raw: String): String {
         var cleaned = raw.trim()
+        val compass = "(?:north[-\\s]?east|north[-\\s]?west|south[-\\s]?east|south[-\\s]?west|north|south|east|west)"
         val prefixes = listOf(
             Regex("(?i)^at\\s+(?:the\\s+)?roundabout,?\\s*(?:take\\s+(?:the\\s+)?(?:\\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth)\\s+exit\\s*(?:onto|on|toward|towards)?\\s*)?"),
             Regex("(?i)^take\\s+(?:the\\s+)?(?:\\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth)\\s+exit\\s*(?:onto|on|toward|towards)?\\s*"),
-            Regex("(?i)^head\\s+(?:(?:north|south|east|west|northeast|northwest|southeast|southwest)\\s+)?(?:onto|on|toward|towards)?\\s*"),
-            Regex("(?i)^continue\\s+(?:straight\\s+)?(?:onto|on|to|toward|towards)?\\s*"),
+            Regex("(?i)^(?:head|go|drive|walk|proceed)\\s+(?:$compass\\s+)?(?:onto|on|toward|towards)?\\s*"),
+            Regex("(?i)^$compass\\s+(?:onto|on|toward|towards)\\s*"),
+            Regex("(?i)^continue\\s+(?:straight\\s+)?(?:$compass\\s+)?(?:onto|on|to|toward|towards)?\\s*"),
             Regex("(?i)^turn\\s+(?:(?:sharp|slight)\\s+)?(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^sharp\\s+(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
             Regex("(?i)^slight\\s+(?:left|right)\\s*(?:onto|on|toward|towards)?\\s*"),
@@ -249,7 +251,8 @@ class NavigationParser {
         value.contains("left") -> NavDirection.TURN_LEFT
         value.contains("right") -> NavDirection.TURN_RIGHT
         value.contains("straight") || value.contains("toward") || value.contains("continue") ||
-            value.contains("head ") -> NavDirection.STRAIGHT
+            value.contains("head ") ||
+            Regex("\\b(?:north[-\\s]?east|north[-\\s]?west|south[-\\s]?east|south[-\\s]?west|north|south|east|west)\\b").containsMatchIn(value) -> NavDirection.STRAIGHT
         else -> NavDirection.UNKNOWN
     }
 }
