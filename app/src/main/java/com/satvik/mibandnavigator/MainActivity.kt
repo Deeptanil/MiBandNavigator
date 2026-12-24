@@ -348,12 +348,23 @@ fun NavigateScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasPermission by remember { mutableStateOf(false) }
+    var isBatteryUnrestricted by remember { mutableStateOf(true) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val enabledListeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
                 hasPermission = enabledListeners?.contains(context.packageName) == true
+                if (hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    try {
+                        android.service.notification.NotificationListenerService.requestRebind(
+                            android.content.ComponentName(context, NavigationService::class.java)
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+                val pm = context.getSystemService(android.os.PowerManager::class.java)
+                isBatteryUnrestricted = pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -365,6 +376,36 @@ fun NavigateScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         HeaderSection(isListening = hasPermission)
+        if (hasPermission && !isBatteryUnrestricted) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable {
+                    try {
+                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        context.startActivity(intent)
+                    } catch (_: Exception) {
+                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF59E0B).copy(alpha = 0.14f)),
+                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.BatteryAlert, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(22.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Background Battery Restricted", color = TextActive, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Tap to allow unrestricted battery so Android doesn't kill navigation detection", color = Color(0xFFFBBF24), fontSize = 11.sp, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
         if (availableUpdate != null) {
             Spacer(modifier = Modifier.height(14.dp))
             Card(
@@ -1358,7 +1399,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.13.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.13.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

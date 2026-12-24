@@ -4,9 +4,11 @@ import android.app.Notification
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -23,7 +25,11 @@ class NavigationService : NotificationListenerService() {
     private val updatePolicy = NavigationUpdatePolicy()
     private lateinit var notifier: NotificationHelper
     private lateinit var bandConnectionMonitor: BandConnectionMonitor
+    private lateinit var sharedPrefs: SharedPreferences
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var cachedBandConnected: Boolean? = null
+    private var cachedBandCheckAtMs: Long = 0L
 
     private var activeNavigationKey: String? = null
     private var activeNavigationPackage: String? = null
@@ -35,10 +41,9 @@ class NavigationService : NotificationListenerService() {
 
     private val keepAwakeRunnable = object : Runnable {
         override fun run() {
-            val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
             val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
             val data = lastActiveNavData
-            if (keepAwake && data != null && bandConnectionMonitor.isSupportedBandConnected()) {
+            if (keepAwake && data != null && isBandConnectedCached()) {
                 mutedBandAddress?.let { mac ->
                     GadgetbridgeBridge.setAppAlertVibrationCount(this@NavigationService, mac, 0)
                 }
@@ -79,7 +84,6 @@ class NavigationService : NotificationListenerService() {
                 )
                 notifier.clear()
                 notifier.sendToBand(testData, alert = true)
-                val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
                 pushToZeppBridgeIfEnabled(sharedPrefs, testData, alert = true, alertCount = 1)
             } catch (e: IllegalArgumentException) {
                 Log.e(tag, "Error parsing test direction", e)
@@ -89,7 +93,8 @@ class NavigationService : NotificationListenerService() {
 
     private val bluetoothStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (bandConnectionMonitor.isSupportedBandConnected()) {
+            invalidateBandCache()
+            if (isBandConnectedCached()) {
                 syncCurrentNavigation()
             } else {
                 clearNavigation()
@@ -104,6 +109,7 @@ class NavigationService : NotificationListenerService() {
 
     override fun onCreate() {
         super.onCreate()
+        sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         notifier = NotificationHelper(this)
         bandConnectionMonitor = BandConnectionMonitor(this)
 
@@ -137,11 +143,39 @@ class NavigationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        invalidateBandCache()
         syncCurrentNavigation()
     }
 
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                requestRebind(ComponentName(this, NavigationService::class.java))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun invalidateBandCache() {
+        cachedBandConnected = null
+        cachedBandCheckAtMs = 0L
+    }
+
+    private fun isBandConnectedCached(): Boolean {
+        val now = System.currentTimeMillis()
+        val cached = cachedBandConnected
+        if (cached != null && now - cachedBandCheckAtMs < BAND_CACHE_TTL_MS) {
+            return cached
+        }
+        return bandConnectionMonitor.isSupportedBandConnected().also {
+            cachedBandConnected = it
+            cachedBandCheckAtMs = now
+        }
+    }
+
     private fun syncCurrentNavigation() {
-        if (!bandConnectionMonitor.isSupportedBandConnected()) {
+        if (!isBandConnectedCached()) {
             clearNavigation()
             return
         }
@@ -191,7 +225,7 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun handleMapsNotification(sbn: StatusBarNotification) {
-        if (!bandConnectionMonitor.isSupportedBandConnected()) {
+        if (!isBandConnectedCached()) {
             clearNavigation()
             return
         }
@@ -205,7 +239,6 @@ class NavigationService : NotificationListenerService() {
         }
 
         val extras = sbn.notification.extras
-        val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
         val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", true)
         val rightHandTraffic = sharedPrefs.getBoolean("right_hand_traffic", false)
@@ -378,6 +411,7 @@ class NavigationService : NotificationListenerService() {
 
     companion object {
         private const val BAND_CONNECTION_SETTLE_MS = 750L
+        private const val BAND_CACHE_TTL_MS = 15_000L
         private const val KEEP_AWAKE_INTERVAL_MS = 5_500L
         private const val IMPORTANT_ALERT_PRE_DELAY_MS = 150L
         private const val IMPORTANT_ALERT_REMUTE_MS = 1_500L
