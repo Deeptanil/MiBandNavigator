@@ -78,19 +78,22 @@ object ArrowArt {
         navData: NavData,
         compactMode: Boolean,
         nowMinutesOfDay: Int? = currentMinutesOfDay(),
-        showRoadName: Boolean = true
+        showRoadName: Boolean = true,
+        showEta: Boolean = true
     ): BandMessage = formatNotification(
         navData = navData,
         style = if (compactMode) ArrowStyle.COMPACT_1_LINE else ArrowStyle.ASCII_4_LINE,
         nowMinutesOfDay = nowMinutesOfDay,
-        showRoadName = showRoadName
+        showRoadName = showRoadName,
+        showEta = showEta
     )
 
     fun formatNotification(
         navData: NavData,
         style: ArrowStyle,
         nowMinutesOfDay: Int? = currentMinutesOfDay(),
-        showRoadName: Boolean = true
+        showRoadName: Boolean = true,
+        showEta: Boolean = true
     ): BandMessage {
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = formatActionTag(navData.direction, navData.exitNumber)
@@ -110,6 +113,18 @@ object ArrowArt {
 
         val hasExtraContext = navData.nextInstruction.isNotEmpty() || navData.direction == NavDirection.ROUNDABOUT
         val footerLines = when {
+            style == ArrowStyle.PIXEL_TILES -> buildList {
+                when {
+                    navData.nextInstruction.isNotEmpty() -> add(navData.nextInstruction.take(10))
+                    navData.direction == NavDirection.ROUNDABOUT &&
+                        navData.exitNumber != null && navData.exitNumber !in 1..4 -> add("EXIT ${navData.exitNumber}")
+                    navData.direction == NavDirection.ARRIVE_LEFT -> add("END LEFT")
+                    navData.direction == NavDirection.ARRIVE_RIGHT -> add("END RIGHT")
+                    showEta && timeLeft.isNotEmpty() -> add(timeLeft)
+                    else -> add(blankLine)
+                }
+                if (showRoadName && road.isNotEmpty()) add(road) else add(blankLine)
+            }
             navData.nextInstruction.isNotEmpty() -> listOf(blankLine, navData.nextInstruction.take(10))
             navData.direction == NavDirection.ROUNDABOUT -> buildList {
                 add(blankLine)
@@ -134,7 +149,11 @@ object ArrowArt {
                 } else {
                     add(blankLine)
                 }
-                if (!hasExtraContext && timeLeft.isNotEmpty()) add(timeLeft)
+                if (!hasExtraContext && showEta && timeLeft.isNotEmpty()) {
+                    add(timeLeft)
+                } else if (!hasExtraContext) {
+                    add(blankLine)
+                }
             }
         }
 
@@ -146,6 +165,7 @@ object ArrowArt {
 
         val bodyParts = buildList {
             add(arrowBlock)
+            if (style == ArrowStyle.PIXEL_TILES) add(blankLine)
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
             addAll(footerLines)
         }
@@ -162,8 +182,8 @@ object ArrowArt {
     }
 
     private fun centerTextForBand(text: String): String {
-        val spaces = (15 - text.length * 2).coerceIn(2, 10)
-        return " ".repeat(spaces) + text
+        val spaces = ((11 - text.length) / 2).coerceIn(1, 5)
+        return FULL_WIDTH_SPACE.toString().repeat(spaces) + text
     }
 
     fun formatTitle(navData: NavData): String {

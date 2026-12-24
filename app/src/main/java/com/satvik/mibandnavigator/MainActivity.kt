@@ -687,6 +687,7 @@ fun SettingsScreen(
 
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
+    var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", true)) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
@@ -737,12 +738,20 @@ fun SettingsScreen(
                     onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show ETA",
+                    subtitle = "Off replaces ETA line with a blank line",
+                    checked = showEtaEnabled,
+                    onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
                 WatchDisplaySimulator(
                     navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
                     style = arrowStyle,
-                    showRoadName = showRoadNameEnabled
+                    showRoadName = showRoadNameEnabled,
+                    showEta = showEtaEnabled
                 )
             }
         }
@@ -910,9 +919,14 @@ fun SettingsScreen(
 }
 
 @Composable
-fun WatchDisplaySimulator(navData: NavData, style: ArrowStyle, showRoadName: Boolean = true) {
-    val message = remember(navData, style, showRoadName) {
-        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName)
+fun WatchDisplaySimulator(
+    navData: NavData,
+    style: ArrowStyle,
+    showRoadName: Boolean = true,
+    showEta: Boolean = true
+) {
+    val message = remember(navData, style, showRoadName, showEta) {
+        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta)
     }
 
     // Real Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px pill (~11-12 chars/line)
@@ -1159,7 +1173,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1258,6 +1272,7 @@ fun TestNavigationSection() {
     val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var presetIndex by remember { mutableIntStateOf(0) }
     val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
+    val showEta = sharedPrefs.getBoolean("show_eta", true)
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val currentPreset = previewPresets[presetIndex]
 
@@ -1306,7 +1321,7 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName)
+                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta)
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

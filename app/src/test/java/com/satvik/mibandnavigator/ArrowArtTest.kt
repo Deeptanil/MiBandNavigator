@@ -189,6 +189,23 @@ class ArrowArtTest {
             style = ArrowStyle.PIXEL_TILES
         )
         assertTrue(roundaboutLeft2.body.contains("\u4EA3\u4EB5\u4EB6\u4EA8"))
-        assertTrue(roundaboutLeft2.body.contains("       200M"))
+        assertTrue(roundaboutLeft2.body.contains("\u3000\u3000\u3000200M"))
+
+        val fiftyM = ArrowArt.formatNotification(
+            NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
+            style = ArrowStyle.PIXEL_TILES,
+            showRoadName = false,
+            showEta = true
+        )
+        assertTrue(fiftyM.body.contains("\u3000\u3000\u3000\u300050M\n15 mins\n "))
+
+        val hiddenEta = ArrowArt.formatNotification(
+            NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
+            style = ArrowStyle.PIXEL_TILES,
+            showRoadName = false,
+            showEta = false
+        )
+        assertFalse(hiddenEta.body.contains("15 mins"))
+        assertEquals(fiftyM.fullText.lines().size, hiddenEta.fullText.lines().size)
     }
 }
