@@ -525,7 +525,7 @@ fun SetupScreen() {
         SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Nearby Devices, and Post Notifications.")
         SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Allowlist in Gadgetbridge / Zepp", desc = "Enable app alerts for MiBand Navigator (com.deeptanil.mibandnavigator).")
         SetupStepCard(step = "3", icon = Icons.Default.Vibration, title = "Enable Gadgetbridge Auto-Mute (Optional)", desc = "In Gadgetbridge -> Developer options -> Intent API, enable 'Allow 3rd party apps to change settings' and restart Gadgetbridge for tiered 1x/3x/4x vibrations.")
-        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 1-Line, ASCII, Bold, or Tiles (after flashing Mili_cinco_deep_v6.ft), toggle Road Name / ETA, and set Left/Right-Hand Traffic in Settings.")
+        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 1-Line, ASCII, Bold, or Tiles (after flashing MiBand5_Tiles_v6.ft), toggle Road Name / ETA, and set Left/Right-Hand Traffic in Settings.")
         SetupStepCard(step = "5", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps, Waze, OsmAnd, or Mappls.")
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -551,7 +551,7 @@ fun SetupScreen() {
         )
         GuideLinkCard(
             title = "Custom Fonts (.ft) for Mi Band 5",
-            subtitle = "Flash Mili_cinco_deep_v6.ft for 4x4 Pixel Tiles",
+            subtitle = "Flash MiBand5_Tiles_v6.ft for 4x4 Pixel Tiles",
             icon = Icons.Default.FontDownload,
             onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
@@ -1221,7 +1221,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.8", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.9", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

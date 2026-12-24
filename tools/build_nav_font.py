@@ -323,7 +323,8 @@ def find_clean_cjk_slots(data: bytes, cp_to_idx: dict[int, int]) -> list[int]:
 def main() -> None:
     repo = Path(__file__).resolve().parent.parent
     src_font = repo / "fonts" / "Mili_cinco_zh.ft"
-    dst_font = repo / "fonts" / "Mili_cinco_deep_v6.ft"
+    dst_font = repo / "fonts" / "mi-band-5" / "MiBand5_Tiles_v6.ft"
+    dst_font.parent.mkdir(parents=True, exist_ok=True)
 
     data = bytearray(src_font.read_bytes())
     data[4] = 12  # FONT 12 so Mi Band 5 applies over FONT 11
