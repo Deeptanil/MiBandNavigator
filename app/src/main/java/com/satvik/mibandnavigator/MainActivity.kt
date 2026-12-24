@@ -556,6 +556,12 @@ fun SetupScreen() {
             onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
         GuideLinkCard(
+            title = "Watch Compatibility Matrix",
+            subtitle = "Modes, Auto-Mute & .ft support across Mi Band 4–9",
+            icon = Icons.Default.Watch,
+            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") }
+        )
+        GuideLinkCard(
             title = "GitHub Releases",
             subtitle = "View changelogs and download signed APKs",
             icon = Icons.Default.SystemUpdate,
@@ -1215,7 +1221,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.7", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.8", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

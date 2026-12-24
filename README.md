@@ -7,7 +7,7 @@
 **Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.9.7-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.9.8-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -57,23 +57,30 @@ cd MiBandNavigator
 5. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
 6. **Test before riding:** Use the **Mi Band Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
 
-See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, and custom `.ft` font guide.
+See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, watch compatibility, and custom `.ft` font guide.
 
-## Bold Block Arrows (Custom `.ft` Font Guide)
+## Watch Compatibility
 
-Stock Mi Band firmware renders boxes (`□`) for Unicode block characters. This repo includes [`fonts/Mili_cinco_zh.ft`](fonts/Mili_cinco_zh.ft) for **Mi Smart Band 5**, which adds Unicode block and arrow glyph support.
+- **Mi Band 5 (tested):** Full support — `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles (`Mili_cinco_deep_v6.ft`)**, Auto-Mute, Tiered Vibration, and Night Mode Override.
+- **Mi Band 4 / 6 / Amazfit Band 5:** `1-Line`, `ASCII`, `Bold`, and Huami Auto-Mute / Night Mode (`Mili_cinco_deep_v6.ft` is for Mi Band 5 only).
+- **Mi Band 7 / 8 / 9:** `1-Line`, `ASCII`, and `Bold` notifications (no Huami Intent Auto-Mute or `.ft` flashing).
 
-### How to Flash `Mili_cinco_zh.ft` (Mi Smart Band 5 Only)
-1. Download [`fonts/Mili_cinco_zh.ft`](fonts/Mili_cinco_zh.ft) onto your phone.
-2. Open **Gadgetbridge**, tap your **Mi Smart Band 5**, and open **Flash `.ft` / Firmware** (or tap the `.ft` file in your file manager and open with **Gadgetbridge**).
-3. Keep your phone and band close together until the transfer finishes and the band reboots.
-4. In **MiBand Navigator -> Settings**, enable **Bold Block Arrows (Custom Font)**.
+See the full [Watch Compatibility Matrix](docs/GUIDE.md#6-watch-compatibility-matrix).
+
+## Custom Font (`Mili_cinco_deep_v6.ft` — Mi Band 5 Only)
+
+This repo includes [`fonts/Mili_cinco_deep_v6.ft`](fonts/Mili_cinco_deep_v6.ft) for **Mi Smart Band 5**, which adds **96×96 px (4×4)** pixel-art turn arrows, roundabout exit digits (`1–4`), flyovers, and highway off-ramps.
+
+### How to Flash `Mili_cinco_deep_v6.ft` (Mi Band 5 Only)
+1. Download [`fonts/Mili_cinco_deep_v6.ft`](fonts/Mili_cinco_deep_v6.ft) onto your phone.
+2. Open **Gadgetbridge**, tap your **Mi Band 5**, and flash the `.ft` file (or tap the `.ft` file in your file manager and open with **Gadgetbridge**).
+3. Keep your phone and band on the charger until the transfer finishes and the band reboots.
+4. In **MiBand Navigator -> Settings -> DISPLAY STYLE**, select **Tiles**.
 
 **What to be aware of:**
-- **Mi Smart Band 5 only:** Do **not** flash `Mili_cinco_zh.ft` onto a Mi Band 4, 6, 7, or 8—flashing the wrong band's font file can break the watch UI until you re-flash the correct stock font.
-- **Test first:** Fire a test notification from the Preview & Test Bench before riding. If your band shows boxes (`□`), switch back to **4-Line ASCII** in Settings.
-- **Backup:** Keep a copy of your stock `.ft` / firmware file in case you ever want to revert.
-- **No vibration in Gadgetbridge:** If you want silent visual alerts on your wrist, set Gadgetbridge's notification vibration for `MiBand Navigator` to **None**.
+- **Mi Band 5 only:** Do **not** flash `Mili_cinco_deep_v6.ft` onto a Mi Band 4, 6, 7, 8, or 9.
+- **Test first:** Fire a test notification from the Preview & Test Bench before riding. If your band shows boxes (`□`), switch back to **ASCII** in Settings.
+- **No vibration in Gadgetbridge:** Enable **Auto-Mute Band (Gadgetbridge)** in Settings (requires Gadgetbridge Intent API) or set `MiBand Navigator` alert repeats to `0`.
 
 ## Architecture
 
