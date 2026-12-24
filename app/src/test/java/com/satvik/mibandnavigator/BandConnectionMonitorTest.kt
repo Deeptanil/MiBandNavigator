@@ -10,13 +10,14 @@ class BandConnectionMonitorTest {
     fun uiListsEveryDeclaredSupportedDeviceFamily() {
         assertEquals(
             listOf(
-                "Mi Band 4",
                 "Mi Band 5",
+                "Amazfit Band Series",
                 "Mi Band 6",
+                "Mi Band 4",
                 "Mi Band 7",
                 "Mi Band 8",
                 "Mi Band 9",
-                "Amazfit Band Series"
+                "Mi Band 3"
             ),
             BandConnectionMonitor.supportedDeviceDisplayNames
         )
@@ -49,6 +50,7 @@ class BandConnectionMonitorTest {
 
     @Test
     fun detectsBandDisplayProfileFromBluetoothName() {
+        assertEquals(BandDisplayProfile.TINY_3, BandConnectionMonitor.detectProfileFromName("Mi Band 3"))
         assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Mi Band 4"))
         assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Mi Smart Band 5"))
         assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Amazfit Band 5"))

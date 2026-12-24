@@ -64,11 +64,28 @@ Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks and custom til
 
 ## 6. Watch Compatibility Matrix
 
-| Watch | Screen | Modes That Work | Auto-Mute / Night Mode | Custom `MiBand5_Tiles_v7.ft` (`Tiles`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Mi Band 5** *(tested)* | 126×294 | 1-Line, ASCII, Bold, **Tiles** | Yes (Huami Intent API) | **Yes** (`96×96` fits cleanly) |
-| **Mi Band 4** | 120×240 | 1-Line, ASCII, Bold | Yes (Huami Intent API) | Same `NEZK` format, but `96×96` is tight on `120×240` |
-| **Mi Band 6** | 152×486 | 1-Line, ASCII, Bold | Yes (Huami Intent API) | **No** (do not flash Mi Band 5 `.ft`) |
-| **Mi Band 7** | 192×490 | 1-Line, ASCII, Bold | No (Zepp OS) | **No** (different font system) |
-| **Mi Band 8 / 9** | Wider | 1-Line, ASCII, Bold | No (Mi Fitness protocol) | **No** (different font format) |
-| **Amazfit Band 5** | 126×294 | 1-Line, ASCII, Bold | Yes (Huami Intent API) | Untested (stick to ASCII/Bold) |
+Devices are ordered from **highest compatibility** to **lowest**. When **Band Screen Size** is set to **Auto** in Settings, the app detects your band over Bluetooth and adjusts arrow size, centering, and line spacing to fit without scrolling.
+
+### Compatible Devices
+
+| Tier | Watch | Screen | Modes That Work | Auto-Mute / Night Mode | Custom `.ft` (`Tiles`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Full** | **Mi Band 5** *(tested)* | 126×294 | 1-Line, ASCII, Bold, **Tiles** | Yes (Huami Intent API) | **Yes** (`MiBand5_Tiles_v7.ft`) |
+| **High** | **Amazfit Band 5** | 126×294 | 1-Line, ASCII, Bold, Tiles | Yes (Huami Intent API) | Same hardware family (untested) |
+| **High** | **Mi Band 6** | 152×486 | 1-Line, 5-Line ASCII, 5-Line Bold | Yes (Huami Intent API) | Untested `.ft` in `fonts/mi-band-6/` |
+| **High** | **Mi Band 4** | 120×240 | 1-Line, 4-Line ASCII, 4-Line Bold | Yes (Huami Intent API) | Untested `.ft` in `fonts/mi-band-4/` |
+| **Good** | **Mi Band 7** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | Yes (via Gadgetbridge / Zepp Life) | **No** (Zepp OS — falls back to Bold) |
+| **Good** | **Amazfit Band 7** | 198×368 | 1-Line, 6-Line ASCII, 6-Line Bold | Limited (Zepp OS) | **No** (Zepp OS — falls back to Bold) |
+| **Good** | **Mi Band 8 / 9** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | No (Xiaomi Protobuf protocol) | **No** (falls back to Bold) |
+| **Good** | **Mi Band 7 / 8 / 9 Pro** | Wide | 1-Line, 6-Line ASCII, 6-Line Bold | Limited / No | **No** (falls back to Bold) |
+| **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED) |
+
+### Not Compatible (and Why)
+
+| Watch / Platform | Why It Is Not Compatible |
+| :--- | :--- |
+| **Mi Band 1 / 1S / 2** | No text notification display (LED-only or 0.42" icon-only OLED). |
+| **Redmi Band / Redmi Watch** | Uses Xiaomi Wear / Vela protocol without Huami Gadgetbridge intent hooks or `.ft` font support. |
+| **Wear OS (Pixel Watch, Galaxy Watch 4+)** | Runs full Android Wear OS — Google Maps already has a native on-watch navigation app. |
+| **Apple Watch (watchOS)** | Closed iOS ecosystem; incompatible with Android `NotificationListenerService` and Gadgetbridge. |
+| **Garmin / Fitbit / Polar** | Proprietary notification/companion protocols not targeted by Gadgetbridge Huami intents. |

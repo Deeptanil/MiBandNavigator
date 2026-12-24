@@ -598,24 +598,68 @@ fun GuideLinkCard(title: String, subtitle: String, icon: ImageVector, onClick: (
 @Composable
 fun CompatibleDevicesSection() {
     val devices = listOf(
-        "Mi Band 5" to "Tiles (.ft) • Auto-Mute",
-        "Mi Band 4" to "ASCII • Bold • Auto-Mute",
-        "Mi Band 6" to "ASCII • Bold • Auto-Mute",
-        "Mi Band 7" to "ASCII • Bold (Notifs)",
-        "Mi Band 8 / 9" to "ASCII • Bold (Notifs)",
-        "Amazfit Band" to "ASCII • Bold • Auto-Mute"
+        Triple("Mi Band 5", "FULL", "Tiles (.ft) • Auto-Mute"),
+        Triple("Amazfit Band 5", "HIGH", "Tiles (.ft) • Auto-Mute"),
+        Triple("Mi Band 6", "HIGH", "5-Line • .ft (Untested)"),
+        Triple("Mi Band 4", "HIGH", "4-Line • .ft (Untested)"),
+        Triple("Mi Band 7", "GOOD", "6-Line • Auto-Mute"),
+        Triple("Amazfit Band 7", "GOOD", "5-Line • Notifs"),
+        Triple("Mi Band 8 / 9", "GOOD", "6-Line • Notifs Only"),
+        Triple("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs"),
+        Triple("Mi Band 3", "BASIC", "1-Line Only")
     )
 
     LazyRow(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(devices.size) { index ->
-            val (bandName, supportNote) = devices[index]
-            Card(modifier = Modifier.width(136.dp), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-                Column(modifier = Modifier.fillMaxSize().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    // PURE ICON
-                    MiBandIcon(modifier = Modifier.size(44.dp), tint = TextGray, showTick = false)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(bandName, fontWeight = FontWeight.Bold, color = TextActive, textAlign = TextAlign.Center, fontSize = 13.sp)
-                    Text(supportNote, fontSize = 10.sp, color = CyanAccent, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp), lineHeight = 13.sp)
+            val (bandName, tier, supportNote) = devices[index]
+            val tierColor = when (tier) {
+                "FULL" -> Color(0xFF10B981)
+                "HIGH" -> CyanAccent
+                "GOOD" -> Color(0xFF60A5FA)
+                else -> TextGray
+            }
+            Card(
+                modifier = Modifier.width(148.dp).height(166.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = SlateCard)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Surface(
+                        color = tierColor.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = tier,
+                            color = tierColor,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                    MiBandIcon(modifier = Modifier.size(40.dp), tint = TextGray, showTick = false)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            bandName,
+                            fontWeight = FontWeight.Bold,
+                            color = TextActive,
+                            textAlign = TextAlign.Center,
+                            fontSize = 13.sp,
+                            maxLines = 1
+                        )
+                        Text(
+                            supportNote,
+                            fontSize = 10.sp,
+                            color = CyanAccent,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 4.dp),
+                            lineHeight = 13.sp,
+                            maxLines = 2
+                        )
+                    }
                 }
             }
         }
@@ -970,10 +1014,10 @@ fun WatchDisplaySimulator(
     showEta: Boolean = true,
     profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
 ) {
-    val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
-        ArrowStyle.BOLD_BLOCK
-    } else {
-        style
+    val effectiveStyle = when {
+        profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+        style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+        else -> style
     }
     val message = remember(navData, style, showRoadName, showEta, profile) {
         ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta, profile = profile)
@@ -1285,7 +1329,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.12.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.12.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

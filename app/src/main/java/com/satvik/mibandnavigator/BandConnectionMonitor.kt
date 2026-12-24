@@ -18,10 +18,24 @@ enum class BandDisplayProfile(
     val maxArrowLineLength: Int,
     val maxBoldLineLength: Int,
     val maxTotalLines: Int,
+    val extraVerticalSpaces: Int,
     val supportsPixelTiles: Boolean,
     val previewWidthDp: Int,
     val previewHeightDp: Int
 ) {
+    TINY_3(
+        displayLabel = "Mi Band 3 (128×80)",
+        shortLabel = "Band 3",
+        lineWidthChars = 10,
+        maxRoadLength = 8,
+        maxArrowLineLength = 10,
+        maxBoldLineLength = 10,
+        maxTotalLines = 5,
+        extraVerticalSpaces = 0,
+        supportsPixelTiles = false,
+        previewWidthDp = 116,
+        previewHeightDp = 220
+    ),
     COMPACT_4_5(
         displayLabel = "Mi Band 4 / 5 (126×294)",
         shortLabel = "Band 4/5",
@@ -30,18 +44,20 @@ enum class BandDisplayProfile(
         maxArrowLineLength = 10,
         maxBoldLineLength = 12,
         maxTotalLines = 11,
+        extraVerticalSpaces = 0,
         supportsPixelTiles = true,
         previewWidthDp = 126,
         previewHeightDp = 294
     ),
     MEDIUM_6(
-        displayLabel = "Mi Band 6 (152×486)",
+        displayLabel = "Mi Band 6 / Amazfit 7 (152×486)",
         shortLabel = "Band 6",
         lineWidthChars = 14,
         maxRoadLength = 13,
         maxArrowLineLength = 14,
         maxBoldLineLength = 14,
         maxTotalLines = 13,
+        extraVerticalSpaces = 1,
         supportsPixelTiles = true,
         previewWidthDp = 142,
         previewHeightDp = 340
@@ -53,7 +69,8 @@ enum class BandDisplayProfile(
         maxRoadLength = 16,
         maxArrowLineLength = 17,
         maxBoldLineLength = 17,
-        maxTotalLines = 13,
+        maxTotalLines = 14,
+        extraVerticalSpaces = 1,
         supportsPixelTiles = false,
         previewWidthDp = 164,
         previewHeightDp = 360
@@ -134,13 +151,14 @@ class BandConnectionMonitor(context: Context) {
         private const val PREF_BAND_PROFILE = "band_profile_mode"
 
         internal val supportedDeviceDisplayNames = listOf(
-            "Mi Band 4",
             "Mi Band 5",
+            "Amazfit Band Series",
             "Mi Band 6",
+            "Mi Band 4",
             "Mi Band 7",
             "Mi Band 8",
             "Mi Band 9",
-            "Amazfit Band Series"
+            "Mi Band 3"
         )
 
         fun profilePreferenceFromPrefs(prefs: SharedPreferences): BandProfilePreference {
@@ -157,6 +175,7 @@ class BandConnectionMonitor(context: Context) {
             return when {
                 Regex("\\bband\\s*(7|8|9)\\b").containsMatchIn(normalized) -> BandDisplayProfile.WIDE_7_8_9
                 Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> BandDisplayProfile.MEDIUM_6
+                Regex("\\bband\\s*3\\b").containsMatchIn(normalized) -> BandDisplayProfile.TINY_3
                 else -> BandDisplayProfile.COMPACT_4_5
             }
         }

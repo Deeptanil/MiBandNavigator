@@ -57,10 +57,10 @@ object ArrowArt {
         exitNumber: Int? = null,
         profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
     ): String {
-        val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
-            ArrowStyle.BOLD_BLOCK
-        } else {
-            style
+        val effectiveStyle = when {
+            profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+            style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+            else -> style
         }
         val lines = when (effectiveStyle) {
             ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
@@ -106,10 +106,10 @@ object ArrowArt {
         showEta: Boolean = true,
         profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
     ): BandMessage {
-        val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
-            ArrowStyle.BOLD_BLOCK
-        } else {
-            style
+        val effectiveStyle = when {
+            profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+            style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+            else -> style
         }
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = formatActionTag(navData.direction, navData.exitNumber)
@@ -166,6 +166,9 @@ object ArrowArt {
             }
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
             if (effectiveStyle == ArrowStyle.COMPACT_1_LINE) add(blankLine)
+            if (!bothEtaAndRoadVisible && profile.extraVerticalSpaces > 0) {
+                repeat(profile.extraVerticalSpaces) { add(blankLine) }
+            }
             addAll(footerLines)
         }
 
@@ -337,6 +340,7 @@ object ArrowArt {
         exitNumber: Int?,
         profile: BandDisplayProfile
     ): List<String> = when (profile) {
+        BandDisplayProfile.TINY_3 -> listOf(renderCompactLine(direction, exitNumber))
         BandDisplayProfile.COMPACT_4_5 -> renderBigLines(direction, exitNumber)
         BandDisplayProfile.MEDIUM_6 -> renderLargeAsciiLines(direction, exitNumber, padCount = 3, tall = false)
         BandDisplayProfile.WIDE_7_8_9 -> renderLargeAsciiLines(direction, exitNumber, padCount = 4, tall = true)
@@ -347,6 +351,7 @@ object ArrowArt {
         exitNumber: Int?,
         profile: BandDisplayProfile
     ): List<String> = when (profile) {
+        BandDisplayProfile.TINY_3 -> listOf(renderCompactLine(direction, exitNumber))
         BandDisplayProfile.COMPACT_4_5 -> renderBoldBlockLines(direction, exitNumber)
         BandDisplayProfile.MEDIUM_6 -> renderLargeBoldLines(direction, exitNumber, padCount = 3, tall = false)
         BandDisplayProfile.WIDE_7_8_9 -> renderLargeBoldLines(direction, exitNumber, padCount = 4, tall = true)
