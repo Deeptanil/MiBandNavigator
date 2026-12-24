@@ -119,7 +119,7 @@ object ArrowArt {
             val primaryLine = when {
                 navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(10))
                 navData.direction == NavDirection.ROUNDABOUT &&
-                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..4) &&
+                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
                     navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}")
                 navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT")
                 navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT")
@@ -420,32 +420,82 @@ object ArrowArt {
 
     private fun renderPixelTileRoundabout(exitDir: NavDirection?, exitNumber: Int? = null): List<String> {
         val rows = when (exitDir) {
-            NavDirection.TURN_LEFT,
-            NavDirection.SHARP_LEFT,
-            NavDirection.SLIGHT_LEFT,
-            NavDirection.KEEP_LEFT -> when (exitNumber) {
+            NavDirection.TURN_LEFT, NavDirection.KEEP_LEFT -> when (exitNumber) {
                 1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB1\u4EB2\u4EA8", "\u4EA9\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
                 2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EB6\u4EA8", "\u4EA9\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
                 3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EB6\u4EA8", "\u4EA9\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
                 4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EBC\u4EBD\u4EA8", "\u4EA9\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                5 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EC3\u4EC4\u4EA8", "\u4EA9\u4EC5\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                6 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EC7\u4EA8", "\u4EA9\u4EC8\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                7 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EC9\u4ECA\u4EA8", "\u4EA9\u4ECB\u4ECC\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                8 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EB5\u4EB6\u4EA8", "\u4EA9\u4ECD\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
                 else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EA3\u4EA4\u4EA6\u4EA8", "\u4EA9\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
             }
-            NavDirection.TURN_RIGHT,
-            NavDirection.SHARP_RIGHT,
-            NavDirection.SLIGHT_RIGHT,
-            NavDirection.KEEP_RIGHT -> when (exitNumber) {
-                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB1\u4EB2\u4EC4", "\u4EC5\u4EB3\u4EB4\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
-                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB5\u4EB6\u4EC4", "\u4EC5\u4EB7\u4EB8\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
-                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EB5\u4EB6\u4EC4", "\u4EC5\u4EB9\u4EBA\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
-                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EBC\u4EBD\u4EC4", "\u4EC5\u4EBE\u4EC1\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
-                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EC3\u4EA4\u4EA6\u4EC4", "\u4EC5\u4EAA\u4EAB\u4EC6", "\u4E00\u4EAF\u4EB0\u4E00")
+            NavDirection.SLIGHT_LEFT -> when (exitNumber) {
+                1 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED3\u4EB2\u4EA8", "\u4ED2\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED4\u4EB6\u4EA8", "\u4ED2\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED4\u4EB6\u4EA8", "\u4ED2\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED6\u4EBD\u4EA8", "\u4ED2\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                5 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED7\u4EC4\u4EA8", "\u4ED2\u4EC5\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                6 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED4\u4EC7\u4EA8", "\u4ED2\u4EC8\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                7 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED8\u4ECA\u4EA8", "\u4ED2\u4ECB\u4ECC\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                8 -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED4\u4EB6\u4EA8", "\u4ED2\u4ECD\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4ECE\u4ECF\u4EA2\u4E00", "\u4ED0\u4ED1\u4EA6\u4EA8", "\u4ED2\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
+            NavDirection.SHARP_LEFT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB1\u4EB2\u4EA8", "\u4EDB\u4EE0\u4EB4\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4EDB\u4EE3\u4EB8\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4EDB\u4EE4\u4EBA\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EBC\u4EBD\u4EA8", "\u4EDB\u4EE5\u4EC1\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                5 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC3\u4EC4\u4EA8", "\u4EDB\u4EE6\u4EC6\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                6 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EC7\u4EA8", "\u4EDB\u4EE7\u4EC6\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                7 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC9\u4ECA\u4EA8", "\u4EDB\u4EE8\u4ECC\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                8 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4EDB\u4EE9\u4EBA\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EA4\u4EA6\u4EA8", "\u4EDB\u4EDC\u4EAB\u4EAE", "\u4EDD\u4EDF\u4EB0\u4E00")
+            }
+            NavDirection.TURN_RIGHT, NavDirection.KEEP_RIGHT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB1\u4EB2\u4EEA", "\u4ED2\u4EB3\u4EB4\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EEA", "\u4ED2\u4EB7\u4EB8\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EEA", "\u4ED2\u4EB9\u4EBA\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EBC\u4EBD\u4EEA", "\u4ED2\u4EBE\u4EC1\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                5 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC3\u4EC4\u4EEA", "\u4ED2\u4EC5\u4EC6\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                6 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EC7\u4EEA", "\u4ED2\u4EC8\u4EC6\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                7 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC9\u4ECA\u4EEA", "\u4ED2\u4ECB\u4ECC\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                8 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EEA", "\u4ED2\u4ECD\u4EBA\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EA4\u4EA6\u4EEA", "\u4ED2\u4EAA\u4EAB\u4EEB", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
+            NavDirection.SLIGHT_RIGHT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EB1\u4EF3\u4EF1", "\u4ED2\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EB5\u4EF5\u4EF1", "\u4ED2\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EB5\u4EF5\u4EF1", "\u4ED2\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EBC\u4EF6\u4EF1", "\u4ED2\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                5 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EC3\u4EF7\u4EF1", "\u4ED2\u4EC5\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                6 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EB5\u4EF9\u4EF1", "\u4ED2\u4EC8\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                7 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EC9\u4EFA\u4EF1", "\u4ED2\u4ECB\u4ECC\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                8 -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EB5\u4EF5\u4EF1", "\u4ED2\u4ECD\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4EA1\u4EED\u4EEE", "\u4EDA\u4EA4\u4EEF\u4EF1", "\u4ED2\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            }
+            NavDirection.SHARP_RIGHT -> when (exitNumber) {
+                1 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB1\u4EB2\u4EA8", "\u4ED2\u4EB3\u4EFF\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                2 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4EB7\u4F00\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                3 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4EB9\u4F01\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                4 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EBC\u4EBD\u4EA8", "\u4ED2\u4EBE\u4F02\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                5 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC3\u4EC4\u4EA8", "\u4ED2\u4EC5\u4F03\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                6 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EC7\u4EA8", "\u4ED2\u4EC8\u4F03\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                7 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EC9\u4ECA\u4EA8", "\u4ED2\u4ECB\u4F04\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                8 -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4ECD\u4F01\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
+                else -> listOf("\u4E00\u4EA1\u4EA2\u4E00", "\u4EDA\u4EA4\u4EA6\u4EA8", "\u4ED2\u4EAA\u4EFB\u4EFC", "\u4E00\u4EAF\u4EFD\u4EFE")
             }
             else -> when (exitNumber) {
-                1 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB1\u4EB2\u4EA8", "\u4EC5\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
-                2 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB5\u4EB6\u4EA8", "\u4EC5\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
-                3 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EB5\u4EB6\u4EA8", "\u4EC5\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
-                4 -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EBC\u4EBD\u4EA8", "\u4EC5\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
-                else -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EA4\u4EA6\u4EA8", "\u4EC5\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                1 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EB1\u4EB2\u4EA8", "\u4ED2\u4EB3\u4EB4\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                2 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4EB7\u4EB8\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                3 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4EB9\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                4 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EBC\u4EBD\u4EA8", "\u4ED2\u4EBE\u4EC1\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                5 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EC3\u4EC4\u4EA8", "\u4ED2\u4EC5\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                6 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EB5\u4EC7\u4EA8", "\u4ED2\u4EC8\u4EC6\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                7 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EC9\u4ECA\u4EA8", "\u4ED2\u4ECB\u4ECC\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                8 -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EB5\u4EB6\u4EA8", "\u4ED2\u4ECD\u4EBA\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+                else -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EA4\u4EA6\u4EA8", "\u4ED2\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
             }
         }
         return rows.map { " $it" }
@@ -470,13 +520,13 @@ object ArrowArt {
             NavDirection.RAMP_RIGHT -> listOf("\u4E00\u4E76\u4E77\u4E78", "\u4E00\u4E79\u4E7A\u4E7B", "\u4E00\u4E7C\u4E7D\u4E00", "\u4E00\u4E7E\u4E00\u4E00")
             NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> listOf("\u4E7F\u4E80\u4E81\u4E82", "\u4E83\u4E84\u4E89\u4E8A", "\u4E8B\u4E8C\u4E8D\u4E8E", "\u4E8F\u4E90\u4E92\u4E93")
             NavDirection.U_TURN_RIGHT -> listOf("\u4E94\u4E95\u4E96\u4E97", "\u4E98\u4E99\u4E9A\u4E9C", "\u4E9D\u4E9E\u4E8B\u4E8C", "\u4E9F\u4EA0\u4E8F\u4E90")
-            NavDirection.ROUNDABOUT -> listOf("\u4E00\u4EC7\u4EC8\u4E00", "\u4EC3\u4EA4\u4EA6\u4EA8", "\u4EC5\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
-            NavDirection.MERGE -> listOf("\u4E00\u4EC9\u4ECA\u4E00", "\u4E00\u4ECB\u4ECC\u4E00", "\u4E00\u4ECD\u4ECE\u4E00", "\u4ECF\u4ED0\u4ED1\u4ED2")
-            NavDirection.KEEP_LEFT -> listOf("\u4ED3\u4ED4\u4E00\u4ED6", "\u4ED7\u4ED8\u4EDA\u4EDB", "\u4E00\u4EDC\u4EDD\u4E00", "\u4E00\u4EDF\u4EE0\u4E00")
-            NavDirection.KEEP_RIGHT -> listOf("\u4EE3\u4E00\u4EE4\u4EE5", "\u4EE6\u4EE7\u4EE8\u4EE9", "\u4E00\u4EEA\u4EEB\u4E00", "\u4E00\u4EDF\u4EE0\u4E00")
-            NavDirection.ARRIVE_LEFT -> listOf("\u4EED\u4EEE\u4EEF\u4E00", "\u4EF1\u4EF3\u4EF5\u4E00", "\u4EF6\u4EF7\u4E00\u4E00", "\u4EF9\u4EFA\u4E00\u4E00")
-            NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u4EFB\u4EFC\u4EFD", "\u4E00\u4EFE\u4EFF\u4F00", "\u4E00\u4E00\u4F01\u4F02", "\u4E00\u4E00\u4F03\u4F04")
-            NavDirection.ARRIVE -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4E00\u4F08\u4F09\u4E00", "\u4E00\u4F0A\u4F0B\u4E00", "\u4E00\u4F0C\u4F0D\u4E00")
+            NavDirection.ROUNDABOUT -> listOf("\u4E00\u4F05\u4F07\u4E00", "\u4EDA\u4EA4\u4EA6\u4EA8", "\u4ED2\u4EAA\u4EAB\u4EAE", "\u4E00\u4EAF\u4EB0\u4E00")
+            NavDirection.MERGE -> listOf("\u4E00\u4F08\u4F09\u4E00", "\u4E00\u4F0A\u4F0B\u4E00", "\u4E00\u4F0C\u4F0D\u4E00", "\u4F0E\u4F0F\u4F10\u4F11")
+            NavDirection.KEEP_LEFT -> listOf("\u4F12\u4F13\u4E00\u4F14", "\u4F15\u4F16\u4F17\u4F18", "\u4E00\u4F19\u4F1A\u4E00", "\u4E00\u4F1B\u4F1C\u4E00")
+            NavDirection.KEEP_RIGHT -> listOf("\u4F1D\u4E00\u4F1E\u4F20", "\u4F21\u4F22\u4F24\u4F25", "\u4E00\u4F26\u4F27\u4E00", "\u4E00\u4F1B\u4F1C\u4E00")
+            NavDirection.ARRIVE_LEFT -> listOf("\u4F29\u4F2D\u4F2E\u4E00", "\u4F30\u4F32\u4F33\u4E00", "\u4F34\u4F35\u4E00\u4E00", "\u4F36\u4F39\u4E00\u4E00")
+            NavDirection.ARRIVE_RIGHT -> listOf("\u4E00\u4F3B\u4F3C\u4F3E", "\u4E00\u4F44\u4F45\u4F46", "\u4E00\u4E00\u4F47\u4F48", "\u4E00\u4E00\u4F49\u4F4A")
+            NavDirection.ARRIVE -> listOf("\u4E00\u4F4C\u4F4D\u4E00", "\u4E00\u4F4E\u4F4F\u4E00", "\u4E00\u4F50\u4F51\u4E00", "\u4E00\u4F52\u4F53\u4E00")
         }
         return rows.map { "$pad$it" }
     }

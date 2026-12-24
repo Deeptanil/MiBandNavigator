@@ -5,7 +5,7 @@
 **Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.10.1-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.11.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -39,7 +39,7 @@ MiBand Navigator reads active navigation notifications and relays compact, glanc
   - **1-Line:** Ultra-short single-line ASCII arrows (`<--`, `-->`, `^|`).
   - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band firmware with zero missing-glyph boxes.
   - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid 4-line block/triangle arrows (works natively on Mi Band 5 `1.0.2.78` stock font and most Huami bands).
-  - **Pixel Tiles (`fonts/mi-band-5/MiBand5_Tiles_v6.ft`):** Crisp **96×96 px (4×4 tile)** pixel-art turn arrows, roundabout rings with exit numbers `1–4` inside, overpass flyover, highway off-ramps, U-turns, merges, and arrival pins.
+  - **Pixel Tiles (`fonts/mi-band-5/MiBand5_Tiles_v7.ft`):** Crisp **96×96 px (4×4 tile)** pixel-art turn arrows, roundabout rings with exit numbers `1–8` inside, overpass flyover, highway off-ramps, U-turns, merges, and arrival pins.
 - **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number + Left/Right-Hand traffic awareness), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive (Left/Right/Center).
 - **Customizable Centered Riding Layout:** Uppercase maneuver header (`TURN`, `SLIGHT`, `ROUNDABOUT`), arrow block, centered distance (`50M`, `500M`), centered time-left (`15 mins`, `1h 20m`), and optional road name (`<= 10` chars). Toggle **Show Road Name** and **Show ETA** independently (hidden lines insert blank lines to preserve layout height; removes the arrow-to-distance gap when both are enabled).
 - **Smart Vibration, Auto-Mute & Night Mode (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0x` on refresh/500m), pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp). Can also disable band **Night Mode** during trips and restore your **Scheduled** or **Sunset** setting when navigation ends.
@@ -75,24 +75,24 @@ See [docs/GUIDE.md](docs/GUIDE.md) for the setup guide and [docs/HELP.md](docs/H
 
 ## Watch Compatibility
 
-- **Mi Band 5 (tested):** Full support — `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles (`MiBand5_Tiles_v6.ft`)**, Auto-Mute, Tiered Vibration, and Night Mode Override.
-- **Mi Band 4 / 6 / Amazfit Band 5:** `1-Line`, `ASCII`, `Bold`, and Huami Auto-Mute / Night Mode (`MiBand5_Tiles_v6.ft` is for Mi Band 5 only).
+- **Mi Band 5 (tested):** Full support — `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles (`MiBand5_Tiles_v7.ft`)**, Auto-Mute, Tiered Vibration, and Night Mode Override.
+- **Mi Band 4 / 6 / Amazfit Band 5:** `1-Line`, `ASCII`, `Bold`, and Huami Auto-Mute / Night Mode (`MiBand5_Tiles_v7.ft` is for Mi Band 5 only).
 - **Mi Band 7 / 8 / 9:** `1-Line`, `ASCII`, and `Bold` notifications (no Huami Intent Auto-Mute or `.ft` flashing).
 
 See the full [Watch Compatibility Matrix](docs/GUIDE.md#6-watch-compatibility-matrix).
 
-## Custom Font (`MiBand5_Tiles_v6.ft` — Mi Band 5 Only)
+## Custom Font (`MiBand5_Tiles_v7.ft` — Mi Band 5 Only)
 
-This repo includes [`fonts/mi-band-5/MiBand5_Tiles_v6.ft`](fonts/mi-band-5/MiBand5_Tiles_v6.ft) for **Mi Smart Band 5**, which adds **96×96 px (4×4)** pixel-art turn arrows, roundabout exit digits (`1–4`), flyovers, and highway off-ramps.
+This repo includes [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft) for **Mi Smart Band 5**, which adds **96×96 px (4×4)** pixel-art turn arrows, roundabout exit digits (`1–4`), flyovers, and highway off-ramps.
 
-### How to Flash `MiBand5_Tiles_v6.ft` (Mi Band 5 Only)
-1. Download [`fonts/mi-band-5/MiBand5_Tiles_v6.ft`](fonts/mi-band-5/MiBand5_Tiles_v6.ft) onto your phone.
+### How to Flash `MiBand5_Tiles_v7.ft` (Mi Band 5 Only)
+1. Download [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft) onto your phone.
 2. Open **Gadgetbridge**, tap your **Mi Band 5**, and flash the `.ft` file (or tap the `.ft` file in your file manager and open with **Gadgetbridge**).
 3. Keep your phone and band on the charger until the transfer finishes and the band reboots.
 4. In **MiBand Navigator -> Settings -> DISPLAY STYLE**, select **Tiles**.
 
 **What to be aware of:**
-- **Mi Band 5 only:** Do **not** flash `MiBand5_Tiles_v6.ft` onto a Mi Band 4, 6, 7, 8, or 9.
+- **Mi Band 5 only:** Do **not** flash `MiBand5_Tiles_v7.ft` onto a Mi Band 4, 6, 7, 8, or 9.
 - **Test first:** Fire a test notification from the Preview & Test Bench before riding. If your band shows boxes (`□`), switch back to **ASCII** in Settings.
 - **No vibration in Gadgetbridge:** Enable **Auto-Mute Band (Gadgetbridge)** in Settings (requires Gadgetbridge Intent API) or set `MiBand Navigator` alert repeats to `0`.
 

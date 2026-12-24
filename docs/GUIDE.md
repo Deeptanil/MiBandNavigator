@@ -41,8 +41,8 @@ If you haven't set up Gadgetbridge yet:
 
 ## 4. Custom `.ft` Fonts (Bold Block & Pixel Tiles — Mi Band 5 Only)
 Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks and custom tiles.
-- **For Pixel Tiles (Recommended — 96×96 px pixel-art arrows, roundabouts with exit numbers 1–4, flyovers, ramps, pins):**
-  1. Download [`fonts/mi-band-5/MiBand5_Tiles_v6.ft`](../fonts/mi-band-5/MiBand5_Tiles_v6.ft) onto your phone.
+- **For Pixel Tiles (Recommended — 96×96 px pixel-art arrows, roundabouts with exit numbers 1–8, flyovers, ramps, pins):**
+  1. Download [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](../fonts/mi-band-5/MiBand5_Tiles_v7.ft) onto your phone.
   2. Open **Gadgetbridge → Mi Band 5 → Flash `.ft` / Firmware** (or open the `.ft` file with Gadgetbridge) and wait for the band to reboot.
   3. Select **Tiles** under **Settings → DISPLAY STYLE → Arrow Mode**.
   4. *(Reversible: re-flash [`fonts/Mili_cinco_zh.ft`](../fonts/Mili_cinco_zh.ft) anytime to revert.)*
@@ -64,7 +64,7 @@ Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks and custom til
 
 ## 6. Watch Compatibility Matrix
 
-| Watch | Screen | Modes That Work | Auto-Mute / Night Mode | Custom `MiBand5_Tiles_v6.ft` (`Tiles`) |
+| Watch | Screen | Modes That Work | Auto-Mute / Night Mode | Custom `MiBand5_Tiles_v7.ft` (`Tiles`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Mi Band 5** *(tested)* | 126×294 | 1-Line, ASCII, Bold, **Tiles** | Yes (Huami Intent API) | **Yes** (`96×96` fits cleanly) |
 | **Mi Band 4** | 120×240 | 1-Line, ASCII, Bold | Yes (Huami Intent API) | Same `NEZK` format, but `96×96` is tight on `120×240` |

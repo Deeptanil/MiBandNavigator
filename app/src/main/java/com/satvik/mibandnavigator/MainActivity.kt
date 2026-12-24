@@ -525,7 +525,7 @@ fun SetupScreen() {
         SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Nearby Devices, and Post Notifications.")
         SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Allowlist in Gadgetbridge / Zepp", desc = "Enable app alerts for MiBand Navigator (com.deeptanil.mibandnavigator).")
         SetupStepCard(step = "3", icon = Icons.Default.Vibration, title = "Enable Gadgetbridge Auto-Mute (Optional)", desc = "In Gadgetbridge -> Developer options -> Intent API, enable 'Allow 3rd party apps to change settings' and restart Gadgetbridge for tiered 1x/3x/4x vibrations.")
-        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 1-Line, ASCII, Bold, or Tiles (after flashing MiBand5_Tiles_v6.ft), toggle Road Name / ETA, and set Left/Right-Hand Traffic in Settings.")
+        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 1-Line, ASCII, Bold, or Tiles (after flashing MiBand5_Tiles_v7.ft), toggle Road Name / ETA, and set Left/Right-Hand Traffic in Settings.")
         SetupStepCard(step = "5", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps, Waze, OsmAnd, or Mappls.")
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -551,7 +551,7 @@ fun SetupScreen() {
         )
         GuideLinkCard(
             title = "Custom Fonts (.ft) for Mi Band 5",
-            subtitle = "Flash MiBand5_Tiles_v6.ft for 4x4 Pixel Tiles",
+            subtitle = "Flash MiBand5_Tiles_v7.ft for 4x4 Pixel Tiles",
             icon = Icons.Default.FontDownload,
             onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
@@ -1171,11 +1171,23 @@ fun PixelTilePreviewCanvas(
                     drawCircle(Color.White, radius = 17f * sx, center = pt(36f, 36f), style = Stroke(width = 7.5f * sx))
                     seg(36f, 63f, 36f, 53f, 8f * sx)
                     when (roundaboutDir) {
-                        NavDirection.TURN_LEFT, NavDirection.SHARP_LEFT, NavDirection.SLIGHT_LEFT, NavDirection.KEEP_LEFT -> {
+                        NavDirection.TURN_LEFT, NavDirection.KEEP_LEFT -> {
                             seg(19f, 36f, 14f, 36f, 8f * sx); head(2f, 36f, 16f, 36f, 12f)
                         }
-                        NavDirection.TURN_RIGHT, NavDirection.SHARP_RIGHT, NavDirection.SLIGHT_RIGHT, NavDirection.KEEP_RIGHT -> {
+                        NavDirection.SLIGHT_LEFT -> {
+                            seg(24f, 24f, 17f, 17f, 8f * sx); head(6f, 6f, 20f, 20f, 11f)
+                        }
+                        NavDirection.SHARP_LEFT -> {
+                            seg(24f, 48f, 17f, 55f, 8f * sx); head(6f, 62f, 20f, 52f, 11f)
+                        }
+                        NavDirection.TURN_RIGHT, NavDirection.KEEP_RIGHT -> {
                             seg(53f, 36f, 58f, 36f, 8f * sx); head(70f, 36f, 56f, 36f, 12f)
+                        }
+                        NavDirection.SLIGHT_RIGHT -> {
+                            seg(48f, 24f, 55f, 17f, 8f * sx); head(66f, 6f, 52f, 20f, 11f)
+                        }
+                        NavDirection.SHARP_RIGHT -> {
+                            seg(48f, 48f, 55f, 55f, 8f * sx); head(66f, 62f, 52f, 52f, 11f)
                         }
                         else -> {
                             seg(36f, 19f, 36f, 14f, 8f * sx); head(36f, 2f, 36f, 16f, 12f)
@@ -1212,7 +1224,7 @@ fun PixelTilePreviewCanvas(
                 }
             }
         }
-        if (direction == NavDirection.ROUNDABOUT && exitNumber in 1..4) {
+        if (direction == NavDirection.ROUNDABOUT && exitNumber in 1..8) {
             Text(
                 text = exitNumber.toString(),
                 color = Color.White,
@@ -1236,7 +1248,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.10.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.11.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

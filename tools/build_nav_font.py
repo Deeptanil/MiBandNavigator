@@ -60,6 +60,42 @@ DIGITS_5X7: dict[int, list[str]] = {
         "...#.",
         "...#.",
     ],
+    5: [
+        "#####",
+        "#....",
+        "####.",
+        "....#",
+        "....#",
+        "#...#",
+        ".###.",
+    ],
+    6: [
+        ".###.",
+        "#....",
+        "####.",
+        "#...#",
+        "#...#",
+        "#...#",
+        ".###.",
+    ],
+    7: [
+        "#####",
+        "....#",
+        "...#.",
+        "..#..",
+        ".#...",
+        ".#...",
+        ".#...",
+    ],
+    8: [
+        ".###.",
+        "#...#",
+        "#...#",
+        ".###.",
+        "#...#",
+        "#...#",
+        ".###.",
+    ],
 }
 
 
@@ -224,7 +260,7 @@ def build_icons() -> dict[str, list[list[int]]]:
     icons["U_TURN_LEFT"] = g
     icons["U_TURN_RIGHT"] = mirror_x(g)
 
-    # 8. ROUNDABOUT (Left/Right/Straight) x (None, 1, 2, 3, 4)
+    # 8. ROUNDABOUT (7 angles) x (None, 1..8)
     def roundabout_icon(exit_dir: str, exit_num: int | None) -> list[list[int]]:
         rg = new_canvas()
         cx, cy = 48, 52
@@ -232,20 +268,32 @@ def build_icons() -> dict[str, list[list[int]]]:
         draw_segment(rg, 48, 92, 48, 79, 11)
         if exit_dir == "LEFT":
             draw_segment(rg, 22, cy, 18, cy, 11)
-            draw_arrowhead(rg, (2, cy), (21, cy), 17)
+            draw_arrowhead(rg, (2, cy), (21, cy), 16)
         elif exit_dir == "RIGHT":
             draw_segment(rg, 74, cy, 78, cy, 11)
-            draw_arrowhead(rg, (94, cy), (75, cy), 17)
+            draw_arrowhead(rg, (94, cy), (75, cy), 16)
+        elif exit_dir == "SLIGHT_LEFT":
+            draw_segment(rg, 30, 34, 21, 25, 11)
+            draw_arrowhead(rg, (8, 12), (24, 28), 15)
+        elif exit_dir == "SLIGHT_RIGHT":
+            draw_segment(rg, 66, 34, 75, 25, 11)
+            draw_arrowhead(rg, (88, 12), (72, 28), 15)
+        elif exit_dir == "SHARP_LEFT":
+            draw_segment(rg, 30, 70, 21, 79, 11)
+            draw_arrowhead(rg, (8, 92), (24, 76), 15)
+        elif exit_dir == "SHARP_RIGHT":
+            draw_segment(rg, 66, 70, 75, 79, 11)
+            draw_arrowhead(rg, (88, 92), (72, 76), 15)
         else:  # STRAIGHT
             draw_segment(rg, 48, 25, 48, 20, 11)
-            draw_arrowhead(rg, (48, 2), (48, 23), 17)
-        if exit_num in (1, 2, 3, 4):
+            draw_arrowhead(rg, (48, 2), (48, 23), 16)
+        if exit_num in range(1, 9):
             draw_digit(rg, exit_num, cx, cy, scale=3)
         return rg
 
-    for ed in ("LEFT", "RIGHT", "STRAIGHT"):
+    for ed in ("LEFT", "SLIGHT_LEFT", "SHARP_LEFT", "RIGHT", "SLIGHT_RIGHT", "SHARP_RIGHT", "STRAIGHT"):
         icons[f"ROUNDABOUT_{ed}"] = roundabout_icon(ed, None)
-        for ex in (1, 2, 3, 4):
+        for ex in range(1, 9):
             icons[f"ROUNDABOUT_{ed}_{ex}"] = roundabout_icon(ed, ex)
 
     # 9. MERGE
@@ -323,11 +371,11 @@ def find_clean_cjk_slots(data: bytes, cp_to_idx: dict[int, int]) -> list[int]:
 def main() -> None:
     repo = Path(__file__).resolve().parent.parent
     src_font = repo / "fonts" / "Mili_cinco_zh.ft"
-    dst_font = repo / "fonts" / "mi-band-5" / "MiBand5_Tiles_v6.ft"
+    dst_font = repo / "fonts" / "mi-band-5" / "MiBand5_Tiles_v7.ft"
     dst_font.parent.mkdir(parents=True, exist_ok=True)
 
     data = bytearray(src_font.read_bytes())
-    data[4] = 12  # FONT 12 so Mi Band 5 applies over FONT 11
+    data[4] = 13  # FONT 13 so Mi Band 5 applies over FONT 12
     cp_to_idx = build_codepoint_index(data)
     available_slots = find_clean_cjk_slots(data, cp_to_idx)
     icons = build_icons()

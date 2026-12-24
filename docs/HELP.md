@@ -28,7 +28,7 @@ Mi Band
 - **First-App Lock:** If two navigation apps run at the same time, MiBand Navigator locks onto the first active app until its navigation notification is dismissed.
 - **Anti-Spam Filtering:** Instead of buzzing every 1-second GPS tick, alerts fire on maneuver/road changes or threshold crossings (`500m`, `200m`, `50m`, `NOW`) with `25m` hysteresis and a `4s` cooldown.
 - **Keep Display Awake (6s):** Optional silent re-send every 6 seconds so the band screen stays lit while riding.
-- **Custom CJK Pixel Tiles (`MiBand5_Tiles_v6.ft`):** Mi Band 5 renders built-in symbols (`■`, `▲`, `⑴⑵⑶`) from internal firmware, but reads CJK (`U+4E00..U+9FFF`) from the `.ft` file. `MiBand5_Tiles_v6.ft` maps `24×24` pixel-art tiles into 215 clean CJK slots to draw **96×96 px (4×4)** arrows, roundabout exit digits (`1–4`), overpass flyovers, and off-ramps.
+- **Custom CJK Pixel Tiles (`MiBand5_Tiles_v7.ft`):** Mi Band 5 renders built-in symbols (`■`, `▲`, `⑴⑵⑶`) from internal firmware, but reads CJK (`U+4E00..U+9FFF`) from the `.ft` file. `MiBand5_Tiles_v7.ft` maps `24×24` pixel-art tiles into 215 clean CJK slots to draw **96×96 px (4×4)** arrows, roundabout exit digits (`1–8`), overpass flyovers, and off-ramps.
 
 ---
 
@@ -38,10 +38,10 @@ Mi Band
 - **1-Line:** Ultra-compact single-line ASCII (`<--`, `-->`, `^|`). Works on every watch.
 - **ASCII:** 3–4 line pure ASCII arrows. Works on every watch with stock firmware.
 - **Bold:** Block/triangle arrows (`█ ◢ ◣ ◤ ◥`). Works natively on Mi Band 5 `1.0.2.78` stock firmware and most Mi Band 4/5/6/7 watches.
-- **Tiles (Mi Band 5):** 4×4 (`96×96 px`) pixel-art icons. Requires flashing [`fonts/mi-band-5/MiBand5_Tiles_v6.ft`](../fonts/mi-band-5/MiBand5_Tiles_v6.ft) via Gadgetbridge.
+- **Tiles (Mi Band 5):** 4×4 (`96×96 px`) pixel-art icons. Requires flashing [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](../fonts/mi-band-5/MiBand5_Tiles_v7.ft) via Gadgetbridge.
 
 ### Why do I see Chinese characters (`一丁...`) or `□` boxes in Tiles mode?
-- **Chinese characters:** You selected **Tiles** in the app, but haven't flashed `MiBand5_Tiles_v6.ft` to the watch yet (the watch is rendering normal CJK characters). Flash `MiBand5_Tiles_v6.ft` in Gadgetbridge, or switch Arrow Mode to **ASCII** / **Bold**.
+- **Chinese characters:** You selected **Tiles** in the app, but haven't flashed `MiBand5_Tiles_v7.ft` to the watch yet (the watch is rendering normal CJK characters). Flash `MiBand5_Tiles_v7.ft` in Gadgetbridge, or switch Arrow Mode to **ASCII** / **Bold**.
 - **`□` / `?` boxes:** Your band's current font doesn't contain those characters. Switch to **ASCII** (works on every firmware).
 
 ### Why does the spacing below the arrow change when I toggle Road Name or ETA?
@@ -97,7 +97,7 @@ When **Auto-Mute Band (Gadgetbridge)** is ON:
 ## 5. Flashing Custom `.ft` Fonts & Recovery
 
 ### Safe Flashing Checklist
-- **Mi Band 5 only:** Flash [`fonts/mi-band-5/MiBand5_Tiles_v6.ft`](../fonts/mi-band-5/MiBand5_Tiles_v6.ft). Never flash a Mi Band 5 `.ft` onto a Mi Band 6/7/8/9.
+- **Mi Band 5 only:** Flash [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](../fonts/mi-band-5/MiBand5_Tiles_v7.ft). Never flash a Mi Band 5 `.ft` onto a Mi Band 6/7/8/9.
 - **Keep the band on its charger** while flashing (`~1–2 min` transfer over BLE) so it doesn't disconnect mid-write.
 - **How to download from GitHub:** Open the `.ft` file on GitHub → tap `•••` → **Download** (or **Raw**) and verify the file size is `~1.81 MB` (not a few KB HTML page).
 
@@ -106,7 +106,7 @@ This happens if a `.ft` transfer drops partway or fails verification. Your band 
 1. **Force-stop Gadgetbridge** (Android Settings → Apps → Gadgetbridge → Force stop).
 2. **Reboot your phone** (clears stuck BLE GATT handles) and keep the band on its **charger**.
 3. Open **Zepp Life** (same account). If it doesn't connect automatically, **Forget** the band in Android Bluetooth settings, **Unpair** it inside Zepp Life, and tap **+ Add device → Band** — Zepp Life will reconnect and restore the stock font/resources.
-4. Once restored, reconnect Gadgetbridge (re-fetch the Auth Key from [XiaomiKey](https://xiaomikey.mmk.pw/) if Zepp Life re-paired) and re-flash `MiBand5_Tiles_v6.ft`.
+4. Once restored, reconnect Gadgetbridge (re-fetch the Auth Key from [XiaomiKey](https://xiaomikey.mmk.pw/) if Zepp Life re-paired) and re-flash `MiBand5_Tiles_v7.ft`.
 
 ---
 

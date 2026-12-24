@@ -179,7 +179,7 @@ class ArrowArtTest {
                 for (ch in tiles) {
                     assertTrue(
                         "Tile char U+${ch.code.toString(16)} outside CJK tile range",
-                        ch.code in 0x4E00..0x4F0D
+                        ch.code in 0x4E00..0x4F53
                     )
                 }
             }
@@ -190,6 +190,13 @@ class ArrowArtTest {
         )
         assertTrue(roundaboutLeft2.body.contains("\u4EA3\u4EB5\u4EB6\u4EA8"))
         assertTrue(roundaboutLeft2.body.contains("\u3000\u3000\u3000200M"))
+
+        val roundaboutSlightRight6 = ArrowArt.formatNotification(
+            NavData("200 m", "Silk Board", NavDirection.ROUNDABOUT, exitNumber = 6, distanceMeters = 200, roundaboutDirection = NavDirection.SLIGHT_RIGHT),
+            style = ArrowStyle.PIXEL_TILES
+        )
+        assertTrue(roundaboutSlightRight6.body.contains("\u4EDA\u4EB5\u4EF9\u4EF1"))
+        assertFalse(roundaboutSlightRight6.body.contains("EXIT 6"))
 
         val fiftyM = ArrowArt.formatNotification(
             NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
