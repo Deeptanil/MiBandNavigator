@@ -15,6 +15,7 @@ class BandConnectionMonitorTest {
                 "Mi Band 6",
                 "Mi Band 7",
                 "Mi Band 8",
+                "Mi Band 9",
                 "Amazfit Band Series"
             ),
             BandConnectionMonitor.supportedDeviceDisplayNames
@@ -44,5 +45,17 @@ class BandConnectionMonitorTest {
         listOf("Car Audio", "Wireless Earbuds", "Pixel Watch", "Mi Watch", "Amazfit GTR", "Unknown").forEach { name ->
             assertFalse("Expected $name to be rejected", BandConnectionMonitor.isSupportedBandName(name))
         }
+    }
+
+    @Test
+    fun detectsBandDisplayProfileFromBluetoothName() {
+        assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Mi Band 4"))
+        assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Mi Smart Band 5"))
+        assertEquals(BandDisplayProfile.COMPACT_4_5, BandConnectionMonitor.detectProfileFromName("Amazfit Band 5"))
+        assertEquals(BandDisplayProfile.MEDIUM_6, BandConnectionMonitor.detectProfileFromName("Mi Smart Band 6"))
+        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 7"))
+        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 8"))
+        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 9"))
+        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit Band 7"))
     }
 }

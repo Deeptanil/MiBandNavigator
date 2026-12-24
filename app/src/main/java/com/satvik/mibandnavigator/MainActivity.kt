@@ -698,6 +698,15 @@ fun SettingsScreen(
     var checkingUpdate by remember { mutableStateOf(false) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
 
+    val bandMonitor = remember { BandConnectionMonitor(context) }
+    val detectedBandInfo = remember { bandMonitor.getConnectedBandInfo() }
+    var bandProfilePref by remember { mutableStateOf(BandConnectionMonitor.profilePreferenceFromPrefs(sharedPrefs)) }
+    val activeBandProfile = when (bandProfilePref) {
+        BandProfilePreference.AUTO -> detectedBandInfo?.profile ?: BandDisplayProfile.COMPACT_4_5
+        BandProfilePreference.COMPACT_4_5 -> BandDisplayProfile.COMPACT_4_5
+        BandProfilePreference.MEDIUM_6 -> BandDisplayProfile.MEDIUM_6
+        BandProfilePreference.WIDE_7_8_9 -> BandDisplayProfile.WIDE_7_8_9
+    }
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", false)) }
     var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", false)) }
@@ -758,13 +767,35 @@ fun SettingsScreen(
                     onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Text("Band Screen Size", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text(
+                    if (detectedBandInfo != null) {
+                        "Detected: ${detectedBandInfo.name} -> ${activeBandProfile.displayLabel}"
+                    } else {
+                        "Auto defaults to Mi Band 4/5 (126×294) when disconnected"
+                    },
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                SegmentedSelectorRow(
+                    options = BandProfilePreference.entries.map { it.label },
+                    selectedIndex = BandProfilePreference.entries.indexOf(bandProfilePref).coerceAtLeast(0),
+                    onSelected = { idx ->
+                        val chosen = BandProfilePreference.entries[idx]
+                        bandProfilePref = chosen
+                        BandConnectionMonitor.saveProfilePreferenceToPrefs(sharedPrefs, chosen)
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
                 WatchDisplaySimulator(
                     navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
                     style = arrowStyle,
                     showRoadName = showRoadNameEnabled,
-                    showEta = showEtaEnabled
+                    showEta = showEtaEnabled,
+                    profile = activeBandProfile
                 )
             }
         }
@@ -936,21 +967,27 @@ fun WatchDisplaySimulator(
     navData: NavData,
     style: ArrowStyle,
     showRoadName: Boolean = true,
-    showEta: Boolean = true
+    showEta: Boolean = true,
+    profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
 ) {
-    val message = remember(navData, style, showRoadName, showEta) {
-        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta)
+    val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
+        ArrowStyle.BOLD_BLOCK
+    } else {
+        style
+    }
+    val message = remember(navData, style, showRoadName, showEta, profile) {
+        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta, profile = profile)
     }
 
-    // Real Mi Smart Band 5 1.1" AMOLED proportions: 126x294 px pill (~11-12 chars/line)
+    // Scaled Mi Band AMOLED proportions based on detected/selected BandDisplayProfile
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
-                .width(126.dp)
-                .height(294.dp)
+                .width(profile.previewWidthDp.dp)
+                .height(profile.previewHeightDp.dp)
                 .border(3.dp, Color(0xFF334155), RoundedCornerShape(42.dp)),
             shape = RoundedCornerShape(42.dp),
             color = Color.Black
@@ -990,7 +1027,7 @@ fun WatchDisplaySimulator(
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    if (style == ArrowStyle.PIXEL_TILES) {
+                    if (effectiveStyle == ArrowStyle.PIXEL_TILES) {
                         if (message.title.isNotBlank()) {
                             Text(
                                 text = "${message.title}:",
@@ -1248,7 +1285,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.11.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.12.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1353,6 +1390,7 @@ fun TestNavigationSection() {
     val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
     val showEta = sharedPrefs.getBoolean("show_eta", false)
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
+    val bandProfile = remember { BandConnectionMonitor(context).resolveActiveProfile(sharedPrefs) }
     val currentPreset = previewPresets[presetIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1400,7 +1438,7 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta)
+                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta, profile = bandProfile)
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

@@ -232,4 +232,31 @@ class ArrowArtTest {
         )
         assertTrue(roadOnly.body.contains("\u3000\u3000\u3000\u300050M\n\u3000\u3000\u3000MG Rd\n "))
     }
+
+    @Test
+    fun scalesArrowsAndFallsBackFromTilesOnWideBands() {
+        val mediumAscii = ArrowArt.renderArrow(
+            NavDirection.TURN_LEFT,
+            style = ArrowStyle.ASCII_4_LINE,
+            profile = BandDisplayProfile.MEDIUM_6
+        )
+        assertEquals(5, mediumAscii.lines().size)
+
+        val wideAscii = ArrowArt.renderArrow(
+            NavDirection.TURN_LEFT,
+            style = ArrowStyle.ASCII_4_LINE,
+            profile = BandDisplayProfile.WIDE_7_8_9
+        )
+        assertEquals(6, wideAscii.lines().size)
+
+        val wideTilesMsg = ArrowArt.formatNotification(
+            NavData("150 m", "Outer Ring Road", NavDirection.TURN_LEFT, eta = "12 mins", distanceMeters = 150),
+            style = ArrowStyle.PIXEL_TILES,
+            showRoadName = true,
+            showEta = true,
+            profile = BandDisplayProfile.WIDE_7_8_9
+        )
+        assertTrue(wideTilesMsg.body.contains("◢██"))
+        assertTrue(wideTilesMsg.body.contains("Outer Ring Road"))
+    }
 }

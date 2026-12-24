@@ -54,16 +54,26 @@ object ArrowArt {
     fun renderArrow(
         direction: NavDirection,
         style: ArrowStyle,
-        exitNumber: Int? = null
+        exitNumber: Int? = null,
+        profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
     ): String {
-        val lines = when (style) {
+        val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
+            ArrowStyle.BOLD_BLOCK
+        } else {
+            style
+        }
+        val lines = when (effectiveStyle) {
             ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
-            ArrowStyle.ASCII_4_LINE -> renderBigLines(direction, exitNumber)
-            ArrowStyle.BOLD_BLOCK -> renderBoldBlockLines(direction, exitNumber)
+            ArrowStyle.ASCII_4_LINE -> renderScaledAsciiLines(direction, exitNumber, profile)
+            ArrowStyle.BOLD_BLOCK -> renderScaledBoldLines(direction, exitNumber, profile)
             ArrowStyle.PIXEL_TILES -> renderPixelTileLines(direction)
         }
 
-        val maxLineLen = if (style == ArrowStyle.BOLD_BLOCK) MAX_BOLD_LINE_LENGTH else MAX_ASCII_LINE_LENGTH
+        val maxLineLen = if (effectiveStyle == ArrowStyle.BOLD_BLOCK) {
+            profile.maxBoldLineLength
+        } else {
+            profile.maxArrowLineLength
+        }
         return lines.joinToString("\n") { line ->
             val sanitized = line.replace('\t', ' ').trimEnd()
             if (sanitized.length > maxLineLen) {
@@ -93,8 +103,14 @@ object ArrowArt {
         style: ArrowStyle,
         nowMinutesOfDay: Int? = currentMinutesOfDay(),
         showRoadName: Boolean = true,
-        showEta: Boolean = true
+        showEta: Boolean = true,
+        profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
     ): BandMessage {
+        val effectiveStyle = if (style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles) {
+            ArrowStyle.BOLD_BLOCK
+        } else {
+            style
+        }
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = formatActionTag(navData.direction, navData.exitNumber)
         val effectiveArrowDir = if (navData.direction == NavDirection.ROUNDABOUT && navData.roundaboutDirection != null) {
@@ -103,30 +119,30 @@ object ArrowArt {
             navData.direction
         }
         val arrowBlock = when {
-            style == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT ->
+            effectiveStyle == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT ->
                 renderPixelTileRoundabout(navData.roundaboutDirection, navData.exitNumber).joinToString("\n")
-            style == ArrowStyle.COMPACT_1_LINE ->
-                centerTextForBand(renderArrow(effectiveArrowDir, style, navData.exitNumber))
+            effectiveStyle == ArrowStyle.COMPACT_1_LINE ->
+                centerTextForBand(renderArrow(effectiveArrowDir, effectiveStyle, navData.exitNumber, profile), profile.lineWidthChars)
             else ->
-                renderArrow(effectiveArrowDir, style, navData.exitNumber)
+                renderArrow(effectiveArrowDir, effectiveStyle, navData.exitNumber, profile)
         }
-        val road = truncateRoadName(navData.roadName)
+        val road = truncateRoadName(navData.roadName, maxLength = profile.maxRoadLength)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
-        val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
+        val blankLine = if (effectiveStyle == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
         val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
             val primaryLine = when {
-                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(10))
+                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(profile.maxRoadLength), profile.lineWidthChars)
                 navData.direction == NavDirection.ROUNDABOUT &&
-                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
-                    navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}")
-                navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT")
-                navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT")
-                showEta && timeLeft.isNotEmpty() -> centerTextForBand(timeLeft)
+                    !(effectiveStyle == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
+                    navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}", profile.lineWidthChars)
+                navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT", profile.lineWidthChars)
+                navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT", profile.lineWidthChars)
+                showEta && timeLeft.isNotEmpty() -> centerTextForBand(timeLeft, profile.lineWidthChars)
                 else -> null
             }
-            val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road) else null
+            val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road, profile.lineWidthChars) else null
 
             if (primaryLine != null) {
                 add(primaryLine)
@@ -141,21 +157,21 @@ object ArrowArt {
             }
         }
 
-        val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine) else ""
+        val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine, profile.lineWidthChars) else ""
 
         val bodyParts = buildList {
             add(arrowBlock)
-            if (style != ArrowStyle.PIXEL_TILES || !bothEtaAndRoadVisible) {
+            if (effectiveStyle != ArrowStyle.PIXEL_TILES || !bothEtaAndRoadVisible) {
                 add(blankLine)
             }
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
-            if (style == ArrowStyle.COMPACT_1_LINE) add(blankLine)
+            if (effectiveStyle == ArrowStyle.COMPACT_1_LINE) add(blankLine)
             addAll(footerLines)
         }
 
         // Start body on a new line so Gadgetbridge doesn't shift line 1 of the arrow after "title:"
         val rawBody = "\n" + bodyParts.joinToString("\n")
-        val maxBodyLines = (MAX_TOTAL_LINES - 1).coerceAtLeast(1)
+        val maxBodyLines = (profile.maxTotalLines - 1).coerceAtLeast(1)
         val cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
 
         return BandMessage(
@@ -164,8 +180,8 @@ object ArrowArt {
         )
     }
 
-    private fun centerTextForBand(text: String): String {
-        val spaces = ((11 - text.length) / 2).coerceIn(1, 5)
+    private fun centerTextForBand(text: String, lineWidth: Int = 11): String {
+        val spaces = ((lineWidth - text.length) / 2).coerceIn(1, (lineWidth / 2).coerceAtLeast(1))
         return FULL_WIDTH_SPACE.toString().repeat(spaces) + text
     }
 
@@ -314,6 +330,172 @@ object ArrowArt {
         NavDirection.ARRIVE_LEFT -> "<[END]"
         NavDirection.ARRIVE_RIGHT -> "[END]>"
         NavDirection.UNKNOWN -> "---"
+    }
+
+    private fun renderScaledAsciiLines(
+        direction: NavDirection,
+        exitNumber: Int?,
+        profile: BandDisplayProfile
+    ): List<String> = when (profile) {
+        BandDisplayProfile.COMPACT_4_5 -> renderBigLines(direction, exitNumber)
+        BandDisplayProfile.MEDIUM_6 -> renderLargeAsciiLines(direction, exitNumber, padCount = 3, tall = false)
+        BandDisplayProfile.WIDE_7_8_9 -> renderLargeAsciiLines(direction, exitNumber, padCount = 4, tall = true)
+    }
+
+    private fun renderScaledBoldLines(
+        direction: NavDirection,
+        exitNumber: Int?,
+        profile: BandDisplayProfile
+    ): List<String> = when (profile) {
+        BandDisplayProfile.COMPACT_4_5 -> renderBoldBlockLines(direction, exitNumber)
+        BandDisplayProfile.MEDIUM_6 -> renderLargeBoldLines(direction, exitNumber, padCount = 3, tall = false)
+        BandDisplayProfile.WIDE_7_8_9 -> renderLargeBoldLines(direction, exitNumber, padCount = 4, tall = true)
+    }
+
+    private fun renderLargeAsciiLines(
+        direction: NavDirection,
+        exitNumber: Int?,
+        padCount: Int,
+        tall: Boolean
+    ): List<String> {
+        val p = FULL_WIDTH_SPACE.toString().repeat(padCount)
+        val pWide = FULL_WIDTH_SPACE.toString().repeat((padCount - 1).coerceAtLeast(1))
+        val leftArrow = if (tall) {
+            listOf("$p   /===", "$p  /====", "$p<======", "$p  \\====", "$p   \\===", "$p     ||")
+        } else {
+            listOf("$p  /===", "$p<=====", "$p  \\===", "$p    ||", "$p    ||")
+        }
+        val rightArrow = if (tall) {
+            listOf("$p===\\   ", "$p====\\  ", "$p======>", "$p====/  ", "$p===/   ", "$p||")
+        } else {
+            listOf("$p===\\  ", "$p=====>", "$p===/  ", "$p||", "$p||")
+        }
+        val upArrow = if (tall) {
+            listOf("$p  /\\  ", "$p /||\\ ", "$p/ || \\", "$p  ||  ", "$p  ||  ", "$p  ||  ")
+        } else {
+            listOf("$p  /\\  ", "$p /||\\ ", "$p/ || \\", "$p  ||  ", "$p  ||  ")
+        }
+        return when (direction) {
+            NavDirection.TURN_LEFT,
+            NavDirection.SHARP_LEFT,
+            NavDirection.SLIGHT_LEFT,
+            NavDirection.KEEP_LEFT,
+            NavDirection.RAMP_LEFT,
+            NavDirection.ARRIVE_LEFT -> leftArrow
+
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT -> if (tall) {
+                listOf("$p /---\\", "$p|    |", "$p|    |", "${p}V    |", "$p     |", "$p     |")
+            } else {
+                listOf("$p /--\\", "$p|   |", "${p}V   |", "$p    |", "$p    |")
+            }
+
+            NavDirection.U_TURN_RIGHT -> if (tall) {
+                listOf("$p /---\\", "$p|    |", "$p|    |", "$p|    V", "$p|", "$p|")
+            } else {
+                listOf("$p /--\\", "$p|   |", "$p|   V", "$p|", "$p|")
+            }
+
+            NavDirection.TURN_RIGHT,
+            NavDirection.SHARP_RIGHT,
+            NavDirection.SLIGHT_RIGHT,
+            NavDirection.KEEP_RIGHT,
+            NavDirection.RAMP_RIGHT,
+            NavDirection.ARRIVE_RIGHT -> rightArrow
+
+            NavDirection.STRAIGHT,
+            NavDirection.FLYOVER,
+            NavDirection.MERGE -> upArrow
+
+            NavDirection.ROUNDABOUT -> if (tall) {
+                listOf(
+                    "$pWide /---\\",
+                    "$pWide|     |",
+                    "$pWide|   ==+>",
+                    "$pWide|     |",
+                    "$pWide \\---/",
+                    if (exitNumber != null) "$pWide EX $exitNumber" else "$pWide  ||"
+                )
+            } else {
+                listOf(
+                    "$pWide /--\\",
+                    "$pWide|    |",
+                    "$pWide|  ==+>",
+                    "$pWide \\--/",
+                    if (exitNumber != null) "$pWide EX $exitNumber" else "$pWide  ||"
+                )
+            }
+            NavDirection.ARRIVE -> listOf("$p[====]", "$p| END|", "$p|    |", "$p[====]")
+            NavDirection.UNKNOWN -> listOf("$p  ^", "$p  |")
+        }
+    }
+
+    private fun renderLargeBoldLines(
+        direction: NavDirection,
+        exitNumber: Int?,
+        padCount: Int,
+        tall: Boolean
+    ): List<String> {
+        val p = FULL_WIDTH_SPACE.toString().repeat(padCount)
+        val pLead = FULL_WIDTH_SPACE.toString().repeat((padCount - 1).coerceAtLeast(1))
+        val leftArrow = if (tall) {
+            listOf("${p}◢██", "${pLead}◢████", "${pLead}█████", "${pLead}◥████", "${p}◥██", "${p}  ██")
+        } else {
+            listOf("${p}◢██", "${pLead}◢████", "${pLead}◥████", "${p}◥██", "${p}  ██")
+        }
+        val rightArrow = if (tall) {
+            listOf("${p}██◣", "${pLead}████◣", "${pLead}█████", "${pLead}████◤", "${p}██◤", "${p}██")
+        } else {
+            listOf("${p}██◣", "${pLead}████◣", "${pLead}████◤", "${p}██◤", "${p}██")
+        }
+        val upArrow = if (tall) {
+            listOf("${p} ◢◣", "${p}◢██◣", "${p}████", "${p} ██", "${p} ██", "${p} ██")
+        } else {
+            listOf("${p} ◢◣", "${p}◢██◣", "${p}████", "${p} ██", "${p} ██")
+        }
+        return when (direction) {
+            NavDirection.TURN_LEFT,
+            NavDirection.SHARP_LEFT,
+            NavDirection.SLIGHT_LEFT,
+            NavDirection.KEEP_LEFT,
+            NavDirection.RAMP_LEFT,
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT,
+            NavDirection.ARRIVE_LEFT -> leftArrow
+
+            NavDirection.TURN_RIGHT,
+            NavDirection.SHARP_RIGHT,
+            NavDirection.SLIGHT_RIGHT,
+            NavDirection.KEEP_RIGHT,
+            NavDirection.RAMP_RIGHT,
+            NavDirection.U_TURN_RIGHT,
+            NavDirection.ARRIVE_RIGHT -> rightArrow
+
+            NavDirection.STRAIGHT,
+            NavDirection.FLYOVER,
+            NavDirection.MERGE -> upArrow
+
+            NavDirection.ROUNDABOUT -> if (tall) {
+                listOf(
+                    "${p}◢██◣",
+                    "${p}█${FULL_WIDTH_SPACE}█",
+                    "${p}█${FULL_WIDTH_SPACE}██>",
+                    "${p}█${FULL_WIDTH_SPACE}█",
+                    "${p}◥██◤",
+                    if (exitNumber != null) "${p}EX $exitNumber" else "${p} ██"
+                )
+            } else {
+                listOf(
+                    "${p}◢██◣",
+                    "${p}█${FULL_WIDTH_SPACE}██>",
+                    "${p}█${FULL_WIDTH_SPACE}█",
+                    "${p}◥██◤",
+                    if (exitNumber != null) "${p}EX $exitNumber" else "${p} ██"
+                )
+            }
+            NavDirection.ARRIVE -> listOf("${p}████", "${p}END", "${p}████")
+            NavDirection.UNKNOWN -> listOf("${p}██", "${p}██")
+        }
     }
 
     private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> {

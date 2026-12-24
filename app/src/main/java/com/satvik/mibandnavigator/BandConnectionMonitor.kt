@@ -5,9 +5,73 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+
+enum class BandDisplayProfile(
+    val displayLabel: String,
+    val shortLabel: String,
+    val lineWidthChars: Int,
+    val maxRoadLength: Int,
+    val maxArrowLineLength: Int,
+    val maxBoldLineLength: Int,
+    val maxTotalLines: Int,
+    val supportsPixelTiles: Boolean,
+    val previewWidthDp: Int,
+    val previewHeightDp: Int
+) {
+    COMPACT_4_5(
+        displayLabel = "Mi Band 4 / 5 (126×294)",
+        shortLabel = "Band 4/5",
+        lineWidthChars = 11,
+        maxRoadLength = 10,
+        maxArrowLineLength = 10,
+        maxBoldLineLength = 12,
+        maxTotalLines = 11,
+        supportsPixelTiles = true,
+        previewWidthDp = 126,
+        previewHeightDp = 294
+    ),
+    MEDIUM_6(
+        displayLabel = "Mi Band 6 (152×486)",
+        shortLabel = "Band 6",
+        lineWidthChars = 14,
+        maxRoadLength = 13,
+        maxArrowLineLength = 14,
+        maxBoldLineLength = 14,
+        maxTotalLines = 13,
+        supportsPixelTiles = true,
+        previewWidthDp = 142,
+        previewHeightDp = 340
+    ),
+    WIDE_7_8_9(
+        displayLabel = "Mi Band 7 / 8 / 9 (192×490)",
+        shortLabel = "Band 7/8/9",
+        lineWidthChars = 17,
+        maxRoadLength = 16,
+        maxArrowLineLength = 17,
+        maxBoldLineLength = 17,
+        maxTotalLines = 13,
+        supportsPixelTiles = false,
+        previewWidthDp = 164,
+        previewHeightDp = 360
+    )
+}
+
+enum class BandProfilePreference(val prefValue: String, val label: String) {
+    AUTO("AUTO", "Auto"),
+    COMPACT_4_5("COMPACT_4_5", "Band 4/5"),
+    MEDIUM_6("MEDIUM_6", "Band 6"),
+    WIDE_7_8_9("WIDE_7_8_9", "Band 7/8/9")
+}
+
+data class ConnectedBandInfo(
+    val address: String,
+    val name: String,
+    val profile: BandDisplayProfile
+)
 
 class BandConnectionMonitor(context: Context) {
     private val appContext = context.applicationContext
@@ -17,7 +81,10 @@ class BandConnectionMonitor(context: Context) {
     fun isSupportedBandConnected(): Boolean = getConnectedBandAddress() != null
 
     @SuppressLint("MissingPermission")
-    fun getConnectedBandAddress(): String? {
+    fun getConnectedBandAddress(): String? = getConnectedBandInfo()?.address
+
+    @SuppressLint("MissingPermission")
+    fun getConnectedBandInfo(): ConnectedBandInfo? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) !=
             PackageManager.PERMISSION_GRANTED
@@ -34,26 +101,65 @@ class BandConnectionMonitor(context: Context) {
             }
 
             bluetoothManager.getConnectedDevices(BluetoothProfile.GATT)
-                .firstOrNull { device ->
+                .firstNotNullOfOrNull { device ->
                     val currentName = device.name.orEmpty()
                     val bondedName = bondedNamesByAddress[device.address].orEmpty()
-                    isSupportedBandName(currentName) || isSupportedBandName(bondedName)
+                    val resolvedName = when {
+                        isSupportedBandName(currentName) -> currentName
+                        isSupportedBandName(bondedName) -> bondedName
+                        else -> null
+                    } ?: return@firstNotNullOfOrNull null
+
+                    ConnectedBandInfo(
+                        address = device.address,
+                        name = resolvedName,
+                        profile = detectProfileFromName(resolvedName)
+                    )
                 }
-                ?.address
         } catch (_: SecurityException) {
             null
         }
     }
 
+    fun resolveActiveProfile(prefs: SharedPreferences): BandDisplayProfile {
+        return when (profilePreferenceFromPrefs(prefs)) {
+            BandProfilePreference.AUTO -> getConnectedBandInfo()?.profile ?: BandDisplayProfile.COMPACT_4_5
+            BandProfilePreference.COMPACT_4_5 -> BandDisplayProfile.COMPACT_4_5
+            BandProfilePreference.MEDIUM_6 -> BandDisplayProfile.MEDIUM_6
+            BandProfilePreference.WIDE_7_8_9 -> BandDisplayProfile.WIDE_7_8_9
+        }
+    }
+
     companion object {
+        private const val PREF_BAND_PROFILE = "band_profile_mode"
+
         internal val supportedDeviceDisplayNames = listOf(
             "Mi Band 4",
             "Mi Band 5",
             "Mi Band 6",
             "Mi Band 7",
             "Mi Band 8",
+            "Mi Band 9",
             "Amazfit Band Series"
         )
+
+        fun profilePreferenceFromPrefs(prefs: SharedPreferences): BandProfilePreference {
+            val raw = prefs.getString(PREF_BAND_PROFILE, BandProfilePreference.AUTO.prefValue)
+            return BandProfilePreference.entries.firstOrNull { it.prefValue == raw } ?: BandProfilePreference.AUTO
+        }
+
+        fun saveProfilePreferenceToPrefs(prefs: SharedPreferences, pref: BandProfilePreference) {
+            prefs.edit().putString(PREF_BAND_PROFILE, pref.prefValue).apply()
+        }
+
+        internal fun detectProfileFromName(name: String): BandDisplayProfile {
+            val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+            return when {
+                Regex("\\bband\\s*(7|8|9)\\b").containsMatchIn(normalized) -> BandDisplayProfile.WIDE_7_8_9
+                Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> BandDisplayProfile.MEDIUM_6
+                else -> BandDisplayProfile.COMPACT_4_5
+            }
+        }
 
         internal fun isSupportedBandName(name: String): Boolean {
             val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
