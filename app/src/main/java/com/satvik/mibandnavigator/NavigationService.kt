@@ -50,7 +50,7 @@ class NavigationService : NotificationListenerService() {
     private val remuteRunnable = Runnable {
         val mac = mutedBandAddress ?: return@Runnable
         if (activeNavigationPackage != null &&
-            getSharedPreferences("NavSettings", Context.MODE_PRIVATE).getBoolean("auto_mute_gadgetbridge", false)
+            getSharedPreferences("NavSettings", Context.MODE_PRIVATE).getBoolean("auto_mute_gadgetbridge", true)
         ) {
             GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 0)
         }
@@ -202,7 +202,7 @@ class NavigationService : NotificationListenerService() {
         val extras = sbn.notification.extras
         val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
-        val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", false)
+        val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", true)
         val rightHandTraffic = sharedPrefs.getBoolean("right_hand_traffic", false)
 
         val title = extras.getCharSequence("android.title")?.toString() ?: ""
@@ -224,14 +224,14 @@ class NavigationService : NotificationListenerService() {
         activeNavigationPackage = sbn.packageName
         lastActiveNavData = cleanData
 
-        if (wasInactive && sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) {
+        if (wasInactive && sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) {
             bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
                 GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 0)
                 mutedBandAddress = mac
             }
         }
 
-        if (wasInactive && sharedPrefs.getBoolean("disable_night_mode_nav", false)) {
+        if (wasInactive && sharedPrefs.getBoolean("disable_night_mode_nav", true)) {
             bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
                 GadgetbridgeBridge.setNightMode(this, mac, GadgetbridgeBridge.NIGHT_MODE_OFF)
                 nightModeBandAddress = mac
@@ -320,8 +320,8 @@ class NavigationService : NotificationListenerService() {
         }
         nightModeBandAddress?.let { mac ->
             val restoreMode = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
-                .getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SCHEDULED)
-                ?: GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
+                .getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SUNSET)
+                ?: GadgetbridgeBridge.NIGHT_MODE_SUNSET
             GadgetbridgeBridge.setNightMode(this, mac, restoreMode)
             nightModeBandAddress = null
         }

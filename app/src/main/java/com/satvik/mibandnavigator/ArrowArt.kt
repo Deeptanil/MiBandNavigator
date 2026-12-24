@@ -116,17 +116,29 @@ object ArrowArt {
 
         val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
-            when {
-                navData.nextInstruction.isNotEmpty() -> add(centerTextForBand(navData.nextInstruction.take(10)))
+            val primaryLine = when {
+                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(10))
                 navData.direction == NavDirection.ROUNDABOUT &&
                     !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..4) &&
-                    navData.exitNumber != null -> add(centerTextForBand("EXIT ${navData.exitNumber}"))
-                navData.direction == NavDirection.ARRIVE_LEFT -> add(centerTextForBand("END LEFT"))
-                navData.direction == NavDirection.ARRIVE_RIGHT -> add(centerTextForBand("END RIGHT"))
-                showEta && timeLeft.isNotEmpty() -> add(centerTextForBand(timeLeft))
-                else -> add(blankLine)
+                    navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}")
+                navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT")
+                navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT")
+                showEta && timeLeft.isNotEmpty() -> centerTextForBand(timeLeft)
+                else -> null
             }
-            if (showRoadName && road.isNotEmpty()) add(centerTextForBand(road)) else add(blankLine)
+            val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road) else null
+
+            if (primaryLine != null) {
+                add(primaryLine)
+                add(roadLine ?: blankLine)
+            } else if (roadLine != null) {
+                // Place road name directly below distance when ETA is off so it stays visible
+                add(roadLine)
+                add(blankLine)
+            } else {
+                add(blankLine)
+                add(blankLine)
+            }
         }
 
         val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine) else ""

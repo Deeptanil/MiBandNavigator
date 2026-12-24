@@ -216,5 +216,13 @@ class ArrowArtTest {
         )
         assertFalse(hiddenEta.body.contains("15 mins"))
         assertEquals(fiftyM.fullText.lines().size, hiddenEta.fullText.lines().size)
+
+        val roadOnly = ArrowArt.formatNotification(
+            NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
+            style = ArrowStyle.PIXEL_TILES,
+            showRoadName = true,
+            showEta = false
+        )
+        assertTrue(roadOnly.body.contains("\u3000\u3000\u3000\u300050M\n\u3000\u3000\u3000MG Rd\n "))
     }
 }

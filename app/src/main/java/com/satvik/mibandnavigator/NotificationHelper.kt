@@ -30,8 +30,8 @@ class NotificationHelper(private val context: Context) {
     }
 
     fun sendToBand(navData: NavData, alert: Boolean = true) {
-        val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
-        val showEta = sharedPrefs.getBoolean("show_eta", true)
+        val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
+        val showEta = sharedPrefs.getBoolean("show_eta", false)
         val style = ArrowArt.styleFromPrefs(sharedPrefs)
         val message = ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta)
 

@@ -699,16 +699,16 @@ fun SettingsScreen(
     var updateStatus by remember { mutableStateOf<String?>(null) }
 
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
-    var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", true)) }
-    var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", true)) }
+    var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", false)) }
+    var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", false)) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
-    var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", false)) }
-    var disableNightModeNav by remember { mutableStateOf(sharedPrefs.getBoolean("disable_night_mode_nav", false)) }
+    var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) }
+    var disableNightModeNav by remember { mutableStateOf(sharedPrefs.getBoolean("disable_night_mode_nav", true)) }
     var nightModeRestore by remember {
-        mutableStateOf(sharedPrefs.getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SCHEDULED) ?: GadgetbridgeBridge.NIGHT_MODE_SCHEDULED)
+        mutableStateOf(sharedPrefs.getString("night_mode_restore", GadgetbridgeBridge.NIGHT_MODE_SUNSET) ?: GadgetbridgeBridge.NIGHT_MODE_SUNSET)
     }
-    var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", false)) }
+    var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", true)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
 
@@ -1236,7 +1236,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.10.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.10.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1334,8 +1334,8 @@ fun TestNavigationSection() {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var presetIndex by remember { mutableIntStateOf(0) }
-    val showRoadName = sharedPrefs.getBoolean("show_road_name", true)
-    val showEta = sharedPrefs.getBoolean("show_eta", true)
+    val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
+    val showEta = sharedPrefs.getBoolean("show_eta", false)
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val currentPreset = previewPresets[presetIndex]
 
