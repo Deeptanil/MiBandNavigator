@@ -936,18 +936,19 @@ fun WatchDisplaySimulator(
     ) {
         Surface(
             modifier = Modifier
-                .width(134.dp)
-                .height(312.dp)
-                .border(3.dp, Color(0xFF334155), RoundedCornerShape(44.dp)),
-            shape = RoundedCornerShape(44.dp),
+                .width(126.dp)
+                .height(294.dp)
+                .border(3.dp, Color(0xFF334155), RoundedCornerShape(42.dp)),
+            shape = RoundedCornerShape(42.dp),
             color = Color.Black
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 18.dp),
+                    .padding(horizontal = 13.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
+                Spacer(modifier = Modifier.height(6.dp))
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.Start
@@ -963,15 +964,15 @@ fun WatchDisplaySimulator(
                             Text(
                                 text = "APP",
                                 color = Color.White,
-                                fontSize = 9.sp,
+                                fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
                             )
                         }
                         Text(
                             text = "MiBand",
                             color = TextGray,
-                            fontSize = 12.sp,
+                            fontSize = 10.sp,
                             maxLines = 1
                         )
                     }
@@ -981,19 +982,19 @@ fun WatchDisplaySimulator(
                             Text(
                                 text = "${message.title}:",
                                 color = Color.White,
-                                fontSize = 16.sp,
-                                lineHeight = 22.sp,
+                                fontSize = 13.sp,
+                                lineHeight = 16.sp,
                                 fontFamily = FontFamily.Default
                             )
                         }
                         Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             PixelTilePreviewCanvas(
                                 direction = navData.direction,
                                 roundaboutDir = navData.roundaboutDirection,
-                                modifier = Modifier.size(width = 96.dp, height = 96.dp)
+                                modifier = Modifier.size(width = 70.dp, height = 70.dp)
                             )
                         }
                         val footerText = message.body.trimStart('\n').lines().drop(4).joinToString("\n")
@@ -1001,8 +1002,8 @@ fun WatchDisplaySimulator(
                             Text(
                                 text = footerText,
                                 color = Color.White,
-                                fontSize = 16.sp,
-                                lineHeight = 22.sp,
+                                fontSize = 13.sp,
+                                lineHeight = 16.sp,
                                 fontFamily = FontFamily.Default
                             )
                         }
@@ -1010,8 +1011,8 @@ fun WatchDisplaySimulator(
                         Text(
                             text = message.fullText,
                             color = Color.White,
-                            fontSize = 16.sp,
-                            lineHeight = 22.sp,
+                            fontSize = 13.sp,
+                            lineHeight = 16.sp,
                             fontFamily = FontFamily.Default
                         )
                     }
@@ -1173,7 +1174,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
