@@ -16,7 +16,9 @@
 
 ## Demo
 
-![MiBandNavigator Demo](.github/demo.gif)
+| Mi Band Navigation | App & Test Bench |
+| :---: | :---: |
+| ![MiBandNavigator Band Demo](.github/demo-band.gif) | ![MiBandNavigator App Demo](.github/demo.gif) |
 
 ---
 
