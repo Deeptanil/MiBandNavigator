@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="MiBand-Navigator-Logo.png" alt="MiBand Navigator Logo" width="110"/>
-
-# MiBand Navigator
+![MiBandNavigator](.github/social-preview.png)
 
 **Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
 
