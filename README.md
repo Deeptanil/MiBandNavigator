@@ -14,6 +14,14 @@
 
 ---
 
+## Demo
+
+<video src="https://raw.githubusercontent.com/Deeptanil/MiBandNavigator/main/.github/demo.mp4" controls autoplay loop muted width="100%"></video>
+
+[Download / Watch Demo Video](.github/demo.mp4)
+
+---
+
 ## Overview
 
 MiBand Navigator reads active navigation notifications and relays compact, glanceable turn-by-turn alerts to your Mi Band over standard Android notifications (`nav_channel`), without needing a custom BLE connection.
