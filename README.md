@@ -23,15 +23,16 @@ MiBand Navigator reads active navigation notifications and relays compact, glanc
 ## Features
 
 - **4 Arrow Modes (`ArrowArt.kt`)**
+  - **1-Line:** Ultra-short single-line ASCII arrows (`<--`, `-->`, `^|`).
   - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band firmware with zero missing-glyph boxes.
-  - **Bold Block Arrows (Custom Font):** Solid 4-line block/triangle arrows (`█ ◢ ◣ ◤ ◥ ▲ ▼ ◎`) for bands running `fonts/Mili_cinco_zh.ft`.
+  - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid 4-line block/triangle arrows (works natively on Mi Band 5 `1.0.2.78` stock font and most Huami bands).
   - **Pixel Tiles (`fonts/mi-band-5/MiBand5_Tiles_v6.ft`):** Crisp **96×96 px (4×4 tile)** pixel-art turn arrows, roundabout rings with exit numbers `1–4` inside, overpass flyover, highway off-ramps, U-turns, merges, and arrival pins.
-  - **Compact 1-Line:** Ultra-short single-line ASCII arrows.
-- **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive.
-- **Compact Riding Layout:** Uppercase title (`150M  LEFT`, `NOW   U-TURN`), arrow block, road name truncated to `<= 16` chars, and optional `ETA | KM` footer.
-- **Smart Vibration & Auto-Mute (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0`) while navigating, pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp). Can also disable band **Night Mode** during trips and restore your **Scheduled** or **Sunset** setting when navigation ends.
-- **Keep Display Awake & In-App Updates:** Optional 6s refresh while navigating, plus background GitHub Release checks with inline download progress and cached **Install Now** support.
-- **Multi-App Navigation Detection:** Automatically detects Google Maps (including patched `.apps.maps` variants), Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and `CATEGORY_NAVIGATION` apps.
+- **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number + Left/Right-Hand traffic awareness), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive (Left/Right/Center).
+- **Customizable Centered Riding Layout:** Uppercase maneuver header (`TURN`, `SLIGHT`, `ROUNDABOUT`), arrow block, centered distance (`50M`, `500M`), centered time-left (`15 mins`, `1h 20m`), and optional road name (`<= 10` chars). Toggle **Show Road Name** and **Show ETA** independently (hidden lines insert blank lines to preserve layout height; removes the arrow-to-distance gap when both are enabled).
+- **Smart Vibration, Auto-Mute & Night Mode (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0x` on refresh/500m), pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp). Can also disable band **Night Mode** during trips and restore your **Scheduled** or **Sunset** setting when navigation ends.
+- **Keep Display Awake & In-App Updates:** Optional `6s` refresh while navigating, plus background GitHub Release checks with auto-download, cached **Install Now**, and automatic stale-cache cleanup.
+- **Watch Preview & Test Bench:** True-to-scale Mi Band 5 simulator with 22 maneuver presets (including live Pixel Tiles rendering) and 1-tap test notifications.
+- **Multi-App Navigation Detection:** Automatically detects Google Maps (including patched `.apps.maps` variants), Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and `CATEGORY_NAVIGATION` apps (locking onto the first active app).
 
 ## Installation
 
@@ -53,11 +54,11 @@ cd MiBandNavigator
 2. **Grant permissions** when opening MiBand Navigator (Notification Access, Nearby Devices, Post Notifications).
 3. **Allowlist `com.deeptanil.mibandnavigator`** in Gadgetbridge (or Zepp Life App Alerts).
    - *Optional (Auto-Mute & Tiered Vibration):* In **Gadgetbridge -> Developer options -> Intent API**, enable **Allow 3rd party apps to change settings**, restart Gadgetbridge, and turn on **Auto-Mute Band (Gadgetbridge)** in MiBand Navigator **Settings**.
-4. **Configure Display & Traffic Side** in **Settings** (`4-Line ASCII` / `Bold Block` / `1-Line`, `Left-Hand` / `Right-Hand` roundabouts, **Show Road Name**, **Keep Display Awake**).
+4. **Configure Display & Traffic Side** in **Settings** (`1-Line` / `ASCII` / `Bold` / `Tiles`, **Show Road Name**, **Show ETA**, `Left-Hand` / `Right-Hand` roundabouts, **Keep Display Awake**, and **Disable Night Mode on Trip**).
 5. **Disable Battery Optimization** for both MiBand Navigator and Gadgetbridge / Zepp.
 6. **Test before riding:** Use the **Mi Band Preview & Test Bench** on the home screen to send a test alert and check line wrapping.
 
-See [docs/GUIDE.md](docs/GUIDE.md) for the full setup, vibration-silencing, watch compatibility, and custom `.ft` font guide.
+See [docs/GUIDE.md](docs/GUIDE.md) for the setup guide and [docs/HELP.md](docs/HELP.md) for the full Help, Troubleshooting & How-It-Works FAQ.
 
 ## Watch Compatibility
 
