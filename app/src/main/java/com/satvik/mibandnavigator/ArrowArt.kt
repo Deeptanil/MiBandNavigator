@@ -359,7 +359,7 @@ object ArrowArt {
     }
 
     private fun renderBoldBlockLines(direction: NavDirection, exitNumber: Int?): List<String> {
-        val pad2 = "$FULL_WIDTH_SPACE$FULL_WIDTH_SPACE"
+        val pad2 = "$FULL_WIDTH_SPACE"
         val pad3 = "$pad2$FULL_WIDTH_SPACE"
         val pad4 = "$pad3$FULL_WIDTH_SPACE"
         val leftArrow = listOf(

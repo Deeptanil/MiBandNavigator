@@ -131,6 +131,10 @@ class NavigationParser {
     ): NavDirection? {
         return when {
             text.contains("u-turn") || text.contains("u turn") -> NavDirection.U_TURN_LEFT
+            text.contains("sharp left") -> NavDirection.SHARP_LEFT
+            text.contains("sharp right") -> NavDirection.SHARP_RIGHT
+            text.contains("slight left") || text.contains("bear left") -> NavDirection.SLIGHT_LEFT
+            text.contains("slight right") || text.contains("bear right") -> NavDirection.SLIGHT_RIGHT
             text.contains("left") -> NavDirection.TURN_LEFT
             text.contains("right") -> NavDirection.TURN_RIGHT
             text.contains("straight") || text.contains("continue") -> NavDirection.STRAIGHT

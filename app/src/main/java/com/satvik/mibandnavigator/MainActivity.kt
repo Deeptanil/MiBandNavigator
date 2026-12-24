@@ -1248,7 +1248,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.11.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.11.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1334,6 +1334,10 @@ private val previewPresets = listOf(
     parsedPreset("ROUNDABOUT EX 1", "200 m", "At the roundabout, take the 1st exit onto MG Rd", "7 min • 2.5 km"),
     parsedPreset("ROUNDABOUT EX 2", "200 m", "At the roundabout, take the 2nd exit onto Silk Board", "7 min • 2.5 km"),
     parsedPreset("ROUNDABOUT EX 3", "200 m", "At the roundabout, take the 3rd exit onto NH 44", "7 min • 2.5 km"),
+    parsedPreset("RND SLIGHT L", "200 m", "At the roundabout, take a slight left at 1st exit onto MG Rd", "7 min • 2.5 km"),
+    parsedPreset("RND SLIGHT R", "200 m", "At the roundabout, take a slight right at 3rd exit onto NH 44", "7 min • 2.5 km"),
+    parsedPreset("RND SHARP L", "200 m", "At the roundabout, take a sharp left at 4th exit onto Ring Rd", "7 min • 2.5 km"),
+    parsedPreset("RND SHARP R", "200 m", "At the roundabout, take a sharp right at 5th exit onto Bypass", "7 min • 2.5 km"),
     parsedPreset("U-TURN LEFT", "Now", "Make a left U-turn onto Outer Ring Rd", "19 min • 4.0 km"),
     parsedPreset("U-TURN RIGHT", "100 m", "Make a right U-turn onto Ring Rd", "21 min • 4.4 km"),
     parsedPreset("DOUBLE TURN", "100 m", "Turn right onto MG Rd", "5 min • 1.2 km", arrayOf("100 m", "Turn right onto MG Rd", "Then turn right")),
