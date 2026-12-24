@@ -35,7 +35,9 @@ class BandConnectionMonitorTest {
             "Xiaomi Smart Band 7",
             "Xiaomi Smart Band 8",
             "Amazfit Band 5",
-            "Amazfit Band 7"
+            "Amazfit Band 7",
+            "Amazfit GTS 4",
+            "Amazfit GTR 3"
         ).forEach { name ->
             assertTrue("Expected $name to be supported", BandConnectionMonitor.isSupportedBandName(name))
         }
@@ -43,7 +45,7 @@ class BandConnectionMonitorTest {
 
     @Test
     fun rejectsUnrelatedBluetoothDevices() {
-        listOf("Car Audio", "Wireless Earbuds", "Pixel Watch", "Mi Watch", "Amazfit GTR", "Unknown").forEach { name ->
+        listOf("Car Audio", "Wireless Earbuds", "Pixel Watch", "Mi Watch", "Garmin Fenix", "Unknown").forEach { name ->
             assertFalse("Expected $name to be rejected", BandConnectionMonitor.isSupportedBandName(name))
         }
     }
@@ -59,5 +61,6 @@ class BandConnectionMonitorTest {
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 8"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 9"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit Band 7"))
+        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit GTS 4"))
     }
 }

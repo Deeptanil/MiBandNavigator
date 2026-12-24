@@ -571,7 +571,9 @@ fun SetupScreen() {
         Spacer(modifier = Modifier.height(24.dp))
         Text("COMPATIBLE DEVICES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(12.dp))
-        CompatibleDevicesSection()
+        CompatibleDevicesSection(onOpenDoc = { anchor ->
+            openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#$anchor")
+        })
 
         Spacer(modifier = Modifier.height(80.dp))
     }
@@ -595,31 +597,42 @@ fun GuideLinkCard(title: String, subtitle: String, icon: ImageVector, onClick: (
     }
 }
 
+private data class CompatibleDeviceItem(
+    val name: String,
+    val tier: String,
+    val note: String,
+    val docAnchor: String
+)
+
 @Composable
-fun CompatibleDevicesSection() {
+fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
     val devices = listOf(
-        Triple("Mi Band 5", "FULL", "Tiles (.ft) • Auto-Mute"),
-        Triple("Amazfit Band 5", "HIGH", "Tiles (.ft) • Auto-Mute"),
-        Triple("Mi Band 6", "HIGH", "5-Line • .ft (Untested)"),
-        Triple("Mi Band 4", "HIGH", "4-Line • .ft (Untested)"),
-        Triple("Mi Band 7", "GOOD", "6-Line • Auto-Mute"),
-        Triple("Amazfit Band 7", "GOOD", "5-Line • Notifs"),
-        Triple("Mi Band 8 / 9", "GOOD", "6-Line • Notifs Only"),
-        Triple("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs"),
-        Triple("Mi Band 3", "BASIC", "1-Line Only")
+        CompatibleDeviceItem("Mi Band 5", "FULL", "Tiles (.ft) • Auto-Mute", "mi-band-5"),
+        CompatibleDeviceItem("Amazfit Band 5", "HIGH", "Tiles (.ft) • Auto-Mute", "amazfit-band-5"),
+        CompatibleDeviceItem("Mi Band 6", "HIGH", "5-Line • .ft (Untested)", "mi-band-6"),
+        CompatibleDeviceItem("Mi Band 4", "HIGH", "4-Line • .ft (Untested)", "mi-band-4"),
+        CompatibleDeviceItem("Mi Band 7", "GOOD", "6-Line • Zepp OS Mini-App", "mi-band-7"),
+        CompatibleDeviceItem("Amazfit Band 7", "GOOD", "6-Line • Zepp OS Mini-App", "amazfit-band-7"),
+        CompatibleDeviceItem("Amazfit Zepp OS", "GOOD", "Zepp OS Mini-App (Untested)", "amazfit-zepp-os-watches"),
+        CompatibleDeviceItem("Mi Band 8 / 9", "GOOD", "6-Line • Notifs Only", "mi-band-8--9"),
+        CompatibleDeviceItem("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs", "mi-band-7--8--9-pro"),
+        CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3")
     )
 
     LazyRow(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(devices.size) { index ->
-            val (bandName, tier, supportNote) = devices[index]
-            val tierColor = when (tier) {
+            val item = devices[index]
+            val tierColor = when (item.tier) {
                 "FULL" -> Color(0xFF10B981)
                 "HIGH" -> CyanAccent
                 "GOOD" -> Color(0xFF60A5FA)
                 else -> TextGray
             }
             Card(
-                modifier = Modifier.width(148.dp).height(166.dp),
+                modifier = Modifier
+                    .width(148.dp)
+                    .height(166.dp)
+                    .clickable { onOpenDoc(item.docAnchor) },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = SlateCard)
             ) {
@@ -633,7 +646,7 @@ fun CompatibleDevicesSection() {
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            text = tier,
+                            text = item.tier,
                             color = tierColor,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
@@ -643,7 +656,7 @@ fun CompatibleDevicesSection() {
                     MiBandIcon(modifier = Modifier.size(40.dp), tint = TextGray, showTick = false)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            bandName,
+                            item.name,
                             fontWeight = FontWeight.Bold,
                             color = TextActive,
                             textAlign = TextAlign.Center,
@@ -651,7 +664,7 @@ fun CompatibleDevicesSection() {
                             maxLines = 1
                         )
                         Text(
-                            supportNote,
+                            item.note,
                             fontSize = 10.sp,
                             color = CyanAccent,
                             textAlign = TextAlign.Center,
@@ -763,7 +776,11 @@ fun SettingsScreen(
     }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", true)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
+    var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
+    val isZeppOsProfileSelected = activeBandProfile == BandDisplayProfile.WIDE_7_8_9 ||
+        (detectedBandInfo?.name?.lowercase()?.contains("amazfit") == true &&
+            detectedBandInfo.name.lowercase().contains("band 5").not())
 
     fun saveBool(key: String, value: Boolean) {
         sharedPrefs.edit().putBoolean(key, value).apply()
@@ -831,6 +848,18 @@ fun SettingsScreen(
                         BandConnectionMonitor.saveProfilePreferenceToPrefs(sharedPrefs, chosen)
                     }
                 )
+                if (isZeppOsProfileSelected) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Zepp OS Mini-App Bridge (Untested)",
+                        subtitle = "Runs local 127.0.0.1:47892 server only during active nav for Amazfit Zepp App",
+                        checked = zeppOsBridgeEnabled,
+                        onCheckedChange = {
+                            zeppOsBridgeEnabled = it
+                            saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, it)
+                        }
+                    )
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1329,7 +1358,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.12.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.13.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

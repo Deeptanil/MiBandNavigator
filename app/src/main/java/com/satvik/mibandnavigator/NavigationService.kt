@@ -30,6 +30,8 @@ class NavigationService : NotificationListenerService() {
     private var lastActiveNavData: NavData? = null
     private var mutedBandAddress: String? = null
     private var nightModeBandAddress: String? = null
+    @Volatile
+    private var zeppLocalNavServer: ZeppLocalNavServer? = null
 
     private val keepAwakeRunnable = object : Runnable {
         override fun run() {
@@ -77,6 +79,8 @@ class NavigationService : NotificationListenerService() {
                 )
                 notifier.clear()
                 notifier.sendToBand(testData, alert = true)
+                val sharedPrefs = getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+                pushToZeppBridgeIfEnabled(sharedPrefs, testData, alert = true, alertCount = 1)
             } catch (e: IllegalArgumentException) {
                 Log.e(tag, "Error parsing test direction", e)
             }
@@ -125,6 +129,7 @@ class NavigationService : NotificationListenerService() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
+        stopZeppBridge()
         unregisterReceiver(uiReceiver)
         unregisterReceiver(bluetoothStateReceiver)
         super.onDestroy()
@@ -250,7 +255,12 @@ class NavigationService : NotificationListenerService() {
             vibrationEnabled = isVibrationEnabled,
             liveDistanceUpdates = isLiveDistanceEnabled
         )
-        if (!decision.shouldNotify) return
+        if (!decision.shouldNotify) {
+            pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = false, alertCount = 0)
+            return
+        }
+
+        pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = decision.shouldAlert, alertCount = decision.alertCount)
 
         val mac = mutedBandAddress
         if (decision.shouldAlert && mac != null) {
@@ -326,10 +336,44 @@ class NavigationService : NotificationListenerService() {
             nightModeBandAddress = null
         }
         notifier.clear()
+        stopZeppBridge()
         updatePolicy.reset()
         activeNavigationKey = null
         activeNavigationPackage = null
         lastActiveNavData = null
+    }
+
+    private fun shouldRunZeppBridge(sharedPrefs: android.content.SharedPreferences): Boolean {
+        return sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) &&
+            bandConnectionMonitor.isZeppOsCapable(sharedPrefs)
+    }
+
+    private fun pushToZeppBridgeIfEnabled(
+        sharedPrefs: android.content.SharedPreferences,
+        navData: NavData,
+        alert: Boolean,
+        alertCount: Int
+    ) {
+        if (!shouldRunZeppBridge(sharedPrefs)) {
+            stopZeppBridge()
+            return
+        }
+        val server = zeppLocalNavServer ?: ZeppLocalNavServer().also { zeppLocalNavServer = it }
+        if (!server.isRunning) {
+            server.start()
+        }
+        server.updateNavigation(
+            navData = navData,
+            showRoadName = sharedPrefs.getBoolean("show_road_name", false),
+            showEta = sharedPrefs.getBoolean("show_eta", false),
+            alert = alert,
+            alertCount = alertCount
+        )
+    }
+
+    private fun stopZeppBridge() {
+        zeppLocalNavServer?.stop()
+        zeppLocalNavServer = null
     }
 
     companion object {

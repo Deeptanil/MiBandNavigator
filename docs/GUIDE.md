@@ -74,11 +74,75 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 | **High** | **Amazfit Band 5** | 126×294 | 1-Line, ASCII, Bold, Tiles | Yes (Huami Intent API) | Same hardware family (untested) |
 | **High** | **Mi Band 6** | 152×486 | 1-Line, 5-Line ASCII, 5-Line Bold | Yes (Huami Intent API) | Untested `.ft` in `fonts/mi-band-6/` |
 | **High** | **Mi Band 4** | 120×240 | 1-Line, 4-Line ASCII, 4-Line Bold | Yes (Huami Intent API) | Untested `.ft` in `fonts/mi-band-4/` |
-| **Good** | **Mi Band 7** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | Yes (via Gadgetbridge / Zepp Life) | **No** (Zepp OS — falls back to Bold) |
-| **Good** | **Amazfit Band 7** | 198×368 | 1-Line, 6-Line ASCII, 6-Line Bold | Limited (Zepp OS) | **No** (Zepp OS — falls back to Bold) |
+| **Good** | **Mi Band 7** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | Yes (via Gadgetbridge / Zepp Life) | **No** (Zepp OS — falls back to Bold) |
+| **Good** | **Amazfit Band 7** | 198×368 | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | Limited (Zepp OS) | **No** (Zepp OS — falls back to Bold) |
+| **Good** | **Amazfit Zepp OS Watches** *(GTS / GTR / Bip / Balance)* | Various | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | No (Zepp App) | **No** (Zepp OS — falls back to Bold) |
 | **Good** | **Mi Band 8 / 9** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | No (Xiaomi Protobuf protocol) | **No** (falls back to Bold) |
 | **Good** | **Mi Band 7 / 8 / 9 Pro** | Wide | 1-Line, 6-Line ASCII, 6-Line Bold | Limited / No | **No** (falls back to Bold) |
 | **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED) |
+
+### Device Details
+
+#### Mi Band 5
+- **Tier: Full (Verified & Tested)** — `126×294` AMOLED.
+- Supports all 4 arrow modes (`1-Line`, `ASCII`, `Bold`, and 4×4 `Pixel Tiles` via `fonts/mi-band-5/MiBand5_Tiles_v7.ft`), Gadgetbridge Auto-Mute, Auto Night Mode, and sudden-escalation vibrations.
+- The Zepp OS localhost bridge is **completely disabled and unused** on Mi Band 5 (zero background threads, zero extra battery).
+
+#### Amazfit Band 5
+- **Tier: High** — `126×294` AMOLED (same Huami hardware family as Mi Band 5).
+- Auto-detected as `Band 4/5`. Supports Gadgetbridge notifications, Auto-Mute, and Night Mode; `.ft` Pixel Tiles is untested on physical Amazfit Band 5 hardware.
+
+#### Mi Band 6
+- **Tier: High** — `152×486` AMOLED.
+- Auto-detected as `Band 6` with scaled **5-line** `ASCII` / `Bold` arrows, wider centering, longer road names (13 chars), and extra vertical spacing without scrolling.
+- An **untested** `.ft` font is available in `fonts/mi-band-6/` (do **not** flash the Mi Band 5 `.ft` file).
+
+#### Mi Band 4
+- **Tier: High** — `120×240` AMOLED.
+- Auto-detected as `Band 4/5`. Supports Gadgetbridge notifications, Auto-Mute, and Night Mode. An **untested** `.ft` font is in `fonts/mi-band-4/`.
+
+#### Mi Band 7
+- **Tier: Good** — `192×490` AMOLED (Zepp OS).
+- **Recommended (Gadgetbridge / Zepp Life):** Auto-detected as `Band 7/8/9` with scaled **6-line** `Bold` / `ASCII` arrows and extra vertical spacing. Cannot use `.ft` files (automatically falls back from `Pixel Tiles` to `Bold`).
+- **Optional (Amazfit Zepp App — Untested):** If your Mi Band 7 is paired with the **Amazfit Zepp app** (masked as an Amazfit Band 7), you can use the **Zepp OS Mini-App** below for full vector arrows.
+
+#### Amazfit Band 7
+- **Tier: Good** — `198×368` AMOLED (Zepp OS).
+- Works out of the box with notifications via the **Amazfit Zepp app** (scaled 6-line `Bold` / `ASCII`), or with the optional **Zepp OS Mini-App (Untested)** below for full vector arrows.
+
+#### Amazfit Zepp OS Watches
+- **Tier: Good** — Amazfit GTS 3/4, GTR 3/4, Bip 5, Balance, Active, T-Rex, Cheetah.
+- Auto-detected as `Band 7/8/9` for notifications, and supported by the responsive **Zepp OS Mini-App (Untested)** in `zepp-os-app/`, which computes safe insets dynamically for both square and round screens so nothing gets cut off.
+
+#### Mi Band 8 / 9
+- **Tier: Good** — `192×490` AMOLED (Xiaomi Protobuf protocol).
+- Auto-detected as `Band 7/8/9` with scaled **6-line** `Bold` / `ASCII` arrows via Gadgetbridge or Mi Fitness. No `.ft` fonts and no Zepp OS mini-apps; Huami-only Auto-Mute / Night Mode intents do not apply.
+
+#### Mi Band 7 / 8 / 9 Pro
+- **Tier: Good** — Wide rectangular AMOLED.
+- Uses the `Band 7/8/9` wide 6-line layout via Gadgetbridge or Mi Fitness notifications. No `.ft` fonts; Huami-only Auto-Mute / Night Mode intents do not apply.
+
+#### Mi Band 3
+- **Tier: Basic** — `128×80` monochrome OLED.
+- Auto-detected as `Band 3` and automatically forced to **1-Line** mode so turn alerts fit on the tiny screen without overflowing.
+
+### Zepp OS Mini-App (Amazfit Zepp App — Untested)
+
+> **Important: UNTESTED** — Built against official Zepp OS SDK APIs (`@zeppos/zml`, `hmUI.widget.CANVAS`, `AppSideService`) without physical Mi Band 7 / Amazfit hardware on hand.
+
+For users who already run the **Amazfit Zepp app** (on **Amazfit Band 7**, **Amazfit GTS/GTR/Bip**, or a **Mi Band 7** paired to Zepp), this repo includes a native Zepp OS Mini-App in [`zepp-os-app/`](../zepp-os-app/README.md) that draws crisp, full-screen vector arrows (including roundabout rings + exit numbers) dynamically scaled to your watch screen so nothing is ever cut off.
+
+- **Zero overhead on Mi Band 5 (and non-Zepp bands):**
+  - The local HTTP bridge (`127.0.0.1:47892`) is **completely disabled by default**, hidden in Settings unless a Band 7 / Amazfit profile is active, and **only starts while Google Maps navigation is actively running** — stopping immediately when navigation ends.
+- **How to enable:**
+  1. Build and sideload [`zepp-os-app/`](../zepp-os-app/README.md) via `zeus preview` / Developer Mode in the **Amazfit Zepp app**.
+  2. In **MiBandNavigator → Settings → Display Style**, select **Band 7/8/9** (or **Auto** while connected to a Band 7 / Amazfit device) and enable **Zepp OS Mini-App Bridge (Untested)**.
+  3. Start Google Maps navigation and open **Navigator** on your watch.
+- **Battery Impact & Limitations:**
+  - **Phone battery:** Minimal — the localhost server only runs during active navigation and uses pre-serialized JSON with zero polling on the phone side.
+  - **Watch battery:** Higher drain than notification popups because the mini-app keeps the screen awake (`hmSetting.setBrightScreen`) and polls BLE every `1.5s` while active (`4s` while waiting, skipping redraws when unchanged).
+  - **Manual launch:** Unlike Mi Band 5 notifications (which auto-popup on every turn), you must open the **Navigator** mini-app on your watch while riding, and incoming notifications/calls may temporarily cover it.
+  - **Cleartext localhost:** Some Android / Zepp app builds may restrict cleartext `http://127.0.0.1` calls inside `AppSideService`.
 
 ### Not Compatible (and Why)
 

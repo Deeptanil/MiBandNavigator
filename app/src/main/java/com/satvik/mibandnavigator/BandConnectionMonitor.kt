@@ -147,6 +147,13 @@ class BandConnectionMonitor(context: Context) {
         }
     }
 
+    fun isZeppOsCapable(prefs: SharedPreferences): Boolean {
+        val activeProfile = resolveActiveProfile(prefs)
+        if (activeProfile == BandDisplayProfile.WIDE_7_8_9) return true
+        val connectedName = getConnectedBandInfo()?.name.orEmpty().lowercase()
+        return connectedName.contains("amazfit") && !connectedName.contains("band 5")
+    }
+
     companion object {
         private const val PREF_BAND_PROFILE = "band_profile_mode"
 
@@ -174,6 +181,15 @@ class BandConnectionMonitor(context: Context) {
             val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
             return when {
                 Regex("\\bband\\s*(7|8|9)\\b").containsMatchIn(normalized) -> BandDisplayProfile.WIDE_7_8_9
+                normalized.contains("amazfit") && (
+                    normalized.contains("gts") ||
+                        normalized.contains("gtr") ||
+                        normalized.contains("bip") ||
+                        normalized.contains("t rex") ||
+                        normalized.contains("balance") ||
+                        normalized.contains("active") ||
+                        normalized.contains("cheetah")
+                    ) -> BandDisplayProfile.WIDE_7_8_9
                 Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> BandDisplayProfile.MEDIUM_6
                 Regex("\\bband\\s*3\\b").containsMatchIn(normalized) -> BandDisplayProfile.TINY_3
                 else -> BandDisplayProfile.COMPACT_4_5
@@ -185,7 +201,16 @@ class BandConnectionMonitor(context: Context) {
             return normalized.contains("mi band") ||
                 normalized.contains("mi smart band") ||
                 normalized.contains("xiaomi smart band") ||
-                (normalized.contains("amazfit") && normalized.contains("band"))
+                (normalized.contains("amazfit") && (
+                    normalized.contains("band") ||
+                        normalized.contains("gts") ||
+                        normalized.contains("gtr") ||
+                        normalized.contains("bip") ||
+                        normalized.contains("t rex") ||
+                        normalized.contains("balance") ||
+                        normalized.contains("active") ||
+                        normalized.contains("cheetah")
+                    ))
         }
     }
 }
