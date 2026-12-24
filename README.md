@@ -25,8 +25,7 @@
     <td align="center"><img src=".github/demo-band.gif" alt="MiBandNavigator Band Demo" height="480" /></td>
     <td align="center"><img src=".github/demo.gif" alt="MiBandNavigator App Demo" height="480" /></td>
   </tr>
-</table> ![MiBandNavigator App Demo](.github/demo.gif) |
-
+</table> 
 ---
 
 ## Overview
