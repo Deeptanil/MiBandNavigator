@@ -798,13 +798,14 @@ fun SettingsScreen(
 
     val bandMonitor = remember { BandConnectionMonitor(context) }
     val detectedBandInfo = remember { bandMonitor.getConnectedBandInfo() }
-    var bandProfilePref by remember { mutableStateOf(BandConnectionMonitor.profilePreferenceFromPrefs(sharedPrefs)) }
-    val activeBandProfile = when (bandProfilePref) {
-        BandProfilePreference.AUTO -> detectedBandInfo?.profile ?: BandDisplayProfile.COMPACT_4_5
-        BandProfilePreference.COMPACT_4_5 -> BandDisplayProfile.COMPACT_4_5
-        BandProfilePreference.MEDIUM_6 -> BandDisplayProfile.MEDIUM_6
-        BandProfilePreference.WIDE_7_8_9 -> BandDisplayProfile.WIDE_7_8_9
+    var selectedDeviceModel by remember { mutableStateOf(BandConnectionMonitor.deviceModelPreferenceFromPrefs(sharedPrefs)) }
+    var deviceMenuExpanded by remember { mutableStateOf(false) }
+    val activeDeviceModel = if (selectedDeviceModel == WatchDeviceModel.AUTO) {
+        detectedBandInfo?.let { BandConnectionMonitor.detectDeviceModelFromName(it.name) } ?: WatchDeviceModel.MI_BAND_5
+    } else {
+        selectedDeviceModel
     }
+    val activeBandProfile = activeDeviceModel.profile
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", false)) }
     var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", false)) }
@@ -819,9 +820,7 @@ fun SettingsScreen(
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
     var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
-    val isZeppOsProfileSelected = activeBandProfile == BandDisplayProfile.WIDE_7_8_9 ||
-        (detectedBandInfo?.name?.lowercase()?.contains("amazfit") == true &&
-            detectedBandInfo.name.lowercase().contains("band 5").not())
+    val isZeppOsProfileSelected = activeDeviceModel.supportsZeppOs
 
     fun saveBool(key: String, value: Boolean) {
         sharedPrefs.edit().putBoolean(key, value).apply()
@@ -869,26 +868,108 @@ fun SettingsScreen(
                     onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Text("Band Screen Size", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text("Band / Watch Model", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(
-                    if (detectedBandInfo != null) {
-                        "Detected: ${detectedBandInfo.name} -> ${activeBandProfile.displayLabel}"
+                    if (selectedDeviceModel == WatchDeviceModel.AUTO) {
+                        if (detectedBandInfo != null) {
+                            "Auto-detected: ${detectedBandInfo.name} (${activeDeviceModel.resolution})"
+                        } else {
+                            "Auto-detect (defaults to Mi Band 5 • 126×294 when disconnected)"
+                        }
                     } else {
-                        "Auto defaults to Mi Band 4/5 (126×294) when disconnected"
+                        "Manual: ${activeDeviceModel.displayName} (${activeDeviceModel.resolution})"
                     },
                     fontSize = 12.sp,
                     color = TextGray
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                SegmentedSelectorRow(
-                    options = BandProfilePreference.entries.map { it.label },
-                    selectedIndex = BandProfilePreference.entries.indexOf(bandProfilePref).coerceAtLeast(0),
-                    onSelected = { idx ->
-                        val chosen = BandProfilePreference.entries[idx]
-                        bandProfilePref = chosen
-                        BandConnectionMonitor.saveProfilePreferenceToPrefs(sharedPrefs, chosen)
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { deviceMenuExpanded = true },
+                        shape = RoundedCornerShape(10.dp),
+                        color = SlateBackground,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (selectedDeviceModel == WatchDeviceModel.AUTO) {
+                                        "Auto-Detect (${activeDeviceModel.displayName})"
+                                    } else {
+                                        selectedDeviceModel.displayName
+                                    },
+                                    color = TextActive,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${activeDeviceModel.resolution} • ${activeDeviceModel.profile.shortLabel}",
+                                    color = CyanAccent,
+                                    fontSize = 11.sp
+                                )
+                            }
+                            Icon(
+                                Icons.Default.ArrowDropDown,
+                                contentDescription = "Select device",
+                                tint = TextGray
+                            )
+                        }
                     }
-                )
+                    DropdownMenu(
+                        expanded = deviceMenuExpanded,
+                        onDismissRequest = { deviceMenuExpanded = false }
+                    ) {
+                        WatchDeviceModel.entries.forEach { model ->
+                            val isSelected = model == selectedDeviceModel
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column {
+                                            Text(
+                                                text = if (model == WatchDeviceModel.AUTO) {
+                                                    "Auto-Detect (Recommended)"
+                                                } else {
+                                                    model.displayName
+                                                },
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (isSelected) CyanAccent else TextActive,
+                                                fontSize = 13.sp
+                                            )
+                                            Text(
+                                                text = if (model == WatchDeviceModel.AUTO) {
+                                                    "Matches connected Bluetooth band"
+                                                } else {
+                                                    "${model.resolution} • ${model.profile.shortLabel}"
+                                                },
+                                                fontSize = 11.sp,
+                                                color = TextGray
+                                            )
+                                        }
+                                        if (isSelected) {
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Icon(Icons.Default.Check, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    selectedDeviceModel = model
+                                    BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, model)
+                                    deviceMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
                 if (isZeppOsProfileSelected) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
@@ -909,7 +990,7 @@ fun SettingsScreen(
                     style = arrowStyle,
                     showRoadName = showRoadNameEnabled,
                     showEta = showEtaEnabled,
-                    profile = activeBandProfile
+                    deviceModel = activeDeviceModel
                 )
             }
         }
@@ -1082,7 +1163,8 @@ fun WatchDisplaySimulator(
     style: ArrowStyle,
     showRoadName: Boolean = true,
     showEta: Boolean = true,
-    profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
+    deviceModel: WatchDeviceModel = WatchDeviceModel.MI_BAND_5,
+    profile: BandDisplayProfile = deviceModel.profile
 ) {
     val effectiveStyle = when {
         profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
@@ -1092,27 +1174,31 @@ fun WatchDisplaySimulator(
     val message = remember(navData, style, showRoadName, showEta, profile) {
         ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta, profile = profile)
     }
+    val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3
+    val cornerRadius = deviceModel.cornerRadiusDp.dp
 
-    // Scaled Mi Band AMOLED proportions based on detected/selected BandDisplayProfile
-    Box(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
             modifier = Modifier
-                .width(profile.previewWidthDp.dp)
-                .height(profile.previewHeightDp.dp)
-                .border(3.dp, Color(0xFF334155), RoundedCornerShape(42.dp)),
-            shape = RoundedCornerShape(42.dp),
+                .width(deviceModel.previewWidthDp.dp)
+                .height(deviceModel.previewHeightDp.dp)
+                .border(3.dp, Color(0xFF334155), RoundedCornerShape(cornerRadius)),
+            shape = RoundedCornerShape(cornerRadius),
             color = Color.Black
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 13.dp, vertical = 24.dp),
+                    .padding(
+                        horizontal = if (profile == BandDisplayProfile.WIDE_7_8_9) 14.dp else 12.dp,
+                        vertical = if (isMonochrome) 14.dp else 20.dp
+                    ),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(if (isMonochrome) 2.dp else 4.dp))
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.Start
@@ -1122,7 +1208,7 @@ fun WatchDisplaySimulator(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Surface(
-                            color = Color(0xFF0EA5E9),
+                            color = if (isMonochrome) Color(0xFF64748B) else Color(0xFF0EA5E9),
                             shape = RoundedCornerShape(3.dp)
                         ) {
                             Text(
@@ -1180,7 +1266,7 @@ fun WatchDisplaySimulator(
                             Text(
                                 text = "${message.title}:",
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = if (isMonochrome) 12.sp else 13.sp,
                                 lineHeight = 16.sp,
                                 fontFamily = FontFamily.Default
                             )
@@ -1191,9 +1277,9 @@ fun WatchDisplaySimulator(
                             Text(
                                 text = cleanLine.ifEmpty { " " },
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = if (isMonochrome) 12.sp else 13.sp,
                                 lineHeight = 16.sp,
-                                fontFamily = if (style == ArrowStyle.ASCII_4_LINE) FontFamily.Monospace else FontFamily.Default,
+                                fontFamily = if (effectiveStyle == ArrowStyle.ASCII_4_LINE) FontFamily.Monospace else FontFamily.Default,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -1201,20 +1287,37 @@ fun WatchDisplaySimulator(
                     }
                 }
 
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .border(1.dp, TextGray.copy(alpha = 0.5f), CircleShape),
-                        shape = CircleShape,
-                        color = Color.Transparent
-                    ) {}
+                if (deviceModel.hasTouchButton) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .border(1.dp, TextGray.copy(alpha = 0.5f), CircleShape),
+                            shape = CircleShape,
+                            color = Color.Transparent
+                        ) {}
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(4.dp))
                 }
             }
         }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "${deviceModel.displayName} • ${deviceModel.resolution} • ${
+                when (effectiveStyle) {
+                    ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                    ArrowStyle.ASCII_4_LINE -> "ASCII"
+                    ArrowStyle.BOLD_BLOCK -> "Bold"
+                    ArrowStyle.PIXEL_TILES -> "Tiles"
+                }
+            }",
+            fontSize = 11.sp,
+            color = TextGray
+        )
     }
 }
 @Composable
@@ -1399,7 +1502,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.13.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.14.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1504,7 +1607,7 @@ fun TestNavigationSection() {
     val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
     val showEta = sharedPrefs.getBoolean("show_eta", false)
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
-    val bandProfile = remember { BandConnectionMonitor(context).resolveActiveProfile(sharedPrefs) }
+    val activeDeviceModel = remember { BandConnectionMonitor(context).resolveActiveDeviceModel(sharedPrefs) }
     val currentPreset = previewPresets[presetIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1552,7 +1655,7 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta, profile = bandProfile)
+                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta, deviceModel = activeDeviceModel)
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

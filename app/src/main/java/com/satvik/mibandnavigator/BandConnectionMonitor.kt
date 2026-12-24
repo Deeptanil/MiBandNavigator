@@ -77,6 +77,30 @@ enum class BandDisplayProfile(
     )
 }
 
+enum class WatchDeviceModel(
+    val prefValue: String,
+    val displayName: String,
+    val resolution: String,
+    val profile: BandDisplayProfile,
+    val previewWidthDp: Int,
+    val previewHeightDp: Int,
+    val cornerRadiusDp: Int,
+    val hasTouchButton: Boolean,
+    val supportsZeppOs: Boolean
+) {
+    AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
+    MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
+    AMAZFIT_BAND_5("AMAZFIT_BAND_5", "Amazfit Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
+    MI_BAND_4("MI_BAND_4", "Mi Band 4", "120×240", BandDisplayProfile.COMPACT_4_5, 120, 250, 26, true, false),
+    MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false),
+    MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true),
+    AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true),
+    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false),
+    BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false),
+    AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true),
+    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false)
+}
+
 enum class BandProfilePreference(val prefValue: String, val label: String) {
     AUTO("AUTO", "Auto"),
     COMPACT_4_5("COMPACT_4_5", "Band 4/5"),
@@ -138,7 +162,20 @@ class BandConnectionMonitor(context: Context) {
         }
     }
 
+    fun resolveActiveDeviceModel(prefs: SharedPreferences): WatchDeviceModel {
+        val selected = deviceModelPreferenceFromPrefs(prefs)
+        if (selected != WatchDeviceModel.AUTO) return selected
+        val connectedName = getConnectedBandInfo()?.name
+        return if (connectedName != null) {
+            detectDeviceModelFromName(connectedName)
+        } else {
+            WatchDeviceModel.MI_BAND_5
+        }
+    }
+
     fun resolveActiveProfile(prefs: SharedPreferences): BandDisplayProfile {
+        val selected = deviceModelPreferenceFromPrefs(prefs)
+        if (selected != WatchDeviceModel.AUTO) return selected.profile
         return when (profilePreferenceFromPrefs(prefs)) {
             BandProfilePreference.AUTO -> getConnectedBandInfo()?.profile ?: BandDisplayProfile.COMPACT_4_5
             BandProfilePreference.COMPACT_4_5 -> BandDisplayProfile.COMPACT_4_5
@@ -148,14 +185,16 @@ class BandConnectionMonitor(context: Context) {
     }
 
     fun isZeppOsCapable(prefs: SharedPreferences): Boolean {
-        val activeProfile = resolveActiveProfile(prefs)
-        if (activeProfile == BandDisplayProfile.WIDE_7_8_9) return true
-        val connectedName = getConnectedBandInfo()?.name.orEmpty().lowercase()
-        return connectedName.contains("amazfit") && !connectedName.contains("band 5")
+        val model = resolveActiveDeviceModel(prefs)
+        if (model.supportsZeppOs) return true
+        return resolveActiveProfile(prefs) == BandDisplayProfile.WIDE_7_8_9 &&
+            model != WatchDeviceModel.MI_BAND_8_9 &&
+            model != WatchDeviceModel.BAND_PRO
     }
 
     companion object {
         private const val PREF_BAND_PROFILE = "band_profile_mode"
+        private const val PREF_DEVICE_MODEL = "selected_device_model"
 
         internal val supportedDeviceDisplayNames = listOf(
             "Mi Band 5",
@@ -167,6 +206,52 @@ class BandConnectionMonitor(context: Context) {
             "Mi Band 9",
             "Mi Band 3"
         )
+
+        fun deviceModelPreferenceFromPrefs(prefs: SharedPreferences): WatchDeviceModel {
+            val raw = prefs.getString(PREF_DEVICE_MODEL, WatchDeviceModel.AUTO.prefValue)
+            return WatchDeviceModel.entries.firstOrNull { it.prefValue == raw } ?: WatchDeviceModel.AUTO
+        }
+
+        fun saveDeviceModelPreferenceToPrefs(prefs: SharedPreferences, model: WatchDeviceModel) {
+            prefs.edit()
+                .putString(PREF_DEVICE_MODEL, model.prefValue)
+                .putString(
+                    PREF_BAND_PROFILE,
+                    when (model) {
+                        WatchDeviceModel.AUTO -> BandProfilePreference.AUTO.prefValue
+                        else -> when (model.profile) {
+                            BandDisplayProfile.MEDIUM_6 -> BandProfilePreference.MEDIUM_6.prefValue
+                            BandDisplayProfile.WIDE_7_8_9 -> BandProfilePreference.WIDE_7_8_9.prefValue
+                            BandDisplayProfile.COMPACT_4_5, BandDisplayProfile.TINY_3 -> BandProfilePreference.COMPACT_4_5.prefValue
+                        }
+                    }
+                )
+                .apply()
+        }
+
+        internal fun detectDeviceModelFromName(name: String): WatchDeviceModel {
+            val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+            return when {
+                normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
+                normalized.contains("amazfit") && normalized.contains("band 7") -> WatchDeviceModel.AMAZFIT_BAND_7
+                normalized.contains("amazfit") && normalized.contains("band 5") -> WatchDeviceModel.AMAZFIT_BAND_5
+                normalized.contains("amazfit") && (
+                    normalized.contains("gts") ||
+                        normalized.contains("gtr") ||
+                        normalized.contains("bip") ||
+                        normalized.contains("t rex") ||
+                        normalized.contains("balance") ||
+                        normalized.contains("active") ||
+                        normalized.contains("cheetah")
+                    ) -> WatchDeviceModel.AMAZFIT_WATCH
+                Regex("\\bband\\s*(8|9)\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_8_9
+                Regex("\\bband\\s*7\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_7
+                Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_6
+                Regex("\\bband\\s*4\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_4
+                Regex("\\bband\\s*3\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_3
+                else -> WatchDeviceModel.MI_BAND_5
+            }
+        }
 
         fun profilePreferenceFromPrefs(prefs: SharedPreferences): BandProfilePreference {
             val raw = prefs.getString(PREF_BAND_PROFILE, BandProfilePreference.AUTO.prefValue)

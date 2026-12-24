@@ -63,4 +63,17 @@ class BandConnectionMonitorTest {
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit Band 7"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit GTS 4"))
     }
+
+    @Test
+    fun detectsSpecificDeviceModelFromBluetoothName() {
+        assertEquals(WatchDeviceModel.MI_BAND_3, BandConnectionMonitor.detectDeviceModelFromName("Mi Band 3"))
+        assertEquals(WatchDeviceModel.MI_BAND_4, BandConnectionMonitor.detectDeviceModelFromName("Mi Smart Band 4"))
+        assertEquals(WatchDeviceModel.MI_BAND_5, BandConnectionMonitor.detectDeviceModelFromName("Mi Smart Band 5"))
+        assertEquals(WatchDeviceModel.MI_BAND_6, BandConnectionMonitor.detectDeviceModelFromName("Mi Smart Band 6"))
+        assertEquals(WatchDeviceModel.MI_BAND_7, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 7"))
+        assertEquals(WatchDeviceModel.MI_BAND_8_9, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 8"))
+        assertEquals(WatchDeviceModel.BAND_PRO, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 8 Pro"))
+        assertEquals(WatchDeviceModel.AMAZFIT_BAND_7, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Band 7"))
+        assertEquals(WatchDeviceModel.AMAZFIT_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Amazfit GTS 4"))
+    }
 }
