@@ -111,7 +111,7 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 - Works out of the box with notifications via the **Amazfit Zepp app** (scaled 6-line `Bold` / `ASCII`), or with the optional **Zepp OS Mini-App (Untested)** below for full vector arrows.
 
 #### Amazfit Zepp OS Watches
-- **Tier: Good** — Amazfit GTS 3/4, GTR 3/4, Bip 5, Balance, Active, T-Rex, Cheetah.
+- **Tier: Good** — Amazfit GTS 3 / GTS 4 / GTS 4 Mini, GTR 3 / GTR 4, Bip 5, Balance, Active, T-Rex 2, Cheetah.
 - Auto-detected as `Band 7/8/9` for notifications, and supported by the responsive **Zepp OS Mini-App (Untested)** in `zepp-os-app/`, which computes safe insets dynamically for both square and round screens so nothing gets cut off.
 
 #### Mi Band 8 / 9

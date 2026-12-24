@@ -5,7 +5,8 @@
 ## Supported Targets
 - **Mi Band 7** (`192×490`, requires pairing with the **Amazfit Zepp app** masked as an Amazfit Band 7)
 - **Amazfit Band 7** (`198×368`)
-- **Amazfit GTS 3 / GTR 3** (and other Zepp OS watches with responsive layout)
+- **Amazfit GTS 3 / GTS 4 / GTS 4 Mini / GTR 3 / GTR 4**
+- **Amazfit Bip 5 / Balance / Active / T-Rex 2** (and other Zepp OS watches with responsive layout)
 
 ## How It Works
 1. In **MiBandNavigator** on Android, go to **Settings → Display Style** and enable **Zepp OS Mini-App Bridge (Untested)** (only shown/active when using a Band 7 / Amazfit profile; completely disabled and zero-overhead on Mi Band 5).
