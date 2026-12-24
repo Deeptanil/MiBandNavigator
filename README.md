@@ -16,9 +16,7 @@
 
 ## Demo
 
-<video src="https://raw.githubusercontent.com/Deeptanil/MiBandNavigator/main/.github/demo.mp4" controls autoplay loop muted width="100%"></video>
-
-[Download / Watch Demo Video](.github/demo.mp4)
+![MiBandNavigator Demo](.github/demo.gif)
 
 ---
 
