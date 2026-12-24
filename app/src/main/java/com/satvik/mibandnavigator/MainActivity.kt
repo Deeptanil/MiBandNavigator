@@ -994,17 +994,21 @@ fun WatchDisplaySimulator(
                             PixelTilePreviewCanvas(
                                 direction = navData.direction,
                                 roundaboutDir = navData.roundaboutDirection,
+                                exitNumber = navData.exitNumber,
                                 modifier = Modifier.size(width = 70.dp, height = 70.dp)
                             )
                         }
-                        val footerText = message.body.trimStart('\n').lines().drop(4).joinToString("\n")
-                        if (footerText.isNotBlank()) {
+                        val footerLines = message.body.trimStart('\n').lines().drop(4)
+                        footerLines.forEach { rawLine ->
+                            val cleanLine = rawLine.trimStart('\u3000', ' ')
                             Text(
-                                text = footerText,
+                                text = cleanLine.ifEmpty { " " },
                                 color = Color.White,
                                 fontSize = 13.sp,
                                 lineHeight = 16.sp,
-                                fontFamily = FontFamily.Default
+                                fontFamily = FontFamily.Default,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     } else {
@@ -1038,126 +1042,156 @@ fun WatchDisplaySimulator(
 fun PixelTilePreviewCanvas(
     direction: NavDirection,
     roundaboutDir: NavDirection?,
+    exitNumber: Int? = null,
     modifier: Modifier = Modifier
 ) {
-    Canvas(modifier = modifier) {
-        val sx = size.width / 72f
-        val sy = size.height / 66f
-        val strokeW = 9.5f * sx
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val sx = size.width / 72f
+            val sy = size.height / 66f
+            val strokeW = 9.5f * sx
 
-        fun pt(x: Float, y: Float) = Offset(x * sx, y * sy)
+            fun pt(x: Float, y: Float) = Offset(x * sx, y * sy)
 
-        fun seg(x1: Float, y1: Float, x2: Float, y2: Float, w: Float = strokeW) {
-            drawLine(Color.White, pt(x1, y1), pt(x2, y2), strokeWidth = w, cap = StrokeCap.Round)
-        }
+            fun seg(x1: Float, y1: Float, x2: Float, y2: Float, w: Float = strokeW) {
+                drawLine(Color.White, pt(x1, y1), pt(x2, y2), strokeWidth = w, cap = StrokeCap.Round)
+            }
 
-        fun head(tipX: Float, tipY: Float, baseX: Float, baseY: Float, halfW: Float = 14f) {
-            val dx = tipX - baseX
-            val dy = tipY - baseY
-            val len = kotlin.math.hypot(dx, dy)
-            if (len == 0f) return
-            val nx = -dy / len
-            val ny = dx / len
-            val path = Path().apply {
-                moveTo(tipX * sx, tipY * sy)
-                lineTo((baseX + nx * halfW) * sx, (baseY + ny * halfW) * sy)
-                lineTo((baseX - nx * halfW) * sx, (baseY - ny * halfW) * sy)
-                close()
-            }
-            drawPath(path, Color.White)
-        }
-
-        when (direction) {
-            NavDirection.TURN_LEFT -> {
-                seg(42f, 62f, 42f, 24f); seg(42f, 24f, 22f, 24f); head(4f, 24f, 24f, 24f, 16f)
-            }
-            NavDirection.TURN_RIGHT -> {
-                seg(30f, 62f, 30f, 24f); seg(30f, 24f, 50f, 24f); head(68f, 24f, 48f, 24f, 16f)
-            }
-            NavDirection.SLIGHT_LEFT, NavDirection.RAMP_LEFT -> {
-                seg(46f, 62f, 46f, 38f); seg(46f, 38f, 22f, 16f); head(10f, 5f, 26f, 20f, 15f)
-            }
-            NavDirection.SLIGHT_RIGHT, NavDirection.RAMP_RIGHT -> {
-                seg(26f, 62f, 26f, 38f); seg(26f, 38f, 50f, 16f); head(62f, 5f, 46f, 20f, 15f)
-            }
-            NavDirection.SHARP_LEFT -> {
-                seg(48f, 62f, 48f, 14f); seg(48f, 14f, 20f, 42f); head(7f, 55f, 23f, 39f, 15f)
-            }
-            NavDirection.SHARP_RIGHT -> {
-                seg(24f, 62f, 24f, 14f); seg(24f, 14f, 52f, 42f); head(65f, 55f, 49f, 39f, 15f)
-            }
-            NavDirection.STRAIGHT, NavDirection.FLYOVER, NavDirection.UNKNOWN -> {
-                seg(36f, 62f, 36f, 22f, 11f * sx); head(36f, 3f, 36f, 24f, 18f)
-            }
-            NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> {
-                seg(52f, 62f, 52f, 26f)
-                drawArc(
-                    color = Color.White,
-                    startAngle = 180f,
-                    sweepAngle = 180f,
-                    useCenter = false,
-                    topLeft = pt(18f, 9f),
-                    size = Size(34f * sx, 34f * sy),
-                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                )
-                seg(18f, 26f, 18f, 42f); head(18f, 60f, 18f, 40f, 15f)
-            }
-            NavDirection.U_TURN_RIGHT -> {
-                seg(20f, 62f, 20f, 26f)
-                drawArc(
-                    color = Color.White,
-                    startAngle = 180f,
-                    sweepAngle = 180f,
-                    useCenter = false,
-                    topLeft = pt(20f, 9f),
-                    size = Size(34f * sx, 34f * sy),
-                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                )
-                seg(54f, 26f, 54f, 42f); head(54f, 60f, 54f, 40f, 15f)
-            }
-            NavDirection.ROUNDABOUT -> {
-                drawCircle(Color.White, radius = 14.5f * sx, center = pt(36f, 38f), style = Stroke(width = 8.5f * sx))
-                seg(36f, 63f, 36f, 52f, 8.5f * sx)
-                when (roundaboutDir) {
-                    NavDirection.TURN_LEFT, NavDirection.SHARP_LEFT, NavDirection.SLIGHT_LEFT, NavDirection.KEEP_LEFT -> {
-                        seg(22f, 38f, 16f, 38f, 8.5f * sx); head(2f, 38f, 18f, 38f, 13f)
-                    }
-                    NavDirection.TURN_RIGHT, NavDirection.SHARP_RIGHT, NavDirection.SLIGHT_RIGHT, NavDirection.KEEP_RIGHT -> {
-                        seg(50f, 38f, 56f, 38f, 8.5f * sx); head(70f, 38f, 54f, 38f, 13f)
-                    }
-                    else -> {
-                        seg(36f, 24f, 36f, 18f, 8.5f * sx); head(36f, 2f, 36f, 19f, 13f)
-                    }
-                }
-            }
-            NavDirection.MERGE -> {
-                seg(16f, 62f, 36f, 36f, 8f * sx); seg(56f, 62f, 36f, 36f, 8f * sx)
-                seg(36f, 36f, 36f, 21f); head(36f, 3f, 36f, 23f, 16f)
-            }
-            NavDirection.KEEP_LEFT -> {
-                seg(36f, 62f, 36f, 40f); seg(36f, 40f, 56f, 18f, 5f * sx)
-                seg(36f, 40f, 18f, 18f); head(8f, 6f, 22f, 22f, 14f)
-            }
-            NavDirection.KEEP_RIGHT -> {
-                seg(36f, 62f, 36f, 40f); seg(36f, 40f, 16f, 18f, 5f * sx)
-                seg(36f, 40f, 54f, 18f); head(64f, 6f, 50f, 22f, 14f)
-            }
-            NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT, NavDirection.ARRIVE -> {
-                val cx = when (direction) {
-                    NavDirection.ARRIVE_LEFT -> 22f
-                    NavDirection.ARRIVE_RIGHT -> 50f
-                    else -> 36f
-                }
-                drawCircle(Color.White, radius = 16f * sx, center = pt(cx, 24f))
-                val pin = Path().apply {
-                    moveTo(cx * sx, 62f * sy)
-                    lineTo((cx - 14f) * sx, 32f * sy)
-                    lineTo((cx + 14f) * sx, 32f * sy)
+            fun head(tipX: Float, tipY: Float, baseX: Float, baseY: Float, halfW: Float = 14f) {
+                val dx = tipX - baseX
+                val dy = tipY - baseY
+                val len = kotlin.math.hypot(dx, dy)
+                if (len == 0f) return
+                val nx = -dy / len
+                val ny = dx / len
+                val path = Path().apply {
+                    moveTo(tipX * sx, tipY * sy)
+                    lineTo((baseX + nx * halfW) * sx, (baseY + ny * halfW) * sy)
+                    lineTo((baseX - nx * halfW) * sx, (baseY - ny * halfW) * sy)
                     close()
                 }
-                drawPath(pin, Color.White)
-                drawCircle(Color.Black, radius = 7f * sx, center = pt(cx, 24f))
+                drawPath(path, Color.White)
             }
+
+            when (direction) {
+                NavDirection.TURN_LEFT -> {
+                    seg(42f, 62f, 42f, 24f); seg(42f, 24f, 22f, 24f); head(4f, 24f, 24f, 24f, 16f)
+                }
+                NavDirection.TURN_RIGHT -> {
+                    seg(30f, 62f, 30f, 24f); seg(30f, 24f, 50f, 24f); head(68f, 24f, 48f, 24f, 16f)
+                }
+                NavDirection.SLIGHT_LEFT -> {
+                    seg(46f, 62f, 46f, 38f); seg(46f, 38f, 22f, 16f); head(10f, 5f, 26f, 20f, 15f)
+                }
+                NavDirection.SLIGHT_RIGHT -> {
+                    seg(26f, 62f, 26f, 38f); seg(26f, 38f, 50f, 16f); head(62f, 5f, 46f, 20f, 15f)
+                }
+                NavDirection.RAMP_LEFT -> {
+                    seg(49f, 62f, 49f, 10f, 6f * sx); seg(49f, 46f, 20f, 18f); head(8f, 6f, 23f, 21f, 14f)
+                }
+                NavDirection.RAMP_RIGHT -> {
+                    seg(23f, 62f, 23f, 10f, 6f * sx); seg(23f, 46f, 52f, 18f); head(64f, 6f, 49f, 21f, 14f)
+                }
+                NavDirection.SHARP_LEFT -> {
+                    seg(48f, 62f, 48f, 14f); seg(48f, 14f, 20f, 42f); head(7f, 55f, 23f, 39f, 15f)
+                }
+                NavDirection.SHARP_RIGHT -> {
+                    seg(24f, 62f, 24f, 14f); seg(24f, 14f, 52f, 42f); head(65f, 55f, 49f, 39f, 15f)
+                }
+                NavDirection.STRAIGHT, NavDirection.UNKNOWN -> {
+                    seg(36f, 62f, 36f, 22f, 11f * sx); head(36f, 3f, 36f, 24f, 18f)
+                }
+                NavDirection.FLYOVER -> {
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 205f,
+                        sweepAngle = 130f,
+                        useCenter = false,
+                        topLeft = pt(8f, 33f),
+                        size = Size(56f * sx, 52f * sy),
+                        style = Stroke(width = 6f * sx, cap = StrokeCap.Round)
+                    )
+                    seg(36f, 62f, 36f, 22f, 10f * sx); head(36f, 3f, 36f, 24f, 17f)
+                }
+                NavDirection.U_TURN, NavDirection.U_TURN_LEFT -> {
+                    seg(52f, 62f, 52f, 26f)
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 180f,
+                        sweepAngle = 180f,
+                        useCenter = false,
+                        topLeft = pt(18f, 9f),
+                        size = Size(34f * sx, 34f * sy),
+                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                    )
+                    seg(18f, 26f, 18f, 42f); head(18f, 60f, 18f, 40f, 15f)
+                }
+                NavDirection.U_TURN_RIGHT -> {
+                    seg(20f, 62f, 20f, 26f)
+                    drawArc(
+                        color = Color.White,
+                        startAngle = 180f,
+                        sweepAngle = 180f,
+                        useCenter = false,
+                        topLeft = pt(20f, 9f),
+                        size = Size(34f * sx, 34f * sy),
+                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                    )
+                    seg(54f, 26f, 54f, 42f); head(54f, 60f, 54f, 40f, 15f)
+                }
+                NavDirection.ROUNDABOUT -> {
+                    drawCircle(Color.White, radius = 17f * sx, center = pt(36f, 36f), style = Stroke(width = 7.5f * sx))
+                    seg(36f, 63f, 36f, 53f, 8f * sx)
+                    when (roundaboutDir) {
+                        NavDirection.TURN_LEFT, NavDirection.SHARP_LEFT, NavDirection.SLIGHT_LEFT, NavDirection.KEEP_LEFT -> {
+                            seg(19f, 36f, 14f, 36f, 8f * sx); head(2f, 36f, 16f, 36f, 12f)
+                        }
+                        NavDirection.TURN_RIGHT, NavDirection.SHARP_RIGHT, NavDirection.SLIGHT_RIGHT, NavDirection.KEEP_RIGHT -> {
+                            seg(53f, 36f, 58f, 36f, 8f * sx); head(70f, 36f, 56f, 36f, 12f)
+                        }
+                        else -> {
+                            seg(36f, 19f, 36f, 14f, 8f * sx); head(36f, 2f, 36f, 16f, 12f)
+                        }
+                    }
+                }
+                NavDirection.MERGE -> {
+                    seg(16f, 62f, 36f, 36f, 8f * sx); seg(56f, 62f, 36f, 36f, 8f * sx)
+                    seg(36f, 36f, 36f, 21f); head(36f, 3f, 36f, 23f, 16f)
+                }
+                NavDirection.KEEP_LEFT -> {
+                    seg(36f, 62f, 36f, 40f); seg(36f, 40f, 56f, 18f, 5f * sx)
+                    seg(36f, 40f, 18f, 18f); head(8f, 6f, 22f, 22f, 14f)
+                }
+                NavDirection.KEEP_RIGHT -> {
+                    seg(36f, 62f, 36f, 40f); seg(36f, 40f, 16f, 18f, 5f * sx)
+                    seg(36f, 40f, 54f, 18f); head(64f, 6f, 50f, 22f, 14f)
+                }
+                NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT, NavDirection.ARRIVE -> {
+                    val cx = when (direction) {
+                        NavDirection.ARRIVE_LEFT -> 22f
+                        NavDirection.ARRIVE_RIGHT -> 50f
+                        else -> 36f
+                    }
+                    drawCircle(Color.White, radius = 16f * sx, center = pt(cx, 24f))
+                    val pin = Path().apply {
+                        moveTo(cx * sx, 62f * sy)
+                        lineTo((cx - 14f) * sx, 32f * sy)
+                        lineTo((cx + 14f) * sx, 32f * sy)
+                        close()
+                    }
+                    drawPath(pin, Color.White)
+                    drawCircle(Color.Black, radius = 7f * sx, center = pt(cx, 24f))
+                }
+            }
+        }
+        if (direction == NavDirection.ROUNDABOUT && exitNumber in 1..4) {
+            Text(
+                text = exitNumber.toString(),
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 }
@@ -1174,7 +1208,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.5", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.6", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
