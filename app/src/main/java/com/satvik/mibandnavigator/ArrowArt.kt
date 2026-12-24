@@ -112,18 +112,19 @@ object ArrowArt {
         val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
         val hasExtraContext = navData.nextInstruction.isNotEmpty() || navData.direction == NavDirection.ROUNDABOUT
+        val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = when {
             style == ArrowStyle.PIXEL_TILES -> buildList {
                 when {
-                    navData.nextInstruction.isNotEmpty() -> add(navData.nextInstruction.take(10))
+                    navData.nextInstruction.isNotEmpty() -> add(centerTextForBand(navData.nextInstruction.take(10)))
                     navData.direction == NavDirection.ROUNDABOUT &&
-                        navData.exitNumber != null && navData.exitNumber !in 1..4 -> add("EXIT ${navData.exitNumber}")
-                    navData.direction == NavDirection.ARRIVE_LEFT -> add("END LEFT")
-                    navData.direction == NavDirection.ARRIVE_RIGHT -> add("END RIGHT")
-                    showEta && timeLeft.isNotEmpty() -> add(timeLeft)
+                        navData.exitNumber != null && navData.exitNumber !in 1..4 -> add(centerTextForBand("EXIT ${navData.exitNumber}"))
+                    navData.direction == NavDirection.ARRIVE_LEFT -> add(centerTextForBand("END LEFT"))
+                    navData.direction == NavDirection.ARRIVE_RIGHT -> add(centerTextForBand("END RIGHT"))
+                    showEta && timeLeft.isNotEmpty() -> add(centerTextForBand(timeLeft))
                     else -> add(blankLine)
                 }
-                if (showRoadName && road.isNotEmpty()) add(road) else add(blankLine)
+                if (showRoadName && road.isNotEmpty()) add(centerTextForBand(road)) else add(blankLine)
             }
             navData.nextInstruction.isNotEmpty() -> listOf(blankLine, navData.nextInstruction.take(10))
             navData.direction == NavDirection.ROUNDABOUT -> buildList {
@@ -165,7 +166,7 @@ object ArrowArt {
 
         val bodyParts = buildList {
             add(arrowBlock)
-            if (style == ArrowStyle.PIXEL_TILES) add(blankLine)
+            if (style == ArrowStyle.PIXEL_TILES && !bothEtaAndRoadVisible) add(blankLine)
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
             addAll(footerLines)
         }

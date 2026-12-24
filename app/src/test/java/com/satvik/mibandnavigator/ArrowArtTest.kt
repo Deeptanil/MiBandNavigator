@@ -197,7 +197,16 @@ class ArrowArtTest {
             showRoadName = false,
             showEta = true
         )
-        assertTrue(fiftyM.body.contains("\u3000\u3000\u3000\u300050M\n15 mins\n "))
+        assertTrue(fiftyM.body.contains("\n \n\u3000\u3000\u3000\u300050M\n\u3000\u300015 mins\n "))
+
+        val bothEnabled = ArrowArt.formatNotification(
+            NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
+            style = ArrowStyle.PIXEL_TILES,
+            showRoadName = true,
+            showEta = true
+        )
+        assertFalse(bothEnabled.body.contains("\n \n\u3000\u3000\u3000\u300050M"))
+        assertTrue(bothEnabled.body.contains("\u3000\u3000\u3000\u300050M\n\u3000\u300015 mins\n\u3000\u3000\u3000MG Rd"))
 
         val hiddenEta = ArrowArt.formatNotification(
             NavData("50 m", "MG Rd", NavDirection.TURN_LEFT, eta = "15 mins", distanceMeters = 50),
