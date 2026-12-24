@@ -591,18 +591,25 @@ fun GuideLinkCard(title: String, subtitle: String, icon: ImageVector, onClick: (
 
 @Composable
 fun CompatibleDevicesSection() {
-    val bands = BandConnectionMonitor.supportedDeviceDisplayNames
+    val devices = listOf(
+        "Mi Band 5" to "Tiles (.ft) • Auto-Mute",
+        "Mi Band 4" to "ASCII • Bold • Auto-Mute",
+        "Mi Band 6" to "ASCII • Bold • Auto-Mute",
+        "Mi Band 7" to "ASCII • Bold (Notifs)",
+        "Mi Band 8 / 9" to "ASCII • Bold (Notifs)",
+        "Amazfit Band" to "ASCII • Bold • Auto-Mute"
+    )
 
     LazyRow(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(bands.size) { index ->
-            val bandName = bands[index]
-            Card(modifier = Modifier.width(130.dp), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-                Column(modifier = Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        items(devices.size) { index ->
+            val (bandName, supportNote) = devices[index]
+            Card(modifier = Modifier.width(136.dp), shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+                Column(modifier = Modifier.fillMaxSize().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     // PURE ICON
-                    MiBandIcon(modifier = Modifier.size(48.dp), tint = TextGray, showTick = false)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(bandName, fontWeight = FontWeight.Bold, color = TextActive, textAlign = TextAlign.Center)
-                    Text("Zepp Life", fontSize = 11.sp, color = CyanAccent, modifier = Modifier.padding(top = 4.dp))
+                    MiBandIcon(modifier = Modifier.size(44.dp), tint = TextGray, showTick = false)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(bandName, fontWeight = FontWeight.Bold, color = TextActive, textAlign = TextAlign.Center, fontSize = 13.sp)
+                    Text(supportNote, fontSize = 10.sp, color = CyanAccent, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp), lineHeight = 13.sp)
                 }
             }
         }
@@ -1208,7 +1215,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.6", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.9.7", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
