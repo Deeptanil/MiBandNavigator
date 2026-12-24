@@ -780,6 +780,7 @@ fun SettingsToggleRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     availableUpdate: AppUpdateInfo? = null,
@@ -897,76 +898,138 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Watch, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = if (selectedDeviceModel == WatchDeviceModel.AUTO) {
+                                            "Auto-Detect (${activeDeviceModel.displayName})"
+                                        } else {
+                                            selectedDeviceModel.displayName
+                                        },
+                                        color = TextActive,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "${activeDeviceModel.resolution} • ${activeDeviceModel.profile.shortLabel}",
+                                        color = CyanAccent,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+                            Surface(
+                                color = CyanAccent.copy(alpha = 0.14f),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
                                 Text(
-                                    text = if (selectedDeviceModel == WatchDeviceModel.AUTO) {
-                                        "Auto-Detect (${activeDeviceModel.displayName})"
-                                    } else {
-                                        selectedDeviceModel.displayName
-                                    },
-                                    color = TextActive,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "${activeDeviceModel.resolution} • ${activeDeviceModel.profile.shortLabel}",
+                                    text = "Change",
                                     color = CyanAccent,
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
-                            Icon(
-                                Icons.Default.ArrowDropDown,
-                                contentDescription = "Select device",
-                                tint = TextGray
-                            )
                         }
                     }
-                    DropdownMenu(
-                        expanded = deviceMenuExpanded,
-                        onDismissRequest = { deviceMenuExpanded = false }
-                    ) {
-                        WatchDeviceModel.entries.forEach { model ->
-                            val isSelected = model == selectedDeviceModel
-                            DropdownMenuItem(
-                                text = {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                    if (deviceMenuExpanded) {
+                        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                        ModalBottomSheet(
+                            onDismissRequest = { deviceMenuExpanded = false },
+                            sheetState = sheetState,
+                            containerColor = SlateBackground,
+                            contentColor = TextActive
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .padding(bottom = 28.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(
+                                    text = "Select Band / Watch",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = TextActive
+                                )
+                                Text(
+                                    text = "Preview and notification layout adapt automatically",
+                                    fontSize = 12.sp,
+                                    color = TextGray,
+                                    modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
+                                )
+                                WatchDeviceModel.entries.forEach { model ->
+                                    val isSelected = model == selectedDeviceModel
+                                    Surface(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 8.dp)
+                                            .clickable {
+                                                selectedDeviceModel = model
+                                                BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, model)
+                                                deviceMenuExpanded = false
+                                            },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (isSelected) CyanAccent.copy(alpha = 0.14f) else SlateCard,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isSelected) CyanAccent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.05f)
+                                        )
                                     ) {
-                                        Column {
-                                            Text(
-                                                text = if (model == WatchDeviceModel.AUTO) {
-                                                    "Auto-Detect (Recommended)"
-                                                } else {
-                                                    model.displayName
-                                                },
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (isSelected) CyanAccent else TextActive,
-                                                fontSize = 13.sp
-                                            )
-                                            Text(
-                                                text = if (model == WatchDeviceModel.AUTO) {
-                                                    "Matches connected Bluetooth band"
-                                                } else {
-                                                    "${model.resolution} • ${model.profile.shortLabel}"
-                                                },
-                                                fontSize = 11.sp,
-                                                color = TextGray
-                                            )
-                                        }
-                                        if (isSelected) {
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                            Icon(Icons.Default.Check, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(16.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.weight(1f),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    if (model == WatchDeviceModel.AUTO) Icons.Default.BluetoothSearching else Icons.Default.Watch,
+                                                    contentDescription = null,
+                                                    tint = if (isSelected) CyanAccent else TextGray,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(12.dp))
+                                                Column {
+                                                    Text(
+                                                        text = if (model == WatchDeviceModel.AUTO) {
+                                                            "Auto-Detect (Recommended)"
+                                                        } else {
+                                                            model.displayName
+                                                        },
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (isSelected) CyanAccent else TextActive,
+                                                        fontSize = 14.sp
+                                                    )
+                                                    Text(
+                                                        text = if (model == WatchDeviceModel.AUTO) {
+                                                            if (detectedBandInfo != null) {
+                                                                "Connected: ${detectedBandInfo.name}"
+                                                            } else {
+                                                                "Matches connected Bluetooth band"
+                                                            }
+                                                        } else {
+                                                            "${model.resolution} • ${model.profile.shortLabel}"
+                                                        },
+                                                        fontSize = 11.sp,
+                                                        color = TextGray
+                                                    )
+                                                }
+                                            }
+                                            if (isSelected) {
+                                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(20.dp))
+                                            }
                                         }
                                     }
-                                },
-                                onClick = {
-                                    selectedDeviceModel = model
-                                    BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, model)
-                                    deviceMenuExpanded = false
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -1502,7 +1565,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.14.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.14.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
