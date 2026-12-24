@@ -822,6 +822,18 @@ fun SettingsScreen(
     var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
     val isZeppOsProfileSelected = activeDeviceModel.supportsZeppOs
+    val isBridgeActiveForDevice = isZeppOsProfileSelected && zeppOsBridgeEnabled
+    val availableArrowStyles = remember(activeDeviceModel, isBridgeActiveForDevice) {
+        ArrowArt.availableStylesForDevice(activeDeviceModel, isBridgeActiveForDevice)
+    }
+
+    LaunchedEffect(availableArrowStyles) {
+        val resolved = ArrowArt.resolveCompatibleStyle(arrowStyle, activeDeviceModel, isBridgeActiveForDevice)
+        if (resolved != arrowStyle) {
+            arrowStyle = resolved
+            ArrowArt.saveStyleToPrefs(sharedPrefs, resolved)
+        }
+    }
 
     fun saveBool(key: String, value: Boolean) {
         sharedPrefs.edit().putBoolean(key, value).apply()
@@ -834,24 +846,39 @@ fun SettingsScreen(
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-                Text("1-Line • ASCII (stock) • Bold (zh.ft) • Tiles (nav.ft)", fontSize = 12.sp, color = TextGray)
+                Text(
+                    availableArrowStyles.joinToString(" • ") {
+                        when (it) {
+                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                            ArrowStyle.ASCII_4_LINE -> "ASCII"
+                            ArrowStyle.BOLD_BLOCK -> "Bold"
+                            ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
+                            ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                        }
+                    },
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
                 Spacer(modifier = Modifier.height(10.dp))
                 SegmentedSelectorRow(
-                    options = listOf("1-Line", "ASCII", "Bold", "Tiles"),
-                    selectedIndex = when (arrowStyle) {
-                        ArrowStyle.COMPACT_1_LINE -> 0
-                        ArrowStyle.ASCII_4_LINE -> 1
-                        ArrowStyle.BOLD_BLOCK -> 2
-                        ArrowStyle.PIXEL_TILES -> 3
-                    },
-                    onSelected = { idx ->
-                        arrowStyle = when (idx) {
-                            0 -> ArrowStyle.COMPACT_1_LINE
-                            2 -> ArrowStyle.BOLD_BLOCK
-                            3 -> ArrowStyle.PIXEL_TILES
-                            else -> ArrowStyle.ASCII_4_LINE
+                    options = availableArrowStyles.map {
+                        when (it) {
+                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                            ArrowStyle.ASCII_4_LINE -> "ASCII"
+                            ArrowStyle.BOLD_BLOCK -> "Bold"
+                            ArrowStyle.PIXEL_TILES -> "Tiles"
+                            ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
                         }
-                        ArrowArt.saveStyleToPrefs(sharedPrefs, arrowStyle)
+                    },
+                    selectedIndex = availableArrowStyles.indexOf(arrowStyle).coerceAtLeast(0),
+                    onSelected = { idx ->
+                        val chosen = availableArrowStyles.getOrElse(idx) { ArrowStyle.BOLD_BLOCK }
+                        arrowStyle = chosen
+                        ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
+                        if (chosen == ArrowStyle.ZEPP_MINI_APP && !zeppOsBridgeEnabled) {
+                            zeppOsBridgeEnabled = true
+                            saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, true)
+                        }
                     }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
@@ -1053,7 +1080,8 @@ fun SettingsScreen(
                     style = arrowStyle,
                     showRoadName = showRoadNameEnabled,
                     showEta = showEtaEnabled,
-                    deviceModel = activeDeviceModel
+                    deviceModel = activeDeviceModel,
+                    zeppBridgeEnabled = isBridgeActiveForDevice
                 )
             }
         }
@@ -1227,10 +1255,13 @@ fun WatchDisplaySimulator(
     showRoadName: Boolean = true,
     showEta: Boolean = true,
     deviceModel: WatchDeviceModel = WatchDeviceModel.MI_BAND_5,
-    profile: BandDisplayProfile = deviceModel.profile
+    profile: BandDisplayProfile = deviceModel.profile,
+    zeppBridgeEnabled: Boolean = false
 ) {
     val effectiveStyle = when {
         profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+        style == ArrowStyle.ZEPP_MINI_APP && deviceModel.supportsZeppOs && zeppBridgeEnabled -> ArrowStyle.ZEPP_MINI_APP
+        style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
         style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
         else -> style
     }
@@ -1266,86 +1297,140 @@ fun WatchDisplaySimulator(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Surface(
-                            color = if (isMonochrome) Color(0xFF64748B) else Color(0xFF0EA5E9),
-                            shape = RoundedCornerShape(3.dp)
+                    if (effectiveStyle == ArrowStyle.ZEPP_MINI_APP) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "APP",
-                                color = Color.White,
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
-                            )
-                        }
-                        Text(
-                            text = "MiBand",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            maxLines = 1
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    if (effectiveStyle == ArrowStyle.PIXEL_TILES) {
-                        if (message.title.isNotBlank()) {
-                            Text(
-                                text = "${message.title}:",
-                                color = Color.White,
+                                text = message.title.ifBlank { "NAVIGATOR" },
+                                color = CyanAccent,
                                 fontSize = 13.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = FontFamily.Default
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
                             )
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
+                            Spacer(modifier = Modifier.height(10.dp))
                             PixelTilePreviewCanvas(
                                 direction = navData.direction,
                                 roundaboutDir = navData.roundaboutDirection,
                                 exitNumber = navData.exitNumber,
-                                modifier = Modifier.size(width = 70.dp, height = 70.dp)
+                                modifier = Modifier.size(86.dp)
                             )
-                        }
-                        val footerLines = message.body.trimStart('\n').lines().drop(4)
-                        footerLines.forEach { rawLine ->
-                            val cleanLine = rawLine.trimStart('\u3000', ' ')
-                            Text(
-                                text = cleanLine.ifEmpty { " " },
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = FontFamily.Default,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            val distText = navData.distance.ifBlank {
+                                navData.distanceMeters?.let { if (it >= 1000) "${"%.1f".format(it / 1000.0)}KM" else "${it}M" } ?: ""
+                            }.uppercase().replace(" ", "")
+                            if (distText.isNotEmpty()) {
+                                Text(
+                                    text = distText,
+                                    color = Color.White,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            if (showEta && navData.eta.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = ArrowArt.formatTimeLeft(navData.eta),
+                                    color = TextGray,
+                                    fontSize = 12.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            if (showRoadName && navData.roadName.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = ArrowArt.truncateRoadName(navData.roadName, 16),
+                                    color = Color(0xFFCBD5E1),
+                                    fontSize = 11.sp,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     } else {
-                        if (message.title.isNotBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Surface(
+                                color = if (isMonochrome) Color(0xFF64748B) else Color(0xFF0EA5E9),
+                                shape = RoundedCornerShape(3.dp)
+                            ) {
+                                Text(
+                                    text = "APP",
+                                    color = Color.White,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
+                                )
+                            }
                             Text(
-                                text = "${message.title}:",
-                                color = Color.White,
-                                fontSize = if (isMonochrome) 12.sp else 13.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = FontFamily.Default
+                                text = "MiBand",
+                                color = TextGray,
+                                fontSize = 10.sp,
+                                maxLines = 1
                             )
                         }
-                        val bodyLines = message.body.trimStart('\n').lines()
-                        bodyLines.forEach { rawLine ->
-                            val cleanLine = rawLine.trimStart('\u3000', ' ')
-                            Text(
-                                text = cleanLine.ifEmpty { " " },
-                                color = Color.White,
-                                fontSize = if (isMonochrome) 12.sp else 13.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = if (effectiveStyle == ArrowStyle.ASCII_4_LINE) FontFamily.Monospace else FontFamily.Default,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        if (effectiveStyle == ArrowStyle.PIXEL_TILES) {
+                            if (message.title.isNotBlank()) {
+                                Text(
+                                    text = "${message.title}:",
+                                    color = Color.White,
+                                    fontSize = 13.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = FontFamily.Default
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                PixelTilePreviewCanvas(
+                                    direction = navData.direction,
+                                    roundaboutDir = navData.roundaboutDirection,
+                                    exitNumber = navData.exitNumber,
+                                    modifier = Modifier.size(width = 70.dp, height = 70.dp)
+                                )
+                            }
+                            val footerLines = message.body.trimStart('\n').lines().drop(4)
+                            footerLines.forEach { rawLine ->
+                                val cleanLine = rawLine.trimStart('\u3000', ' ')
+                                Text(
+                                    text = cleanLine.ifEmpty { " " },
+                                    color = Color.White,
+                                    fontSize = 13.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = FontFamily.Default,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        } else {
+                            if (message.title.isNotBlank()) {
+                                Text(
+                                    text = "${message.title}:",
+                                    color = Color.White,
+                                    fontSize = if (isMonochrome) 12.sp else 13.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = FontFamily.Default
+                                )
+                            }
+                            val bodyLines = message.body.trimStart('\n').lines()
+                            bodyLines.forEach { rawLine ->
+                                val cleanLine = rawLine.trimStart('\u3000', ' ')
+                                Text(
+                                    text = cleanLine.ifEmpty { " " },
+                                    color = Color.White,
+                                    fontSize = if (isMonochrome) 12.sp else 13.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = if (effectiveStyle == ArrowStyle.ASCII_4_LINE) FontFamily.Monospace else FontFamily.Default,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -1376,6 +1461,7 @@ fun WatchDisplaySimulator(
                     ArrowStyle.ASCII_4_LINE -> "ASCII"
                     ArrowStyle.BOLD_BLOCK -> "Bold"
                     ArrowStyle.PIXEL_TILES -> "Tiles"
+                    ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
                 }
             }",
             fontSize = 11.sp,
@@ -1565,7 +1651,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.14.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.14.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1671,6 +1757,11 @@ fun TestNavigationSection() {
     val showEta = sharedPrefs.getBoolean("show_eta", false)
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val activeDeviceModel = remember { BandConnectionMonitor(context).resolveActiveDeviceModel(sharedPrefs) }
+    val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) && activeDeviceModel.supportsZeppOs
+    val availableStyles = remember(activeDeviceModel, zeppBridgeEnabled) {
+        ArrowArt.availableStylesForDevice(activeDeviceModel, zeppBridgeEnabled)
+    }
+    val effectiveArrowStyle = ArrowArt.resolveCompatibleStyle(arrowStyle, activeDeviceModel, zeppBridgeEnabled)
     val currentPreset = previewPresets[presetIndex]
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1687,20 +1778,18 @@ fun TestNavigationSection() {
                 letterSpacing = 1.sp
             )
             TextButton(onClick = {
-                arrowStyle = when (arrowStyle) {
-                    ArrowStyle.COMPACT_1_LINE -> ArrowStyle.ASCII_4_LINE
-                    ArrowStyle.ASCII_4_LINE -> ArrowStyle.BOLD_BLOCK
-                    ArrowStyle.BOLD_BLOCK -> ArrowStyle.PIXEL_TILES
-                    ArrowStyle.PIXEL_TILES -> ArrowStyle.COMPACT_1_LINE
-                }
-                ArrowArt.saveStyleToPrefs(sharedPrefs, arrowStyle)
+                val curIdx = availableStyles.indexOf(effectiveArrowStyle).coerceAtLeast(0)
+                val next = availableStyles[(curIdx + 1) % availableStyles.size]
+                arrowStyle = next
+                ArrowArt.saveStyleToPrefs(sharedPrefs, next)
             }) {
                 Text(
-                    when (arrowStyle) {
+                    when (effectiveArrowStyle) {
                         ArrowStyle.COMPACT_1_LINE -> "1-Line"
                         ArrowStyle.ASCII_4_LINE -> "4-Line ASCII"
                         ArrowStyle.BOLD_BLOCK -> "Bold Block"
                         ArrowStyle.PIXEL_TILES -> "Pixel Tiles"
+                        ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
                     },
                     color = CyanAccent,
                     fontWeight = FontWeight.Bold,
@@ -1718,7 +1807,14 @@ fun TestNavigationSection() {
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                WatchDisplaySimulator(navData = currentPreset.data, style = arrowStyle, showRoadName = showRoadName, showEta = showEta, deviceModel = activeDeviceModel)
+                WatchDisplaySimulator(
+                    navData = currentPreset.data,
+                    style = effectiveArrowStyle,
+                    showRoadName = showRoadName,
+                    showEta = showEta,
+                    deviceModel = activeDeviceModel,
+                    zeppBridgeEnabled = zeppBridgeEnabled
+                )
                 Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

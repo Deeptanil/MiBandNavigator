@@ -259,4 +259,28 @@ class ArrowArtTest {
         assertTrue(wideTilesMsg.body.contains("◢██"))
         assertTrue(wideTilesMsg.body.contains("Outer Ring Road"))
     }
+
+    @Test
+    fun filtersAvailableArrowStylesPerDeviceAndBridgeToggle() {
+        assertEquals(
+            listOf(ArrowStyle.COMPACT_1_LINE, ArrowStyle.ASCII_4_LINE, ArrowStyle.BOLD_BLOCK, ArrowStyle.PIXEL_TILES),
+            ArrowArt.availableStylesForDevice(WatchDeviceModel.MI_BAND_5, zeppBridgeEnabled = false)
+        )
+        assertEquals(
+            listOf(ArrowStyle.COMPACT_1_LINE, ArrowStyle.ASCII_4_LINE, ArrowStyle.BOLD_BLOCK),
+            ArrowArt.availableStylesForDevice(WatchDeviceModel.MI_BAND_7, zeppBridgeEnabled = false)
+        )
+        assertEquals(
+            listOf(ArrowStyle.COMPACT_1_LINE, ArrowStyle.ASCII_4_LINE, ArrowStyle.BOLD_BLOCK, ArrowStyle.ZEPP_MINI_APP),
+            ArrowArt.availableStylesForDevice(WatchDeviceModel.MI_BAND_7, zeppBridgeEnabled = true)
+        )
+        assertEquals(
+            ArrowStyle.BOLD_BLOCK,
+            ArrowArt.resolveCompatibleStyle(ArrowStyle.ZEPP_MINI_APP, WatchDeviceModel.MI_BAND_7, zeppBridgeEnabled = false)
+        )
+        assertEquals(
+            ArrowStyle.COMPACT_1_LINE,
+            ArrowArt.resolveCompatibleStyle(ArrowStyle.PIXEL_TILES, WatchDeviceModel.MI_BAND_3, zeppBridgeEnabled = false)
+        )
+    }
 }

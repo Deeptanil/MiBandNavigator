@@ -7,7 +7,8 @@ enum class ArrowStyle {
     ASCII_4_LINE,
     COMPACT_1_LINE,
     BOLD_BLOCK,
-    PIXEL_TILES
+    PIXEL_TILES,
+    ZEPP_MINI_APP
 }
 
 data class BandMessage(
@@ -38,6 +39,7 @@ object ArrowArt {
 
     fun styleFromPrefs(prefs: SharedPreferences): ArrowStyle = when {
         prefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
+        prefs.getBoolean("zepp_mini_app_arrows", false) -> ArrowStyle.ZEPP_MINI_APP
         prefs.getBoolean("pixel_tile_arrows", false) -> ArrowStyle.PIXEL_TILES
         prefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
         else -> ArrowStyle.ASCII_4_LINE
@@ -46,9 +48,44 @@ object ArrowArt {
     fun saveStyleToPrefs(prefs: SharedPreferences, style: ArrowStyle) {
         prefs.edit()
             .putBoolean("compact_mode", style == ArrowStyle.COMPACT_1_LINE)
+            .putBoolean("zepp_mini_app_arrows", style == ArrowStyle.ZEPP_MINI_APP)
             .putBoolean("pixel_tile_arrows", style == ArrowStyle.PIXEL_TILES)
             .putBoolean("bold_block_arrows", style == ArrowStyle.BOLD_BLOCK)
             .apply()
+    }
+
+    fun availableStylesForDevice(
+        deviceModel: WatchDeviceModel,
+        zeppBridgeEnabled: Boolean
+    ): List<ArrowStyle> {
+        if (deviceModel.profile == BandDisplayProfile.TINY_3) {
+            return listOf(ArrowStyle.COMPACT_1_LINE)
+        }
+        return buildList {
+            add(ArrowStyle.COMPACT_1_LINE)
+            add(ArrowStyle.ASCII_4_LINE)
+            add(ArrowStyle.BOLD_BLOCK)
+            if (deviceModel.profile.supportsPixelTiles) {
+                add(ArrowStyle.PIXEL_TILES)
+            }
+            if (deviceModel.supportsZeppOs && zeppBridgeEnabled) {
+                add(ArrowStyle.ZEPP_MINI_APP)
+            }
+        }
+    }
+
+    fun resolveCompatibleStyle(
+        requested: ArrowStyle,
+        deviceModel: WatchDeviceModel,
+        zeppBridgeEnabled: Boolean
+    ): ArrowStyle {
+        val available = availableStylesForDevice(deviceModel, zeppBridgeEnabled)
+        if (requested in available) return requested
+        return when {
+            ArrowStyle.BOLD_BLOCK in available -> ArrowStyle.BOLD_BLOCK
+            ArrowStyle.ASCII_4_LINE in available -> ArrowStyle.ASCII_4_LINE
+            else -> available.first()
+        }
     }
 
     fun renderArrow(
@@ -59,13 +96,14 @@ object ArrowArt {
     ): String {
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+            style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
             style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
             else -> style
         }
         val lines = when (effectiveStyle) {
             ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
             ArrowStyle.ASCII_4_LINE -> renderScaledAsciiLines(direction, exitNumber, profile)
-            ArrowStyle.BOLD_BLOCK -> renderScaledBoldLines(direction, exitNumber, profile)
+            ArrowStyle.BOLD_BLOCK, ArrowStyle.ZEPP_MINI_APP -> renderScaledBoldLines(direction, exitNumber, profile)
             ArrowStyle.PIXEL_TILES -> renderPixelTileLines(direction)
         }
 
@@ -108,6 +146,7 @@ object ArrowArt {
     ): BandMessage {
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
+            style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
             style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
             else -> style
         }

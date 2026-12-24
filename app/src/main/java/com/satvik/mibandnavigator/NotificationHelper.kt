@@ -32,8 +32,16 @@ class NotificationHelper(private val context: Context) {
     fun sendToBand(navData: NavData, alert: Boolean = true) {
         val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
         val showEta = sharedPrefs.getBoolean("show_eta", false)
-        val style = ArrowArt.styleFromPrefs(sharedPrefs)
-        val profile = BandConnectionMonitor(context).resolveActiveProfile(sharedPrefs)
+        val monitor = BandConnectionMonitor(context)
+        val deviceModel = monitor.resolveActiveDeviceModel(sharedPrefs)
+        val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) &&
+            monitor.isZeppOsCapable(sharedPrefs)
+        val style = ArrowArt.resolveCompatibleStyle(
+            requested = ArrowArt.styleFromPrefs(sharedPrefs),
+            deviceModel = deviceModel,
+            zeppBridgeEnabled = zeppBridgeEnabled
+        )
+        val profile = deviceModel.profile
         val message = ArrowArt.formatNotification(
             navData = navData,
             style = style,
