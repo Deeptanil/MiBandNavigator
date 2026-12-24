@@ -1025,13 +1025,28 @@ fun WatchDisplaySimulator(
                             )
                         }
                     } else {
-                        Text(
-                            text = message.fullText,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            lineHeight = 16.sp,
-                            fontFamily = FontFamily.Default
-                        )
+                        if (message.title.isNotBlank()) {
+                            Text(
+                                text = "${message.title}:",
+                                color = Color.White,
+                                fontSize = 13.sp,
+                                lineHeight = 16.sp,
+                                fontFamily = FontFamily.Default
+                            )
+                        }
+                        val bodyLines = message.body.trimStart('\n').lines()
+                        bodyLines.forEach { rawLine ->
+                            val cleanLine = rawLine.trimStart('\u3000', ' ')
+                            Text(
+                                text = cleanLine.ifEmpty { " " },
+                                color = Color.White,
+                                fontSize = 13.sp,
+                                lineHeight = 16.sp,
+                                fontFamily = if (style == ArrowStyle.ASCII_4_LINE) FontFamily.Monospace else FontFamily.Default,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
 
@@ -1221,7 +1236,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.9.9", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.10.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

@@ -102,72 +102,42 @@ object ArrowArt {
         } else {
             navData.direction
         }
-        val arrowBlock = if (style == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT) {
-            renderPixelTileRoundabout(navData.roundaboutDirection, navData.exitNumber).joinToString("\n")
-        } else {
-            renderArrow(effectiveArrowDir, style, navData.exitNumber)
+        val arrowBlock = when {
+            style == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT ->
+                renderPixelTileRoundabout(navData.roundaboutDirection, navData.exitNumber).joinToString("\n")
+            style == ArrowStyle.COMPACT_1_LINE ->
+                centerTextForBand(renderArrow(effectiveArrowDir, style, navData.exitNumber))
+            else ->
+                renderArrow(effectiveArrowDir, style, navData.exitNumber)
         }
         val road = truncateRoadName(navData.roadName)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
         val blankLine = if (style == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
 
-        val hasExtraContext = navData.nextInstruction.isNotEmpty() || navData.direction == NavDirection.ROUNDABOUT
         val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
-        val footerLines = when {
-            style == ArrowStyle.PIXEL_TILES -> buildList {
-                when {
-                    navData.nextInstruction.isNotEmpty() -> add(centerTextForBand(navData.nextInstruction.take(10)))
-                    navData.direction == NavDirection.ROUNDABOUT &&
-                        navData.exitNumber != null && navData.exitNumber !in 1..4 -> add(centerTextForBand("EXIT ${navData.exitNumber}"))
-                    navData.direction == NavDirection.ARRIVE_LEFT -> add(centerTextForBand("END LEFT"))
-                    navData.direction == NavDirection.ARRIVE_RIGHT -> add(centerTextForBand("END RIGHT"))
-                    showEta && timeLeft.isNotEmpty() -> add(centerTextForBand(timeLeft))
-                    else -> add(blankLine)
-                }
-                if (showRoadName && road.isNotEmpty()) add(centerTextForBand(road)) else add(blankLine)
+        val footerLines = buildList {
+            when {
+                navData.nextInstruction.isNotEmpty() -> add(centerTextForBand(navData.nextInstruction.take(10)))
+                navData.direction == NavDirection.ROUNDABOUT &&
+                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..4) &&
+                    navData.exitNumber != null -> add(centerTextForBand("EXIT ${navData.exitNumber}"))
+                navData.direction == NavDirection.ARRIVE_LEFT -> add(centerTextForBand("END LEFT"))
+                navData.direction == NavDirection.ARRIVE_RIGHT -> add(centerTextForBand("END RIGHT"))
+                showEta && timeLeft.isNotEmpty() -> add(centerTextForBand(timeLeft))
+                else -> add(blankLine)
             }
-            navData.nextInstruction.isNotEmpty() -> listOf(blankLine, navData.nextInstruction.take(10))
-            navData.direction == NavDirection.ROUNDABOUT -> buildList {
-                add(blankLine)
-                val showExitText = navData.exitNumber != null &&
-                    !(style == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..4)
-                if (showExitText) add("EXIT ${navData.exitNumber}")
-                if (showRoadName && road.isNotEmpty()) add(road)
-            }
-            navData.direction == NavDirection.ARRIVE_LEFT -> buildList {
-                add(blankLine)
-                add("END LEFT")
-                if (showRoadName && road.isNotEmpty()) add(road)
-            }
-            navData.direction == NavDirection.ARRIVE_RIGHT -> buildList {
-                add(blankLine)
-                add("END RIGHT")
-                if (showRoadName && road.isNotEmpty()) add(road)
-            }
-            else -> buildList {
-                if (showRoadName) {
-                    if (road.isNotEmpty()) add(road)
-                } else {
-                    add(blankLine)
-                }
-                if (!hasExtraContext && showEta && timeLeft.isNotEmpty()) {
-                    add(timeLeft)
-                } else if (!hasExtraContext) {
-                    add(blankLine)
-                }
-            }
+            if (showRoadName && road.isNotEmpty()) add(centerTextForBand(road)) else add(blankLine)
         }
 
-        val formattedDistLine = if (style == ArrowStyle.PIXEL_TILES && distLine.isNotEmpty()) {
-            centerTextForBand(distLine)
-        } else {
-            distLine
-        }
+        val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine) else ""
 
         val bodyParts = buildList {
             add(arrowBlock)
-            if (style == ArrowStyle.PIXEL_TILES && !bothEtaAndRoadVisible) add(blankLine)
+            if (style != ArrowStyle.PIXEL_TILES || !bothEtaAndRoadVisible) {
+                add(blankLine)
+            }
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
+            if (style == ArrowStyle.COMPACT_1_LINE) add(blankLine)
             addAll(footerLines)
         }
 
@@ -335,9 +305,11 @@ object ArrowArt {
     }
 
     private fun renderBigLines(direction: NavDirection, exitNumber: Int?): List<String> {
-        val leftArrow = listOf("/====", "<====", "\\====")
-        val rightArrow = listOf("====\\", "====>", "====/")
-        val upArrow = listOf("/^\\", " |", " |")
+        val p = "$FULL_WIDTH_SPACE$FULL_WIDTH_SPACE"
+        val p3 = "$p$FULL_WIDTH_SPACE"
+        val leftArrow = listOf("$p  /==", "$p<====", "$p  \\==", "$p   |")
+        val rightArrow = listOf("$p==\\ ", "$p====>", "$p==/ ", "$p |")
+        val upArrow = listOf("$p3 /\\", "$p3/||\\", "$p3 ||", "$p3 ||")
 
         return when (direction) {
             NavDirection.TURN_LEFT,
@@ -345,16 +317,18 @@ object ArrowArt {
             NavDirection.SLIGHT_LEFT,
             NavDirection.KEEP_LEFT,
             NavDirection.RAMP_LEFT,
-            NavDirection.U_TURN,
-            NavDirection.U_TURN_LEFT,
             NavDirection.ARRIVE_LEFT -> leftArrow
+
+            NavDirection.U_TURN,
+            NavDirection.U_TURN_LEFT -> listOf("$p /-\\", "$p|   |", "${p}V   |", "$p    |")
+
+            NavDirection.U_TURN_RIGHT -> listOf("$p /-\\", "$p|   |", "$p|   V", "$p|")
 
             NavDirection.TURN_RIGHT,
             NavDirection.SHARP_RIGHT,
             NavDirection.SLIGHT_RIGHT,
             NavDirection.KEEP_RIGHT,
             NavDirection.RAMP_RIGHT,
-            NavDirection.U_TURN_RIGHT,
             NavDirection.ARRIVE_RIGHT -> rightArrow
 
             NavDirection.STRAIGHT,
@@ -362,13 +336,13 @@ object ArrowArt {
             NavDirection.MERGE -> upArrow
 
             NavDirection.ROUNDABOUT -> listOf(
-                "/-\\",
-                "| |->",
-                "\\-/",
-                if (exitNumber != null) "EXIT $exitNumber" else " |"
+                "$p /--\\",
+                "$p|  |->",
+                "$p \\--/",
+                if (exitNumber != null) "$p EX $exitNumber" else "$p  |"
             )
-            NavDirection.ARRIVE -> listOf("[===]", "|END|", "[===]")
-            NavDirection.UNKNOWN -> listOf(" ^", " |")
+            NavDirection.ARRIVE -> listOf("$p[===]", "$p|END|", "$p[===]")
+            NavDirection.UNKNOWN -> listOf("$p3 ^", "$p3 |")
         }
     }
 

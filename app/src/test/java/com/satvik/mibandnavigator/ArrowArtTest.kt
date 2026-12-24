@@ -33,7 +33,7 @@ class ArrowArtTest {
                     assertEquals("Line '$line' has trailing space", line.trimEnd(), line)
                     assertTrue(
                         "Line '$line' contains non-ASCII character",
-                        line.all { ch -> ch.code in 0x20..0x7E }
+                        line.all { ch -> ch.code in 0x20..0x7E || ch == '\u3000' }
                     )
                 }
             }
@@ -45,7 +45,7 @@ class ArrowArtTest {
         val big = ArrowArt.renderArrow(NavDirection.ROUNDABOUT, compactMode = false, exitNumber = 2)
         val compact = ArrowArt.renderArrow(NavDirection.ROUNDABOUT, compactMode = true, exitNumber = 2)
 
-        assertTrue(big.contains("EXIT 2"))
+        assertTrue(big.contains("EX 2"))
         assertTrue(compact.contains("EX 2"))
     }
 
@@ -64,15 +64,15 @@ class ArrowArtTest {
         val msg = ArrowArt.formatNotification(nav, compactMode = false, nowMinutesOfDay = 22 * 60 + 3)
         assertEquals("TURN", msg.title)
         assertTrue(msg.fullText.startsWith("TURN:"))
-        assertTrue(msg.body.contains("\n150M\n"))
+        assertTrue(msg.body.contains("\u3000\u3000\u3000150M\n"))
 
         val allLines = msg.fullText.split("\n")
         assertTrue("Expected <= 11 lines, got ${allLines.size}", allLines.size <= 11)
-        val roadLine = allLines[allLines.size - 2]
-        val bottomLine = allLines.last()
+        val etaLine = allLines[allLines.size - 2].trimStart('\u3000', ' ')
+        val roadLine = allLines.last().trimStart('\u3000', ' ')
 
         assertTrue("Expected <= 10 chars, got $roadLine", roadLine.length <= 10)
-        assertEquals("15 mins", bottomLine)
+        assertEquals("15 mins", etaLine)
 
         val hiddenRoad = ArrowArt.formatNotification(
             nav,
@@ -87,15 +87,15 @@ class ArrowArtTest {
         assertEquals("5 mins", ArrowArt.formatTimeLeft("11:55 pm", nowMinutesOfDay = 23 * 60 + 50))
         assertEquals("15 mins", ArrowArt.formatTimeLeft("12:05 am", nowMinutesOfDay = 23 * 60 + 50))
 
-        // When nextInstruction is set, it replaces road + eta footer after a blank line
+        // When nextInstruction is set, it replaces ETA footer (centered)
         val doubleTurn = ArrowArt.formatNotification(
             nav.copy(nextInstruction = "THEN RIGHT"),
             style = ArrowStyle.BOLD_BLOCK
         )
-        assertTrue(doubleTurn.fullText.contains("\n\u3000\nTHEN RIGHT"))
+        assertTrue(doubleTurn.fullText.contains("THEN RIGHT"))
         assertFalse(doubleTurn.fullText.contains("15 mins"))
 
-        // Roundabout uses ROUNDABOUT title, hides time-left, and puts blank line before EXIT 2
+        // Roundabout uses ROUNDABOUT title, hides time-left, and shows centered EXIT 2
         val roundabout = ArrowArt.formatNotification(
             nav.copy(
                 direction = NavDirection.ROUNDABOUT,
@@ -105,7 +105,7 @@ class ArrowArtTest {
             style = ArrowStyle.BOLD_BLOCK
         )
         assertEquals("ROUNDABOUT", roundabout.title)
-        assertTrue(roundabout.fullText.contains("\n\u3000\nEXIT 2"))
+        assertTrue(roundabout.fullText.contains("EXIT 2"))
         assertTrue(roundabout.fullText.contains("◢██◣"))
         assertFalse(roundabout.fullText.contains("15 mins"))
 
