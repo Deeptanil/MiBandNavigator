@@ -168,7 +168,7 @@ class NavigationService : NotificationListenerService() {
         if (cached != null && now - cachedBandCheckAtMs < BAND_CACHE_TTL_MS) {
             return cached
         }
-        return bandConnectionMonitor.isSupportedBandConnected().also {
+        return bandConnectionMonitor.isBandReadyForNavigation(sharedPrefs).also {
             cachedBandConnected = it
             cachedBandCheckAtMs = now
         }

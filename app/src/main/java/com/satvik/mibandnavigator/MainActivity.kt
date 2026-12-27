@@ -501,9 +501,9 @@ fun ReadyCard(hasPermission: Boolean, onEnableClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = if (hasPermission) {
-                            "Relaying Maps, Waze, OsmAnd & Mappls turns to your Mi Band."
+                            "Relaying Maps, Waze, OsmAnd & Mappls turns to your watch."
                         } else {
-                            "Grant Notification Access so MiBand Navigator can read active turns."
+                            "Grant Notification Access so Wrist Navigator can read active turns."
                         },
                         fontSize = 12.sp,
                         color = TextGray,
@@ -659,7 +659,15 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs", "mi-band-7--8--9-pro"),
         CompatibleDeviceItem("Huawei Fit 2", "GOOD", "6-Line • Notifs Only", "huawei-watch-fit-2"),
         CompatibleDeviceItem("Huawei Band/GT", "GOOD", "5-Line • Notifs Only", "huawei-band--watch-gt"),
-        CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3")
+        CompatibleDeviceItem("Honor Band/Watch", "GOOD", "5-Line • Notifs Only", "honor-band--watch"),
+        CompatibleDeviceItem("Redmi / Xiaomi", "GOOD", "6-Line • Notifs Only", "redmi--xiaomi-watch"),
+        CompatibleDeviceItem("Pebble (Time/2)", "GOOD", "4-Line • Gadgetbridge", "pebble-time--2"),
+        CompatibleDeviceItem("PineTime", "GOOD", "5-Line • Gadgetbridge", "pinetime-infinitime"),
+        CompatibleDeviceItem("Bangle.js", "GOOD", "4-Line • Gadgetbridge", "banglejs"),
+        CompatibleDeviceItem("Fossil Hybrid", "GOOD", "4-Line • Monochrome", "fossil-hybrid-hr"),
+        CompatibleDeviceItem("Amazfit Neo", "BASIC", "1-Line Only", "amazfit-neo"),
+        CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3"),
+        CompatibleDeviceItem("Other Watches", "GOOD", "Universal • Skip BT Check", "other-watches-universal")
     )
 
     LazyRow(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1286,7 +1294,9 @@ fun WatchDisplaySimulator(
     val message = remember(navData, style, showRoadName, showEta, profile) {
         ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta, profile = profile)
     }
-    val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3
+    val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
+        deviceModel == WatchDeviceModel.AMAZFIT_NEO ||
+        deviceModel == WatchDeviceModel.FOSSIL_HYBRID
     val cornerRadius = deviceModel.cornerRadiusDp.dp
 
     Column(
@@ -1668,16 +1678,16 @@ fun AboutNavigatorSection() {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.15.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+        Text("Version 1.16.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
+        Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
 
         // --- DEVELOPER CREDITS ---
         Spacer(modifier = Modifier.height(32.dp))
         Text(
-            "Originally by Satvik (7week)\nMi Band & Gadgetbridge Fork by Deeptanil",
+            "Originally by Satvik (7week)\nWrist Navigator Fork by Deeptanil",
             textAlign = TextAlign.Center,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -1789,7 +1799,7 @@ fun TestNavigationSection() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "MI BAND PREVIEW & TEST BENCH",
+                "WATCH PREVIEW & TEST BENCH",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextGray,
@@ -1890,7 +1900,7 @@ fun TestNavigationSection() {
 fun HeaderSection(isListening: Boolean) {
     Row(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column {
-            Text("MiBand", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+            Text("Wrist", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
             Text("NAVIGATOR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 2.sp)
         }
         Surface(color = if(isListening) Color(0xFF10B981).copy(alpha = 0.2f) else Color.Black.copy(alpha = 0.2f), shape = CircleShape) {

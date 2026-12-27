@@ -101,7 +101,15 @@ enum class WatchDeviceModel(
     AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false),
     HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false),
     HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false),
-    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true)
+    HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false),
+    REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false),
+    PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, false, false),
+    PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.MEDIUM_6, 168, 190, 28, false, false, false),
+    BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false),
+    FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false),
+    AMAZFIT_NEO("AMAZFIT_NEO", "Amazfit Neo", "128×80", BandDisplayProfile.TINY_3, 136, 168, 24, false, false, true),
+    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true),
+    GENERIC_WATCH("GENERIC_WATCH", "Other Watch (Skip BT Check)", "Universal", BandDisplayProfile.COMPACT_4_5, 148, 260, 32, false, false, false)
 }
 
 enum class BandProfilePreference(val prefValue: String, val label: String) {
@@ -123,6 +131,11 @@ class BandConnectionMonitor(context: Context) {
 
     @SuppressLint("MissingPermission")
     fun isSupportedBandConnected(): Boolean = getConnectedBandAddress() != null
+
+    fun isBandReadyForNavigation(prefs: SharedPreferences): Boolean {
+        if (deviceModelPreferenceFromPrefs(prefs) == WatchDeviceModel.GENERIC_WATCH) return true
+        return isSupportedBandConnected()
+    }
 
     @SuppressLint("MissingPermission")
     fun getConnectedBandAddress(): String? = getConnectedBandInfo()?.address
@@ -237,6 +250,13 @@ class BandConnectionMonitor(context: Context) {
             return when {
                 normalized.contains("watch fit") -> WatchDeviceModel.HUAWEI_WATCH_FIT_2
                 normalized.contains("huawei") || normalized.contains("watch gt") -> WatchDeviceModel.HUAWEI_BAND_WATCH
+                normalized.contains("honor") || normalized.contains("magicwatch") -> WatchDeviceModel.HONOR_BAND_WATCH
+                normalized.contains("redmi") || normalized.contains("poco watch") || normalized.contains("xiaomi watch") -> WatchDeviceModel.REDMI_XIAOMI_WATCH
+                normalized.contains("pebble") -> WatchDeviceModel.PEBBLE_WATCH
+                normalized.contains("pinetime") || normalized.contains("infinitime") -> WatchDeviceModel.PINETIME_WATCH
+                normalized.contains("bangle") -> WatchDeviceModel.BANGLE_JS
+                normalized.contains("fossil") -> WatchDeviceModel.FOSSIL_HYBRID
+                normalized.contains("amazfit") && normalized.contains("neo") -> WatchDeviceModel.AMAZFIT_NEO
                 normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
                 normalized.contains("amazfit") && normalized.contains("band 7") -> WatchDeviceModel.AMAZFIT_BAND_7
                 normalized.contains("amazfit") && normalized.contains("band 5") -> WatchDeviceModel.AMAZFIT_BAND_5
@@ -278,6 +298,16 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("huawei") ||
                 normalized.contains("watch fit") ||
                 normalized.contains("watch gt") ||
+                normalized.contains("honor") ||
+                normalized.contains("magicwatch") ||
+                normalized.contains("redmi") ||
+                normalized.contains("poco watch") ||
+                normalized.contains("xiaomi watch") ||
+                normalized.contains("pebble") ||
+                normalized.contains("pinetime") ||
+                normalized.contains("infinitime") ||
+                normalized.contains("bangle") ||
+                normalized.contains("fossil") ||
                 (normalized.contains("amazfit") && (
                     normalized.contains("band") ||
                         normalized.contains("gts") ||
@@ -286,7 +316,8 @@ class BandConnectionMonitor(context: Context) {
                         normalized.contains("t rex") ||
                         normalized.contains("balance") ||
                         normalized.contains("active") ||
-                        normalized.contains("cheetah")
+                        normalized.contains("cheetah") ||
+                        normalized.contains("neo")
                     ))
         }
     }

@@ -22,9 +22,9 @@ class NotificationHelper(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Mi Band Alerts",
+                "Watch Alerts",
                 NotificationManager.IMPORTANCE_HIGH
-            ).apply { description = "Sends turn-by-turn alerts to Gadgetbridge / Zepp" }
+            ).apply { description = "Sends turn-by-turn alerts to your connected watch" }
             notificationManager.createNotificationChannel(channel)
         }
     }

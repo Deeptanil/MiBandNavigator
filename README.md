@@ -2,10 +2,10 @@
 
 ![MiBandNavigator](.github/social-preview.png)
 
-**Google Maps turn-by-turn navigation for Mi Band (via Gadgetbridge / Zepp)**
+**Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation for smart bands & watches (Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime & more)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.15.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.16.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -30,7 +30,7 @@
 
 ## Overview
 
-MiBand Navigator reads active navigation notifications and relays compact, glanceable turn-by-turn alerts to your Mi Band over standard Android notifications (`nav_channel`), without needing a custom BLE connection.
+**Wrist Navigator** (formerly MiBand Navigator; package `com.deeptanil.mibandnavigator` preserved for seamless updates) reads active navigation notifications and relays compact, glanceable turn-by-turn alerts to smart bands and watches that lack native Google Maps navigation — including **Mi Band 3–9**, **Amazfit**, **Huawei Watch Fit / GT / Band**, **Honor**, **Redmi / Xiaomi Watch**, **Pebble**, **PineTime**, **Bangle.js**, **Fossil Hybrid**, and any notification-capable watch.
 
 ## Features
 

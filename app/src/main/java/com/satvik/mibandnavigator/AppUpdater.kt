@@ -25,31 +25,38 @@ data class AppUpdateInfo(
 )
 
 object AppUpdater {
-    private const val LATEST_RELEASE_URL =
+    private val RELEASE_URLS = listOf(
+        "https://api.github.com/repos/Deeptanil/WristNavigator/releases/latest",
         "https://api.github.com/repos/Deeptanil/MiBandNavigator/releases/latest"
+    )
     private const val UPDATE_CHANNEL_ID = "app_update_channel"
     private const val UPDATE_NOTIFICATION_ID = 2001
 
     suspend fun checkForUpdate(context: Context): AppUpdateInfo? = withContext(Dispatchers.IO) {
         val currentCode = getCurrentVersionCode(context)
-        val connection = (URL(LATEST_RELEASE_URL).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 8_000
-            readTimeout = 8_000
-            setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "MiBandNavigator-Android")
-        }
+        for (url in RELEASE_URLS) {
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = 8_000
+                readTimeout = 8_000
+                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("User-Agent", "WristNavigator-Android")
+            }
 
-        try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val release = parseReleaseJson(body) ?: return@withContext null
-            if (release.buildCode > currentCode) release else null
-        } catch (_: Exception) {
-            null
-        } finally {
-            connection.disconnect()
+            try {
+                if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    val release = parseReleaseJson(body) ?: continue
+                    return@withContext if (release.buildCode > currentCode) release else null
+                }
+            } catch (_: Exception) {
+                // Try fallback repo URL
+            } finally {
+                connection.disconnect()
+            }
         }
+        null
     }
 
     fun getCurrentVersionCode(context: Context): Long {

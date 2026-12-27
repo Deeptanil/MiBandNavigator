@@ -39,7 +39,14 @@ class BandConnectionMonitorTest {
             "Amazfit GTS 4",
             "Amazfit GTR 3",
             "HUAWEI WATCH FIT 2",
-            "HUAWEI Band 8"
+            "HUAWEI Band 8",
+            "HONOR Band 7",
+            "Redmi Watch 4",
+            "Pebble Time",
+            "InfiniTime PineTime",
+            "Bangle.js 2",
+            "Fossil Hybrid HR",
+            "Amazfit Neo"
         ).forEach { name ->
             assertTrue("Expected $name to be supported", BandConnectionMonitor.isSupportedBandName(name))
         }
@@ -82,5 +89,12 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.HUAWEI_BAND_WATCH, BandConnectionMonitor.detectDeviceModelFromName("HUAWEI WATCH GT 4"))
         assertFalse(WatchDeviceModel.HUAWEI_WATCH_FIT_2.supportsHuamiIntents)
         assertTrue(WatchDeviceModel.MI_BAND_5.supportsHuamiIntents)
+        assertEquals(WatchDeviceModel.HONOR_BAND_WATCH, BandConnectionMonitor.detectDeviceModelFromName("HONOR Band 7"))
+        assertEquals(WatchDeviceModel.REDMI_XIAOMI_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Redmi Watch 4"))
+        assertEquals(WatchDeviceModel.PEBBLE_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Pebble Time"))
+        assertEquals(WatchDeviceModel.PINETIME_WATCH, BandConnectionMonitor.detectDeviceModelFromName("InfiniTime"))
+        assertEquals(WatchDeviceModel.BANGLE_JS, BandConnectionMonitor.detectDeviceModelFromName("Bangle.js 2"))
+        assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))
+        assertEquals(WatchDeviceModel.AMAZFIT_NEO, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Neo"))
     }
 }

@@ -1,4 +1,4 @@
-# MiBand Navigator — Setup & Feature Guide
+# Wrist Navigator — Setup & Feature Guide
 
 ## 1. Setting Up Gadgetbridge (Mi Smart Band 5)
 If you haven't set up Gadgetbridge yet:
@@ -81,7 +81,15 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 | **Good** | **Mi Band 7 / 8 / 9 Pro** | Wide | 1-Line, 6-Line ASCII, 6-Line Bold | Limited / No | **No** (falls back to Bold) |
 | **Good** | **Huawei Watch Fit 2** | 336×480 | 1-Line, 6-Line ASCII, 6-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
 | **Good** | **Huawei Band / Watch GT** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
+| **Good** | **Honor Band / Watch** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No | **No** (falls back to Bold) |
+| **Good** | **Redmi / Xiaomi Watch** | 320×380+ | 1-Line, 6-Line ASCII, 6-Line Bold | No | **No** (falls back to Bold) |
+| **Good** | **Pebble (Time / 2)** | 144×168 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
+| **Good** | **PineTime (InfiniTime)** | 240×240 | 1-Line, 5-Line ASCII, 5-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
+| **Good** | **Bangle.js** | 176×176 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
+| **Good** | **Fossil Hybrid HR** | 240×240 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (monochrome) |
+| **Basic** | **Amazfit Neo** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (retro segment LCD) |
 | **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED) |
+| **Good** | **Other Watches (Universal)** | Any | 1-Line, 4-Line ASCII, 4-Line Bold | No | **No** (skips BT name check) |
 
 ### Device Details
 
@@ -132,6 +140,38 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 #### Huawei Band / Watch GT
 - **Tier: Good (Untested)** — Huawei Band 6/7/8/9 & Watch GT series (HarmonyOS).
 - Works via **Gadgetbridge** or **Huawei Health** notification mirroring with the scaled **5-line** `Bold` / `ASCII` layout. Huami-only Auto-Mute / Night Mode settings are automatically hidden.
+
+#### Honor Band / Watch
+- **Tier: Good (Untested)** — Honor Band 5/6/7/9, Honor Watch ES / GS / MagicWatch.
+- Uses the **5-line** `Bold` / `ASCII` layout via Gadgetbridge or Honor Health notifications.
+
+#### Redmi / Xiaomi Watch
+- **Tier: Good (Untested)** — Redmi Watch 2/3/4, Redmi Smart Band 2/Pro, Xiaomi Watch S1/S3, Poco Watch.
+- Uses the **6-line** `Bold` / `ASCII` layout via Mi Fitness or Gadgetbridge Protobuf notifications.
+
+#### Pebble (Time / 2)
+- **Tier: Good (Untested)** — `144×168` e-paper display via Gadgetbridge / Rebble.
+- Uses the compact **4-line** `Bold` / `ASCII` layout.
+
+#### PineTime (InfiniTime)
+- **Tier: Good (Untested)** — `240×240` open-source smartwatch via Gadgetbridge.
+- Uses the **5-line** `Bold` / `ASCII` layout.
+
+#### Bangle.js
+- **Tier: Good (Untested)** — `176×176` open-source JS smartwatch via Gadgetbridge.
+- Uses the **4-line** `Bold` / `ASCII` layout.
+
+#### Fossil Hybrid HR
+- **Tier: Good (Untested)** — `240×240` monochrome e-ink hybrid watch via Gadgetbridge.
+- Uses the **4-line** `Bold` / `ASCII` layout (rendered monochrome in preview).
+
+#### Amazfit Neo
+- **Tier: Basic (Untested)** — Retro monochrome segment LCD.
+- Automatically locks to **1-Line** mode so turn directions fit cleanly.
+
+#### Other Watches (Universal)
+- **Tier: Good (Untested)** — Any other watch/band without built-in Google Maps navigation.
+- Select **Other Watch (Skip BT Check)** in **Settings → Band / Watch Model** to bypass Bluetooth name matching and relay notifications to any paired wearable.
 
 #### Mi Band 3
 - **Tier: Basic** — `128×80` monochrome OLED.
