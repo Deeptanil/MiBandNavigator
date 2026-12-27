@@ -1,6 +1,6 @@
-# MiBand Navigator — Help, Troubleshooting & How It Works
+# Wrist Navigator — Help, Troubleshooting & How It Works
 
-Everything you need to know about how **MiBand Navigator** works, how to configure it, and how to fix common issues.
+Everything you need to know about how **Wrist Navigator** (formerly *MiBand Navigator*) works, how to configure it, and how to fix common issues.
 
 ---
 
@@ -87,6 +87,19 @@ When **Auto-Mute Band (Gadgetbridge)** is ON:
 ### Google Play Protect warns "Unrecognized app / developer"
 - This is normal for sideloaded APKs signed with a personal keystore that also use `REQUEST_INSTALL_PACKAGES` (for the in-app updater).
 - Tap **More details → Install anyway** (and **Send app for scan** if prompted — once Google's scanner clears your certificate, future updates signed with the same key usually stop warning).
+
+### Why did Zepp Life / Zepp overwrite my Mi Band 5 Pixel Tiles font?
+- The official **Zepp Life / Zepp** app checks your band's font version against the stock firmware font whenever it connects and automatically reflashes the stock font if it sees a custom `.ft` file.
+- **Fix:** Use **Gadgetbridge** as your daily companion app (it never overwrites custom `.ft` fonts), or keep Bluetooth off when opening Zepp Life just to view history.
+
+### Why are Auto-Mute, Night Mode, or Tiles hidden in Settings?
+- **Wrist Navigator** adapts **Settings** to the watch you selected (or auto-detected):
+  - **Tiles (`.ft`)** is hidden on watches that don't support `.ft` fonts (Mi Band 7/8/9, Huawei, Honor, Redmi, Pebble, etc.).
+  - **Auto-Mute** and **Disable Night Mode** are hidden on watches that don't support Huami Gadgetbridge intents.
+  - **Zepp OS Mini-App Bridge** only appears on Zepp OS watches (`Mi Band 7`, `Amazfit Band 7`, `Amazfit GTS/GTR`).
+
+### My watch isn't listed — can I still use it?
+- Yes! In **Settings → Band / Watch Model**, select **Other Watch (Skip BT Check)** and make sure your watch's companion app (or Gadgetbridge) forwards **Wrist Navigator** notifications.
 
 ### My patched Google Maps isn't detected
 - MiBand Navigator detects `com.google.android.apps.maps`, any `.apps.maps` suffix variant, Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and any app posting `CATEGORY_NAVIGATION` ongoing notifications.

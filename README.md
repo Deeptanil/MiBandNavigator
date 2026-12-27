@@ -22,8 +22,8 @@
     <th align="center">App &amp; Test Bench</th>
   </tr>
   <tr>
-    <td align="center"><img src=".github/demo-band.gif" alt="MiBandNavigator Band Demo" height="480" /></td>
-    <td align="center"><img src=".github/demo.gif" alt="MiBandNavigator App Demo" height="480" /></td>
+    <td align="center"><img src=".github/demo-band.webp" alt="Wrist Navigator Band Demo" height="480" /></td>
+    <td align="center"><img src=".github/demo.webp" alt="Wrist Navigator App Demo" height="480" /></td>
   </tr>
 </table> 
 ---
@@ -46,55 +46,53 @@ Most budget smart bands and fitness trackers — like the **Xiaomi Mi Band**, **
 
 > *Note: App package ID `com.deeptanil.mibandnavigator` is preserved so existing MiBand Navigator users receive updates seamlessly without reinstalling.*
 
-## Features
+## How Every Feature Works (Plain English)
 
-- **4 Arrow Modes (`ArrowArt.kt`)**
-  - **1-Line:** Ultra-short single-line ASCII arrows (`<--`, `-->`, `^|`).
-  - **4-Line Pure ASCII (default):** `< 11` chars/line, no tabs or trailing spaces—works on stock Mi Band firmware with zero missing-glyph boxes.
-  - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid 4-line block/triangle arrows (works natively on Mi Band 5 `1.0.2.78` stock font and most Huami bands).
-  - **Pixel Tiles (`fonts/mi-band-5/MiBand5_Tiles_v7.ft`):** Crisp **96×96 px (4×4 tile)** pixel-art turn arrows, roundabout rings with exit numbers `1–8` inside, overpass flyover, highway off-ramps, U-turns, merges, and arrival pins.
-- **Maneuver Coverage:** Left/Right, Sharp Left/Right, Slight Left/Right, Straight, U-Turn (left/right), Roundabout (with exit number + Left/Right-Hand traffic awareness), Merge, Keep Left/Right, Flyover, Ramp Left/Right, and Arrive (Left/Right/Center).
-- **Customizable Centered Riding Layout:** Uppercase maneuver header (`TURN`, `SLIGHT`, `ROUNDABOUT`), arrow block, centered distance (`50M`, `500M`), centered time-left (`15 mins`, `1h 20m`), and optional road name (`<= 10` chars). Toggle **Show Road Name** and **Show ETA** independently (hidden lines insert blank lines to preserve layout height; removes the arrow-to-distance gap when both are enabled).
-- **Smart Vibration, Auto-Mute & Night Mode (Gadgetbridge):** Optionally auto-mutes Gadgetbridge app-alert repeats (`0x` on refresh/500m), pulses `1x` for far turns/`200m`, `3x` when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` for other apps (like WhatsApp). Can also disable band **Night Mode** during trips and restore your **Scheduled** or **Sunset** setting when navigation ends.
-- **Keep Display Awake & In-App Updates:** Optional `6s` refresh while navigating, plus background GitHub Release checks with auto-download, cached **Install Now**, and automatic stale-cache cleanup.
-- **Watch Preview & Test Bench:** True-to-scale watch simulator with 26 maneuver presets (including slight/sharp roundabout angles and live Pixel Tiles rendering) and 1-tap test notifications.
-- **Multi-App Navigation Detection:** Automatically detects Google Maps (including patched `.apps.maps` variants), Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and `CATEGORY_NAVIGATION` apps (locking onto the first active app).
+- **4 Arrow Styles (`Settings → DISPLAY STYLE`):**
+  - **1-Line:** Ultra-short text arrows (`<--`, `-->`, `^|`) for tiny monochrome screens (`Mi Band 3`, `Amazfit Neo`).
+  - **ASCII (Default):** Clean 4–6 line text arrows that work on **every** watch without flashing custom fonts.
+  - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid block arrows — works natively on Mi Band 5 `1.0.2.78` stock font and most modern watches.
+  - **Pixel Tiles (`Mi Band 5`):** Crisp **96×96 px (4×4)** pixel-art arrows, roundabout exit digits (`1–8`), flyovers, and highway ramps using [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft).
+  - **Zepp OS Mini-App *(Untested)*:** Full-screen vector canvas app for Amazfit Zepp OS watches (`Mi Band 7` on Zepp App, `Amazfit Band 7`, `GTS/GTR`).
+- **Auto-Detect & Adaptive UI:** Detects your connected Bluetooth watch automatically (or pick one manually in **Settings → Band / Watch Model**), scales arrow size (`4` / `5` / `6` lines) and spacing so nothing scrolls off-screen, and **hides settings your watch doesn't support**.
+- **First-App Lock & Smart Filtering:** Watches only the first active navigation app (Google Maps including `.apps.maps` patched builds, Waze, OsmAnd, Organic Maps, Mappls, HERE WeGo, Sygic, TomTom, Magic Earth) and only alerts at key moments (`500m`, `200m`, `50m`, `NOW`, or turn changes) so your wrist isn't spammed every second.
+- **Tiered Vibration & Auto-Mute (Gadgetbridge):** On supported Huami bands, automatically sets `0x` vibration on routine refreshes, `1x` pulse far away, `3x` strong pulses when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` pulses for normal messages like WhatsApp.
+- **Night Mode Override (Gadgetbridge):** Optionally turns band Night Mode **OFF** during a trip for maximum daylight visibility and restores your **Scheduled** or **Sunset** mode when navigation ends.
+- **Keep Display Awake (`6s`) & In-App Updates:** Re-sends the active turn silently every `6s` while riding so the screen stays lit, and checks GitHub Releases automatically with cached **Install Now**.
 
-## Installation
+## Quick Start
 
-### Option 1: Install from GitHub Releases (Recommended)
-1. Open the [Releases page](https://github.com/Deeptanil/WristNavigator/releases) on your phone.
-2. Download the latest `app-release.apk` and install it (allow "Install unknown apps" if prompted).
-3. Future updates signed with the same key install directly on top without losing your settings.
+### New Users
+1. Download `app-release.apk` from [Releases](https://github.com/Deeptanil/WristNavigator/releases) and install it *(if Play Protect asks, tap **More details → Install anyway**)*.
+2. Open **Wrist Navigator** → **Setup** tab and grant **Notification Access** and **Nearby Devices**.
+3. Connect your watch in **Gadgetbridge** (recommended for Mi Band 4/5/6/7) or your watch's companion app (**Zepp Life**, **Zepp**, **Mi Fitness**, **Huawei Health**) and allow **Wrist Navigator** notifications.
+4. *(Optional for Mi Band 5 Pixel Tiles)* Flash [`MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft) in Gadgetbridge and pick **Tiles** in Settings.
+5. Open the **Navigate** tab and tap **Send Test Alert** to preview on your watch before riding!
 
-### Option 2: Build from Source
+### Existing Users (Upgrading from MiBand Navigator)
+- Install the new APK directly over your existing **MiBand Navigator** install — your settings, traffic side, and Gadgetbridge allowlist stay intact (`com.deeptanil.mibandnavigator`).
+
+### Build from Source
 ```bash
 git clone https://github.com/Deeptanil/WristNavigator.git
 cd WristNavigator
 ./gradlew test assembleRelease
 ```
 
-## Setup & Usage
-
-1. **Connect your watch/band** in **Gadgetbridge** (or Zepp Life / Zepp / Mi Fitness / Huawei Health) and keep it running in the background.
-2. **Grant permissions** when opening Wrist Navigator (Notification Access, Nearby Devices, Post Notifications).
-3. **Allowlist `com.deeptanil.mibandnavigator`** in Gadgetbridge (or your companion app's App Alerts).
-   - *Optional (Auto-Mute & Tiered Vibration):* In **Gadgetbridge -> Developer options -> Intent API**, enable **Allow 3rd party apps to change settings**, restart Gadgetbridge, and turn on **Auto-Mute Band (Gadgetbridge)** in Wrist Navigator **Settings**.
-4. **Configure Display & Traffic Side** in **Settings** (`Auto-Detect` or pick your watch, `1-Line` / `ASCII` / `Bold` / `Tiles` / `Mini-App`, **Show Road Name**, **Show ETA**, `Left-Hand` / `Right-Hand` roundabouts, **Keep Display Awake**, and **Disable Night Mode on Trip**).
-5. **Disable Battery Optimization** (if your phone kills background apps) for both Wrist Navigator and Gadgetbridge / Zepp.
-6. **Test before riding:** Use the **Watch Preview & Test Bench** on the home screen to send a test alert and check alignment.
-
-See [docs/GUIDE.md](docs/GUIDE.md) for the setup guide and [docs/HELP.md](docs/HELP.md) for the full Help, Troubleshooting & How-It-Works FAQ.
+See [docs/GUIDE.md](docs/GUIDE.md) for the full step-by-step setup guide and [docs/HELP.md](docs/HELP.md) for troubleshooting & FAQs.
 
 ## Watch Compatibility
 
-- **Full (Tested) — Mi Band 5:** `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles (`MiBand5_Tiles_v7.ft`)**, Auto-Mute, Tiered Vibration, and Night Mode Override.
-- **High — Amazfit Band 5, Mi Band 6, Mi Band 4:** `1-Line`, scaled `ASCII` / `Bold`, and Huami Auto-Mute / Night Mode (untested `.ft` fonts in `fonts/`).
-- **Good — Mi Band 7 / 8 / 9 / Pro, Amazfit Band 7 / GTS / GTR, Huawei Watch Fit 2 / Band / GT, Honor Band / Watch, Redmi / Xiaomi Watch, Pebble, PineTime, Bangle.js, Fossil Hybrid:** Auto-scaled `1-Line`, `ASCII`, `Bold` (plus optional **Zepp OS Mini-App** in `zepp-os-app/`).
-- **Basic — Mi Band 3, Amazfit Neo:** `1-Line` mode for compact monochrome screens.
-- **Universal:** Select **Other Watch (Skip BT Check)** for any other notification-capable watch without built-in Google Maps navigation.
+| Tier | Watches | Layout & Arrows | Extra Features |
+| :--- | :--- | :--- | :--- |
+| **Full** *(tested)* | **Mi Band 5** | `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles** | Auto-Mute, Tiered Vibration, Night Mode |
+| **High** | **Amazfit Band 5**, **Mi Band 6**, **Mi Band 4** | `1-Line`, scaled `4–5 Line` `ASCII` / `Bold` *(untested `.ft` in `fonts/`)* | Auto-Mute, Tiered Vibration, Night Mode |
+| **Good** | **Mi Band 7 / 8 / 9 / Pro**, **Amazfit Band 7 / GTS / GTR / Bip**, **Huawei Watch Fit 2 / Band / GT**, **Honor Band / Watch**, **Redmi / Xiaomi Watch**, **Pebble**, **PineTime**, **Bangle.js**, **Fossil Hybrid** | `1-Line`, auto-scaled `4–6 Line` `ASCII` / `Bold` | **Zepp OS Mini-App** *(untested, Zepp App only)*; Huami-only Auto-Mute hidden |
+| **Basic** | **Mi Band 3**, **Amazfit Neo** | `1-Line` only | Huami Auto-Mute (Mi Band 3 / Neo) |
+| **Universal** | **Other Watches** *(Skip BT Check)* | `1-Line`, `ASCII`, `Bold` | Works with any notification-capable watch |
 
-See the full [Watch Compatibility Matrix](docs/GUIDE.md#6-watch-compatibility-matrix) (including incompatible watches and why).
+> **Not Compatible / Not Needed:** **Mi Band 1/1S/2** (no text display), **Redmi Band 1** (closed protocol), and **Wear OS / Apple Watch / Galaxy Watch 4+ / Garmin** (already have native Google Maps).  
+> See the detailed [Watch Compatibility Matrix](docs/GUIDE.md#6-watch-compatibility-matrix) for per-device notes.
 
 ## Custom Font (`MiBand5_Tiles_v7.ft` — Mi Band 5 Only)
 

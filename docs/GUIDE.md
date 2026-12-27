@@ -1,7 +1,9 @@
 # Wrist Navigator — Setup & Feature Guide
 
-## 1. Setting Up Gadgetbridge (Mi Smart Band 5)
-If you haven't set up Gadgetbridge yet:
+> **Upgrading from MiBand Navigator?** Install the latest APK directly on top — your settings and Gadgetbridge allowlist carry over automatically (`com.deeptanil.mibandnavigator`).
+
+## 1. Setting Up Gadgetbridge (Recommended for Mi Band 4/5/6/7)
+If you haven't set up Gadgetbridge yet *(for Huawei, Redmi, Mi Band 8/9, or Zepp App users, you can also use your watch's official companion app for basic notifications)*:
 1. **Install Gadgetbridge** from [F-Droid](https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/) or [GitHub/Codeberg](https://codeberg.org/Freeyourgadget/Gadgetbridge/releases).
 2. **Pair your Mi Band** (requires the Huami BLE Auth Key):
    - Follow the official [Gadgetbridge Huami/Xiaomi Server Pairing Guide](https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/) and [Xiaomi Band Docs](https://gadgetbridge.org/gadgets/wearables/xiaomi/).
@@ -64,7 +66,13 @@ Stock Mi Band 5 firmware renders boxes (`□`) for Unicode blocks and custom til
 
 ## 6. Watch Compatibility Matrix
 
-Devices are ordered from **highest compatibility** to **lowest**. When **Band Screen Size** is set to **Auto** in Settings, the app detects your band over Bluetooth and adjusts arrow size, centering, and line spacing to fit without scrolling.
+Devices are ordered from **highest compatibility** to **lowest**. When **Band / Watch Model** is set to **Auto-Detect** in Settings, the app detects your watch over Bluetooth, scales arrow size and spacing so nothing scrolls off-screen, and **automatically hides settings your watch does not support**.
+
+### What the Tiers Mean
+- **Full (Tested):** Every feature verified on real hardware — `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles (`.ft`)**, Auto-Mute, Tiered Vibration, and Night Mode Override.
+- **High:** Supports Huami Gadgetbridge intents (Auto-Mute & Night Mode) and `.ft` custom fonts (`.ft` files for Band 4/6 are included but untested).
+- **Good:** Clean notification-based turn-by-turn navigation with auto-scaled `4–6 Line` `ASCII` / `Bold` arrows (plus optional **Zepp OS Mini-App** for Zepp App watches). Huami-only Auto-Mute / Night Mode toggles are automatically hidden.
+- **Basic:** Tiny monochrome display (`128×80`) — locks to **1-Line** mode so directions fit cleanly.
 
 ### Compatible Devices
 
