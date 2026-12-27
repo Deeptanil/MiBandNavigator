@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a bug, wrong arrow, crash, or detection issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please fill in these quick details so we can fix it fast.
+  - type: input
+    id: watch_model
+    attributes:
+      label: Watch / Band Model
+      description: Which watch or fitness band are you using?
+      placeholder: e.g. Mi Band 5, Mi Band 7, Huawei Watch Fit 2, Amazfit GTS 4
+    validations:
+      required: true
+  - type: dropdown
+    id: companion_app
+    attributes:
+      label: Companion App
+      options:
+        - Gadgetbridge
+        - Zepp Life (Mi Fit)
+        - Amazfit Zepp App
+        - Mi Fitness
+        - Huawei Health
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: arrow_mode
+    attributes:
+      label: Arrow Mode Selected
+      options:
+        - ASCII
+        - Bold
+        - 1-Line
+        - Tiles (MiBand5_Tiles_v7.ft)
+        - Zepp OS Mini-App
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: Wrist Navigator Version
+      description: Check Settings -> bottom of screen
+      placeholder: e.g. v1.16.1
+    validations:
+      required: true
+  - type: input
+    id: nav_app
+    attributes:
+      label: Navigation App
+      placeholder: e.g. Google Maps, Waze, OsmAnd, Mappls
+    validations:
+      required: false
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (if any)
+      placeholder: |
+        1. Start navigation in Google Maps
+        2. ...
+    validations:
+      required: false

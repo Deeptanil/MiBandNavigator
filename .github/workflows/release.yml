@@ -73,6 +73,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.name }}-b${{ steps.version.outputs.code }}
-          name: MiBand Navigator v${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})
+          name: Wrist Navigator v${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})
           generate_release_notes: true
-          files: app/build/outputs/apk/release/*.apk
+          files: |
+            app/build/outputs/apk/release/*.apk
+            fonts/mi-band-5/MiBand5_Tiles_v7.ft

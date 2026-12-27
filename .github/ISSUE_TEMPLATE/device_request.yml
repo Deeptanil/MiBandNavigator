@@ -1,0 +1,40 @@
+name: Watch Compatibility / Device Request
+description: Request support or share test results for a watch or band
+title: "[Device]: "
+labels: ["device-support"]
+body:
+  - type: input
+    id: device_name
+    attributes:
+      label: Watch / Band Name
+      placeholder: e.g. Mi Band 6, Huawei Band 8, Amazfit Bip 5, Pebble Time
+    validations:
+      required: true
+  - type: input
+    id: bt_name
+    attributes:
+      label: Bluetooth Name (if known)
+      description: Shown in Android Bluetooth settings or Wrist Navigator Settings
+      placeholder: e.g. Xiaomi Smart Band 8
+    validations:
+      required: false
+  - type: dropdown
+    id: companion
+    attributes:
+      label: Companion App Used
+      options:
+        - Gadgetbridge
+        - Zepp Life
+        - Amazfit Zepp App
+        - Mi Fitness
+        - Huawei Health
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What works / what needs adjustment?
+      description: Does it receive alerts, cut off text, or show wrong alignment? Photos help!
+    validations:
+      required: true

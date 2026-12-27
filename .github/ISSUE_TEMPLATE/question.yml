@@ -1,0 +1,19 @@
+name: Question / Setup Help
+description: Ask a question about setup, Gadgetbridge, or custom fonts
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: input
+    id: watch_model
+    attributes:
+      label: Watch / Band Model
+      placeholder: e.g. Mi Band 5
+    validations:
+      required: false
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: Please check docs/GUIDE.md and docs/HELP.md first if you haven't!
+    validations:
+      required: true

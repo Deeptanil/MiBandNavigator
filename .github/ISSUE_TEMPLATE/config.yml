@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup & Compatibility Guide
+    url: https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md
+    about: Step-by-step setup for Gadgetbridge, Zepp, custom .ft fonts, and supported watches
+  - name: Help & Troubleshooting FAQ
+    url: https://github.com/Deeptanil/WristNavigator/blob/master/docs/HELP.md
+    about: Answers for Play Protect, Auto-Mute, Night Mode, Tiles, and detection issues
