@@ -37,7 +37,9 @@ class BandConnectionMonitorTest {
             "Amazfit Band 5",
             "Amazfit Band 7",
             "Amazfit GTS 4",
-            "Amazfit GTR 3"
+            "Amazfit GTR 3",
+            "HUAWEI WATCH FIT 2",
+            "HUAWEI Band 8"
         ).forEach { name ->
             assertTrue("Expected $name to be supported", BandConnectionMonitor.isSupportedBandName(name))
         }
@@ -60,7 +62,7 @@ class BandConnectionMonitorTest {
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 7"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 8"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Xiaomi Smart Band 9"))
-        assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit Band 7"))
+        assertEquals(BandDisplayProfile.MEDIUM_6, BandConnectionMonitor.detectProfileFromName("Amazfit Band 7"))
         assertEquals(BandDisplayProfile.WIDE_7_8_9, BandConnectionMonitor.detectProfileFromName("Amazfit GTS 4"))
     }
 
@@ -75,5 +77,10 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.BAND_PRO, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 8 Pro"))
         assertEquals(WatchDeviceModel.AMAZFIT_BAND_7, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Band 7"))
         assertEquals(WatchDeviceModel.AMAZFIT_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Amazfit GTS 4"))
+        assertEquals(WatchDeviceModel.HUAWEI_WATCH_FIT_2, BandConnectionMonitor.detectDeviceModelFromName("HUAWEI WATCH FIT 2"))
+        assertEquals(WatchDeviceModel.HUAWEI_BAND_WATCH, BandConnectionMonitor.detectDeviceModelFromName("HUAWEI Band 8"))
+        assertEquals(WatchDeviceModel.HUAWEI_BAND_WATCH, BandConnectionMonitor.detectDeviceModelFromName("HUAWEI WATCH GT 4"))
+        assertFalse(WatchDeviceModel.HUAWEI_WATCH_FIT_2.supportsHuamiIntents)
+        assertTrue(WatchDeviceModel.MI_BAND_5.supportsHuamiIntents)
     }
 }

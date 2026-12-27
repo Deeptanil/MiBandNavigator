@@ -79,6 +79,8 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 | **Good** | **Amazfit Zepp OS Watches** *(GTS / GTR / Bip / Balance)* | Various | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | No (Zepp App) | **No** (Zepp OS — falls back to Bold) |
 | **Good** | **Mi Band 8 / 9** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | No (Xiaomi Protobuf protocol) | **No** (falls back to Bold) |
 | **Good** | **Mi Band 7 / 8 / 9 Pro** | Wide | 1-Line, 6-Line ASCII, 6-Line Bold | Limited / No | **No** (falls back to Bold) |
+| **Good** | **Huawei Watch Fit 2** | 336×480 | 1-Line, 6-Line ASCII, 6-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
+| **Good** | **Huawei Band / Watch GT** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
 | **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED) |
 
 ### Device Details
@@ -120,7 +122,16 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band Sc
 
 #### Mi Band 7 / 8 / 9 Pro
 - **Tier: Good** — Wide rectangular AMOLED.
-- Uses the `Band 7/8/9` wide 6-line layout via Gadgetbridge or Mi Fitness notifications. No `.ft` fonts; Huami-only Auto-Mute / Night Mode intents do not apply.
+- Uses the `Band 7/8/9` wide 6-line layout via Gadgetbridge or Mi Fitness notifications. No `.ft` fonts; Huami-only Auto-Mute / Night Mode settings are automatically hidden.
+
+#### Huawei Watch Fit 2
+- **Tier: Good (Untested)** — `336×480` AMOLED (HarmonyOS).
+- Works via **Gadgetbridge** ("Mostly supported") or **Huawei Health** notification mirroring with the scaled **6-line** `Bold` / `ASCII` layout.
+- No `.ft` Pixel Tiles and no Huami Auto-Mute / Night Mode (those toggles are automatically hidden in Settings).
+
+#### Huawei Band / Watch GT
+- **Tier: Good (Untested)** — Huawei Band 6/7/8/9 & Watch GT series (HarmonyOS).
+- Works via **Gadgetbridge** or **Huawei Health** notification mirroring with the scaled **5-line** `Bold` / `ASCII` layout. Huami-only Auto-Mute / Night Mode settings are automatically hidden.
 
 #### Mi Band 3
 - **Tier: Basic** — `128×80` monochrome OLED.

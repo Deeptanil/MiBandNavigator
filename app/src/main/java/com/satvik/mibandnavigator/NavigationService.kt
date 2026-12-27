@@ -262,14 +262,15 @@ class NavigationService : NotificationListenerService() {
         activeNavigationPackage = sbn.packageName
         lastActiveNavData = cleanData
 
-        if (wasInactive && sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) {
+        val supportsHuamiIntents = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs).supportsHuamiIntents
+        if (wasInactive && supportsHuamiIntents && sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) {
             bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
                 GadgetbridgeBridge.setAppAlertVibrationCount(this, mac, 0)
                 mutedBandAddress = mac
             }
         }
 
-        if (wasInactive && sharedPrefs.getBoolean("disable_night_mode_nav", true)) {
+        if (wasInactive && supportsHuamiIntents && sharedPrefs.getBoolean("disable_night_mode_nav", true)) {
             bandConnectionMonitor.getConnectedBandAddress()?.let { mac ->
                 GadgetbridgeBridge.setNightMode(this, mac, GadgetbridgeBridge.NIGHT_MODE_OFF)
                 nightModeBandAddress = mac

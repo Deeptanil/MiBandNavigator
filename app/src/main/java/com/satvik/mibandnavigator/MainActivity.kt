@@ -657,6 +657,8 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("Amazfit Zepp OS", "GOOD", "Zepp OS Mini-App (Untested)", "amazfit-zepp-os-watches"),
         CompatibleDeviceItem("Mi Band 8 / 9", "GOOD", "6-Line • Notifs Only", "mi-band-8--9"),
         CompatibleDeviceItem("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs", "mi-band-7--8--9-pro"),
+        CompatibleDeviceItem("Huawei Fit 2", "GOOD", "6-Line • Notifs Only", "huawei-watch-fit-2"),
+        CompatibleDeviceItem("Huawei Band/GT", "GOOD", "5-Line • Notifs Only", "huawei-band--watch-gt"),
         CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3")
     )
 
@@ -798,7 +800,17 @@ fun SettingsScreen(
     var updateStatus by remember { mutableStateOf<String?>(null) }
 
     val bandMonitor = remember { BandConnectionMonitor(context) }
-    val detectedBandInfo = remember { bandMonitor.getConnectedBandInfo() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var detectedBandInfo by remember { mutableStateOf(bandMonitor.getConnectedBandInfo()) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                detectedBandInfo = bandMonitor.getConnectedBandInfo()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var selectedDeviceModel by remember { mutableStateOf(BandConnectionMonitor.deviceModelPreferenceFromPrefs(sharedPrefs)) }
     var deviceMenuExpanded by remember { mutableStateOf(false) }
     val activeDeviceModel = if (selectedDeviceModel == WatchDeviceModel.AUTO) {
@@ -899,8 +911,9 @@ fun SettingsScreen(
                 Text("Band / Watch Model", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(
                     if (selectedDeviceModel == WatchDeviceModel.AUTO) {
-                        if (detectedBandInfo != null) {
-                            "Auto-detected: ${detectedBandInfo.name} (${activeDeviceModel.resolution})"
+                        val detectedName = detectedBandInfo?.name
+                        if (detectedName != null) {
+                            "Auto-detected: $detectedName (${activeDeviceModel.resolution})"
                         } else {
                             "Auto-detect (defaults to Mi Band 5 • 126×294 when disconnected)"
                         }
@@ -1037,8 +1050,9 @@ fun SettingsScreen(
                                                     )
                                                     Text(
                                                         text = if (model == WatchDeviceModel.AUTO) {
-                                                            if (detectedBandInfo != null) {
-                                                                "Connected: ${detectedBandInfo.name}"
+                                                            val detectedName = detectedBandInfo?.name
+                                                            if (detectedName != null) {
+                                                                "Connected: $detectedName"
                                                             } else {
                                                                 "Matches connected Bluetooth band"
                                                             }
@@ -1114,33 +1128,35 @@ fun SettingsScreen(
                     checked = vibrationEnabled,
                     onCheckedChange = { vibrationEnabled = it; saveBool("vibrate_turn", it) }
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Auto-Mute Band (Gadgetbridge)",
-                    subtitle = "0x on refresh, 1x far, 3x <=50m, 4x for other apps",
-                    checked = autoMuteGadgetbridge,
-                    onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Disable Night Mode on Trip",
-                    subtitle = "Turns off band Night Mode while navigating (Intent API)",
-                    checked = disableNightModeNav,
-                    onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
-                )
-                if (disableNightModeNav) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text("Restore Night Mode After Trip", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    SegmentedSelectorRow(
-                        options = listOf("Scheduled", "Sunset"),
-                        selectedIndex = if (nightModeRestore == GadgetbridgeBridge.NIGHT_MODE_SUNSET) 1 else 0,
-                        onSelected = { idx ->
-                            val mode = if (idx == 1) GadgetbridgeBridge.NIGHT_MODE_SUNSET else GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
-                            nightModeRestore = mode
-                            sharedPrefs.edit().putString("night_mode_restore", mode).apply()
-                        }
+                if (activeDeviceModel.supportsHuamiIntents) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Auto-Mute Band (Gadgetbridge)",
+                        subtitle = "0x on refresh, 1x far, 3x <=50m, 4x for other apps",
+                        checked = autoMuteGadgetbridge,
+                        onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
                     )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Disable Night Mode on Trip",
+                        subtitle = "Turns off band Night Mode while navigating (Intent API)",
+                        checked = disableNightModeNav,
+                        onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
+                    )
+                    if (disableNightModeNav) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text("Restore Night Mode After Trip", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        SegmentedSelectorRow(
+                            options = listOf("Scheduled", "Sunset"),
+                            selectedIndex = if (nightModeRestore == GadgetbridgeBridge.NIGHT_MODE_SUNSET) 1 else 0,
+                            onSelected = { idx ->
+                                val mode = if (idx == 1) GadgetbridgeBridge.NIGHT_MODE_SUNSET else GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
+                                nightModeRestore = mode
+                                sharedPrefs.edit().putString("night_mode_restore", mode).apply()
+                            }
+                        )
+                    }
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
@@ -1149,13 +1165,15 @@ fun SettingsScreen(
                     checked = liveDistanceEnabled,
                     onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) }
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Keep Display Awake",
-                    subtitle = "Re-send info every 6s so screen stays on",
-                    checked = keepDisplayAwakeEnabled,
-                    onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
-                )
+                if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Keep Display Awake",
+                        subtitle = "Re-send info every 6s so screen stays on",
+                        checked = keepDisplayAwakeEnabled,
+                        onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
+                    )
+                }
             }
         }
 
@@ -1651,7 +1669,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("MiBand Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.14.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.15.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A systems-integration project built to bridge Google Maps navigation directly to legacy Xiaomi and Amazfit hardware through standard notification protocols.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

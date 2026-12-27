@@ -86,19 +86,22 @@ enum class WatchDeviceModel(
     val previewHeightDp: Int,
     val cornerRadiusDp: Int,
     val hasTouchButton: Boolean,
-    val supportsZeppOs: Boolean
+    val supportsZeppOs: Boolean,
+    val supportsHuamiIntents: Boolean
 ) {
-    AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
-    MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
-    AMAZFIT_BAND_5("AMAZFIT_BAND_5", "Amazfit Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false),
-    MI_BAND_4("MI_BAND_4", "Mi Band 4", "120×240", BandDisplayProfile.COMPACT_4_5, 120, 250, 26, true, false),
-    MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false),
-    MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true),
-    AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true),
-    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false),
-    BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false),
-    AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true),
-    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false)
+    AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true),
+    MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true),
+    AMAZFIT_BAND_5("AMAZFIT_BAND_5", "Amazfit Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true),
+    MI_BAND_4("MI_BAND_4", "Mi Band 4", "120×240", BandDisplayProfile.COMPACT_4_5, 120, 250, 26, true, false, true),
+    MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false, true),
+    MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true, true),
+    AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true, false),
+    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false),
+    BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false),
+    AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false),
+    HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false),
+    HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false),
+    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true)
 }
 
 enum class BandProfilePreference(val prefValue: String, val label: String) {
@@ -232,6 +235,8 @@ class BandConnectionMonitor(context: Context) {
         internal fun detectDeviceModelFromName(name: String): WatchDeviceModel {
             val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
             return when {
+                normalized.contains("watch fit") -> WatchDeviceModel.HUAWEI_WATCH_FIT_2
+                normalized.contains("huawei") || normalized.contains("watch gt") -> WatchDeviceModel.HUAWEI_BAND_WATCH
                 normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
                 normalized.contains("amazfit") && normalized.contains("band 7") -> WatchDeviceModel.AMAZFIT_BAND_7
                 normalized.contains("amazfit") && normalized.contains("band 5") -> WatchDeviceModel.AMAZFIT_BAND_5
@@ -262,30 +267,17 @@ class BandConnectionMonitor(context: Context) {
             prefs.edit().putString(PREF_BAND_PROFILE, pref.prefValue).apply()
         }
 
-        internal fun detectProfileFromName(name: String): BandDisplayProfile {
-            val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
-            return when {
-                Regex("\\bband\\s*(7|8|9)\\b").containsMatchIn(normalized) -> BandDisplayProfile.WIDE_7_8_9
-                normalized.contains("amazfit") && (
-                    normalized.contains("gts") ||
-                        normalized.contains("gtr") ||
-                        normalized.contains("bip") ||
-                        normalized.contains("t rex") ||
-                        normalized.contains("balance") ||
-                        normalized.contains("active") ||
-                        normalized.contains("cheetah")
-                    ) -> BandDisplayProfile.WIDE_7_8_9
-                Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> BandDisplayProfile.MEDIUM_6
-                Regex("\\bband\\s*3\\b").containsMatchIn(normalized) -> BandDisplayProfile.TINY_3
-                else -> BandDisplayProfile.COMPACT_4_5
-            }
-        }
+        internal fun detectProfileFromName(name: String): BandDisplayProfile =
+            detectDeviceModelFromName(name).profile
 
         internal fun isSupportedBandName(name: String): Boolean {
             val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
             return normalized.contains("mi band") ||
                 normalized.contains("mi smart band") ||
                 normalized.contains("xiaomi smart band") ||
+                normalized.contains("huawei") ||
+                normalized.contains("watch fit") ||
+                normalized.contains("watch gt") ||
                 (normalized.contains("amazfit") && (
                     normalized.contains("band") ||
                         normalized.contains("gts") ||
