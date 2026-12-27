@@ -4,9 +4,9 @@
 
 **Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation for smart bands & watches (Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime & more)**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/MiBandNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.16.0-success?style=flat)](https://github.com/Deeptanil/MiBandNavigator/releases)
-[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/MiBandNavigator)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/WristNavigator)
+[![Release](https://img.shields.io/badge/Release-v1.16.1-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
+[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/WristNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
 
@@ -49,13 +49,13 @@
 ## Installation
 
 ### Option 1: Install from GitHub Releases (Recommended)
-1. Open the [Releases page](https://github.com/Deeptanil/MiBandNavigator/releases) on your phone.
+1. Open the [Releases page](https://github.com/Deeptanil/WristNavigator/releases) on your phone.
 2. Download the latest `app-release.apk` and install it (allow "Install unknown apps" if prompted).
 3. Future updates signed with the same key install directly on top without losing your settings.
 
 ### Option 2: Build from Source
 ```bash
-git clone https://github.com/Deeptanil/MiBandNavigator.git
+git clone https://github.com/Deeptanil/WristNavigator.git
 cd MiBandNavigator
 ./gradlew test assembleRelease
 ```

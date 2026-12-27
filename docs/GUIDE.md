@@ -19,7 +19,7 @@ If you haven't set up Gadgetbridge yet:
 ---
 
 ## 2. Quick Setup in MiBand Navigator
-1. **Install the signed APK** from [GitHub Releases](https://github.com/Deeptanil/MiBandNavigator/releases).
+1. **Install the signed APK** from [GitHub Releases](https://github.com/Deeptanil/WristNavigator/releases).
    - If **Google Play Protect** blocks it (new personal signing key), tap **More details → Install anyway**, or temporarily toggle off *Scan apps with Play Protect* in Play Store → Play Protect → Settings, install, and turn it back on.
 2. **Grant Permissions** in MiBand Navigator:
    - **Notification Access** (reads active navigation notifications)

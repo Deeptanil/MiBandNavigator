@@ -576,7 +576,7 @@ fun SetupScreen() {
             title = "Full Setup & Gadgetbridge Guide",
             subtitle = "Gadgetbridge pairing, Auto-Mute Intent API, and Play Protect tips",
             icon = Icons.Default.MenuBook,
-            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md") }
+            onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md") }
         )
         GuideLinkCard(
             title = "Gadgetbridge Official Docs",
@@ -594,26 +594,26 @@ fun SetupScreen() {
             title = "Custom Fonts (.ft) for Mi Band 5",
             subtitle = "Flash MiBand5_Tiles_v7.ft for 4x4 Pixel Tiles",
             icon = Icons.Default.FontDownload,
-            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
+            onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
         GuideLinkCard(
             title = "Watch Compatibility Matrix",
             subtitle = "Modes, Auto-Mute & .ft support across Mi Band 4–9",
             icon = Icons.Default.Watch,
-            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") }
+            onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") }
         )
         GuideLinkCard(
             title = "GitHub Releases",
             subtitle = "View changelogs and download signed APKs",
             icon = Icons.Default.SystemUpdate,
-            onClick = { openUrl("https://github.com/Deeptanil/MiBandNavigator/releases") }
+            onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/releases") }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("COMPATIBLE DEVICES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(12.dp))
         CompatibleDevicesSection(onOpenDoc = { anchor ->
-            openUrl("https://github.com/Deeptanil/MiBandNavigator/blob/master/docs/GUIDE.md#$anchor")
+            openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#$anchor")
         })
 
         Spacer(modifier = Modifier.height(80.dp))
@@ -1679,7 +1679,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.16.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.16.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
