@@ -80,7 +80,7 @@ cd WristNavigator
 ```
 
 See:
-- [docs/GUIDE.md](docs/GUIDE.md) — Full step-by-step setup guide & watch compatibility matrix
+- [docs/GUIDE.md](docs/GUIDE.md) — Full step-by-step setup guide, watch compatibility matrix, & app-switching / data-loss warnings
 - [docs/HELP.md](docs/HELP.md) — Help, troubleshooting & how-it-works FAQ
 - [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md) — Future plans for getting Tile-like / vector arrows on every watch
 - [docs/UNTESTED_AND_KNOWN_ISSUES.md](docs/UNTESTED_AND_KNOWN_ISSUES.md) — Current untested watches/features and known limitations

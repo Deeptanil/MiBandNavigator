@@ -195,7 +195,7 @@ For users who already run the **Amazfit Zepp app** (on **Amazfit Band 7**, **Ama
   - The local HTTP bridge (`127.0.0.1:47892`) is **completely disabled by default**, hidden in Settings unless a Band 7 / Amazfit profile is active, and **only starts while Google Maps navigation is actively running** — stopping immediately when navigation ends.
 - **How to enable:**
   1. Build and sideload [`zepp-os-app/`](../zepp-os-app/README.md) via `zeus preview` / Developer Mode in the **Amazfit Zepp app**.
-  2. In **MiBandNavigator → Settings → Display Style**, select **Band 7/8/9** (or **Auto** while connected to a Band 7 / Amazfit device) and enable **Zepp OS Mini-App Bridge (Untested)**.
+  2. In **Wrist Navigator → Settings → DISPLAY STYLE**, select **Mi Band 7** (or **Auto-Detect** while connected), turn ON **Zepp OS Mini-App Bridge (Untested)**, and choose **Mini-App** as Arrow Mode.
   3. Start Google Maps navigation and open **Navigator** on your watch.
 - **Battery Impact & Limitations:**
   - **Phone battery:** Minimal — the localhost server only runs during active navigation and uses pre-serialized JSON with zero polling on the phone side.
@@ -212,3 +212,48 @@ For users who already run the **Amazfit Zepp app** (on **Amazfit Band 7**, **Ama
 | **Wear OS (Pixel Watch, Galaxy Watch 4+)** | Runs full Android Wear OS — Google Maps already has a native on-watch navigation app. |
 | **Apple Watch (watchOS)** | Closed iOS ecosystem; incompatible with Android `NotificationListenerService` and Gadgetbridge. |
 | **Garmin / Fitbit / Polar** | Proprietary notification/companion protocols not targeted by Gadgetbridge Huami intents. |
+
+---
+
+## 7. Switching Apps: Steps, Drawbacks & Data-Loss Warnings
+
+### Do You Even Need to Switch Your Primary App?
+- **No, if you just want `1-Line`, `ASCII`, or `Bold` turn notifications:** Keep using your current app (**Zepp Life**, **Zepp**, **Mi Fitness**, **Huawei Health**, **Honor Health**, or **Gadgetbridge**) and simply enable notifications for **Wrist Navigator**. **Zero data loss, zero re-pairing.**
+- **Yes, only if you want:**
+  - **Mi Band 5 Pixel Tiles (`.ft`) + Auto-Mute + Night Mode Override** → switch from **Zepp Life** to **Gadgetbridge**.
+  - **Mi Band 7 Zepp OS Mini-App *(Untested)*** → switch from **Zepp Life / Gadgetbridge** to the **Amazfit Zepp App**.
+
+---
+
+### A. Switching Zepp Life / Mi Fitness → Gadgetbridge (Mi Band 4–10+)
+
+#### Data-Loss & Drawbacks
+- **Unsynced daily stats on the band:** Unpairing or factory-resetting wipes *today's* unsynced steps/PAI on the band. **Always sync in Zepp Life / Mi Fitness first** so your history is saved in the cloud.
+- **No Xiaomi/Zepp cloud sync:** Gadgetbridge stores health data locally on your phone (offline/privacy-first) and does not upload to Zepp Life or Mi Fitness.
+- **Zepp Life overwrites `.ft` fonts (Mi Band 5):** If you open Zepp Life later with Bluetooth on, it will reflash the stock font over `MiBand5_Tiles_v7.ft`.
+- **No Huami Auto-Mute on Band 8/9/10+:** Band 8/9/10+ work in Gadgetbridge for notifications, but Huami Intent API features (Auto-Mute & Night Mode Override) only work on Band 4/5/6/7.
+
+#### Step-by-Step
+1. Open **Zepp Life / Mi Fitness** and let it **sync completely** so no workout/step data is lost.
+2. Get your **BLE Auth Key**:
+   - Mi Band 4/5/6/7: use [XiaomiKey](https://xiaomikey.mmk.pw/) or the [Gadgetbridge Huami Guide](https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/).
+   - Mi Band 8/9/10+: extract `encryptKey` from Mi Fitness (see [Gadgetbridge Xiaomi Docs](https://gadgetbridge.org/gadgets/wearables/xiaomi/)).
+3. Unpair (or force-stop/disable Bluetooth access for) Zepp Life / Mi Fitness so two apps don't fight over the band.
+4. Pair your band in **Gadgetbridge** with the Auth Key, allowlist **Wrist Navigator** (`com.deeptanil.mibandnavigator`), and *(for Band 4/5/6)* enable **Gadgetbridge → Developer options → Intent API → Allow 3rd party apps** and restart Gadgetbridge.
+
+---
+
+### B. Switching Mi Band 7 (Zepp Life / Gadgetbridge) → Amazfit Zepp App *(for Mini-App — Untested)*
+
+#### Data-Loss & Drawbacks
+- **On-band daily stats reset:** Unpairing from Zepp Life resets active daily counters on the band (historical cloud data stays on your Huami/Zepp account if you sign in with the same account).
+- **Lose Mi Band 7 watchface store:** The Amazfit Zepp app only serves Amazfit Band 7 watchfaces, which may fail to install or scale awkwardly on Mi Band 7.
+- **Lose official Xiaomi firmware updates** for Mi Band 7.
+- **Lose Gadgetbridge features:** No Auto-Mute or Night Mode Override.
+- **Finicky setup & higher watch battery drain:** Requires pairing masked as an Amazfit Band 7 (sometimes needing specific Zepp APK versions), manually opening **Navigator** on the watch before riding, and higher battery drain from `1.5s` BLE polling + screen-awake.
+
+#### Step-by-Step
+1. Sync your Mi Band 7 in **Zepp Life** first, then unpair it.
+2. Pair it in the **Amazfit Zepp app** (masked as an *Amazfit Band 7*).
+3. Enable **Developer Mode** in Zepp and sideload [`zepp-os-app/`](../zepp-os-app/README.md) via `zeus preview`.
+4. In **Wrist Navigator → Settings**, pick **Mi Band 7**, turn ON **Zepp OS Mini-App Bridge (Untested)**, select **Mini-App** in Arrow Mode, and open **Navigator** on your band before starting Maps.
