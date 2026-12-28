@@ -17,7 +17,7 @@
 - **Mi Band 4 (`120×240`):** `MiBand4_Tiles_3x3_UNTESTED.ft` and tight `120px` width padding.
 - **Mi Band 6 (`152×486`):** 5-line scaled `ASCII` / `Bold` layout (`fonts/mi-band-6/` currently has no verified `.ft` file).
 - **Amazfit Band 5 (`126×294`):** Assumed identical to Mi Band 5, untested on physical hardware.
-- **Zepp OS Mini-App (`zepp-os-app/`) & Localhost Bridge (`127.0.0.1:47892`):** Entirely untested on **Mi Band 7**, **Amazfit Band 7**, **Amazfit GTS / GTR / Bip 5 / Balance / Active / T-Rex 2**.
+- **Zepp OS Mini-App (`zepp-os-app/`), Pebble Watchapp (`pebble-app/`), & Localhost Bridge (`127.0.0.1:47892`):** Entirely untested on **Mi Band 7**, **Amazfit Band 7 / GTS / GTR / Bip 5 / Balance / Active / T-Rex 2**, and **Pebble (Classic / Time / Round / 2 / Time 2)**.
 - **6-Line / 5-Line Notification Scaling on Newer Watches:** Untested on **Mi Band 7 / 8 / 9 / Pro**, **Huawei Watch Fit 2 / Band / GT**, **Honor Band / Watch**, **Redmi / Xiaomi Watch**, **Pebble**, **PineTime**, **Bangle.js**, **Fossil Hybrid HR**, **Amazfit Neo**, **Mi Band 3**, and **Other Watch (Skip BT Check)**.
 
 ---

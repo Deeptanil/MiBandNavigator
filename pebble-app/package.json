@@ -1,0 +1,36 @@
+{
+  "name": "wrist-navigator-pebble",
+  "version": "1.0.0",
+  "description": "Turn-by-turn navigation watchapp for Pebble (Wrist Navigator companion, Untested)",
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Wrist Navigator",
+    "uuid": "7f4d9c2a-3b1e-4d8a-9c5b-1a2b3c4d5e6f",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": {
+      "KEY_ACTIVE": 0,
+      "KEY_ACTION": 1,
+      "KEY_DIRECTION": 2,
+      "KEY_ROUNDABOUT_DIR": 3,
+      "KEY_EXIT_NUMBER": 4,
+      "KEY_DISTANCE": 5,
+      "KEY_ETA": 6,
+      "KEY_ROAD": 7,
+      "KEY_ALERT": 8
+    },
+    "resources": {
+      "media": []
+    }
+  }
+}

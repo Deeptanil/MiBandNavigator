@@ -698,7 +698,8 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("Huawei Band/GT", "GOOD", "5-Line • Notifs Only", "huawei-band--watch-gt"),
         CompatibleDeviceItem("Honor Band/Watch", "GOOD", "5-Line • Notifs Only", "honor-band--watch"),
         CompatibleDeviceItem("Redmi / Xiaomi", "GOOD", "6-Line • Notifs Only", "redmi--xiaomi-watch"),
-        CompatibleDeviceItem("Pebble (Time/2)", "GOOD", "4-Line • Gadgetbridge", "pebble-time--2"),
+        CompatibleDeviceItem("Pebble (Time/2)", "GOOD", "4-Line • Watch App (Untested)", "pebble-time--2"),
+        CompatibleDeviceItem("Pebble Round/T2", "GOOD", "Round / 200×228 • Watch App", "pebble-time--2"),
         CompatibleDeviceItem("PineTime", "GOOD", "5-Line • Gadgetbridge", "pinetime-infinitime"),
         CompatibleDeviceItem("Bangle.js", "GOOD", "4-Line • Gadgetbridge", "banglejs"),
         CompatibleDeviceItem("Fossil Hybrid", "GOOD", "4-Line • Monochrome", "fossil-hybrid-hr"),
@@ -910,7 +911,7 @@ fun SettingsScreen(
                             ArrowStyle.ASCII_4_LINE -> "ASCII"
                             ArrowStyle.BOLD_BLOCK -> "Bold"
                             ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
-                            ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                         }
                     },
                     fontSize = 12.sp,
@@ -924,7 +925,7 @@ fun SettingsScreen(
                             ArrowStyle.ASCII_4_LINE -> "ASCII"
                             ArrowStyle.BOLD_BLOCK -> "Bold"
                             ArrowStyle.PIXEL_TILES -> "Tiles"
-                            ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                         }
                     },
                     selectedIndex = availableArrowStyles.indexOf(arrowStyle).coerceAtLeast(0),
@@ -1122,8 +1123,8 @@ fun SettingsScreen(
                 if (isZeppOsProfileSelected) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
-                        title = "Zepp OS Mini-App Bridge (Untested)",
-                        subtitle = "Runs local 127.0.0.1:47892 server only during active nav for Amazfit Zepp App",
+                        title = "Watch App Bridge (Untested)",
+                        subtitle = "Runs local 127.0.0.1:47892 server only during active nav (Zepp OS / Pebble)",
                         checked = zeppOsBridgeEnabled,
                         onCheckedChange = {
                             zeppOsBridgeEnabled = it
@@ -1716,7 +1717,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.17.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.18.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2493,7 +2494,7 @@ fun OnboardingWizard(
                                         ArrowStyle.ASCII_4_LINE -> "ASCII"
                                         ArrowStyle.BOLD_BLOCK -> "Bold"
                                         ArrowStyle.PIXEL_TILES -> "Tiles"
-                                        ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                                        ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                                     }
                                 },
                                 selectedIndex = availableStyles.indexOf(arrowStyle).coerceAtLeast(0),

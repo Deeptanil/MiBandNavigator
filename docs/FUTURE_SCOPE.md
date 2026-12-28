@@ -13,7 +13,7 @@ This document outlines how **pixel-art ("Tiles")** or **native vector/bitmap arr
 | **Mi Band 4** | Yes (Tight) | `MiBand4_Tiles_3x3_UNTESTED.ft` in `fonts/mi-band-4/` needs real-device testing & 3×3 layout tuning. | **High** |
 | **Mi Band 6** | Yes | Needs a verified Band 6 `.ft` base + 4×4 or 5×5 tile mapping (`152×486` fits cleanly). | **Medium–High** |
 | **Mi Band 7** *(on Zepp App)* & **Amazfit Zepp OS** | No (Zepp OS) | Native **Zepp OS Mini-App** (`zepp-os-app/`, already prototyped) + direct Gadgetbridge BLE bridge in future. | **High** *(if on Zepp App)* / **Medium** *(Gadgetbridge BLE)* |
-| **Pebble (`Time / 2`)** | No | Tiny **PebbleKit / Gadgetbridge** watchapp drawing crisp 1-bit or color bitmaps. | **High** |
+| **Pebble (`Time / Round / 2 / Time 2`)** | No | **Prototyped (`pebble-app/`, Untested):** Pebble C + PebbleKit JS watchapp drawing crisp vector arrows via `127.0.0.1:47892`. | **Done (Untested)** |
 | **Bangle.js** | No | Open-source JS handler listening to Gadgetbridge `GB()` events and drawing full-color canvas arrows. | **High** |
 | **PineTime (`InfiniTime`)** | No | Custom BLE navigation service / firmware PR in InfiniTime rendering bitmap arrows. | **Medium–High** |
 | **Huawei Watch Fit 2 / Band / GT & Honor** | No (HarmonyOS) | HarmonyOS Lite Wearable app using **Huawei Wear Engine SDK** (requires Huawei Developer account & AppGallery). | **Low–Medium** |

@@ -95,6 +95,8 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.HONOR_BAND_WATCH, BandConnectionMonitor.detectDeviceModelFromName("HONOR Band 7"))
         assertEquals(WatchDeviceModel.REDMI_XIAOMI_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Redmi Watch 4"))
         assertEquals(WatchDeviceModel.PEBBLE_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Pebble Time"))
+        assertEquals(WatchDeviceModel.PEBBLE_ROUND, BandConnectionMonitor.detectDeviceModelFromName("Pebble Time Round"))
+        assertEquals(WatchDeviceModel.PEBBLE_TIME_2, BandConnectionMonitor.detectDeviceModelFromName("Pebble Time 2"))
         assertEquals(WatchDeviceModel.PINETIME_WATCH, BandConnectionMonitor.detectDeviceModelFromName("InfiniTime"))
         assertEquals(WatchDeviceModel.BANGLE_JS, BandConnectionMonitor.detectDeviceModelFromName("Bangle.js 2"))
         assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))

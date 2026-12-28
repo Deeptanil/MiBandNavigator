@@ -5,7 +5,7 @@
 **Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation for smart bands & watches (Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime & more)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/WristNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.17.1-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.18.0-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/WristNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -53,7 +53,7 @@ Most budget smart bands and fitness trackers — like the **Xiaomi Mi Band**, **
   - **ASCII (Default):** Clean 4–6 line text arrows that work on **every** watch without flashing custom fonts.
   - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid block arrows — works natively on Mi Band 5 `1.0.2.78` stock font and most modern watches.
   - **Pixel Tiles (`Mi Band 5`):** Crisp **96×96 px (4×4)** pixel-art arrows, roundabout exit digits (`1–8`), flyovers, and highway ramps using [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft).
-  - **Zepp OS Mini-App *(Untested)*:** Full-screen vector canvas app for Amazfit Zepp OS watches (`Mi Band 7` on Zepp App, `Amazfit Band 7`, `GTS/GTR`).
+  - **Watch App (`Zepp OS` / `Pebble` — *Untested*):** Full-screen vector canvas watchapp (`zepp-os-app/` and `pebble-app/`) for crisp graphic arrows on Zepp OS (`Mi Band 7` on Zepp App, `Amazfit Band 7`, `GTS/GTR`) and **Pebble (`Classic / Time / Round / 2 / Time 2`)**.
 - **Auto-Detect & Adaptive UI:** Detects your connected Bluetooth watch automatically (or pick one manually in **Settings → Band / Watch Model**), scales arrow size (`4` / `5` / `6` lines) and spacing so nothing scrolls off-screen, and **hides settings your watch doesn't support**.
 - **First-App Lock & Smart Filtering:** Watches only the first active navigation app (Google Maps including `.apps.maps` patched builds, Waze, OsmAnd, Organic Maps, Mappls, HERE WeGo, Sygic, TomTom, Magic Earth) and only alerts at key moments (`500m`, `200m`, `50m`, `NOW`, or turn changes) so your wrist isn't spammed every second.
 - **Tiered Vibration & Auto-Mute (Gadgetbridge):** On supported Huami bands, automatically sets `0x` vibration on routine refreshes, `1x` pulse far away, `3x` strong pulses when very close (`<= 50m`/`NOW`/`ARRIVE`), and `4x` pulses for normal messages like WhatsApp.
@@ -91,7 +91,7 @@ See:
 | :--- | :--- | :--- | :--- |
 | **Full** *(tested)* | **Mi Band 5** | `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles** | Auto-Mute, Tiered Vibration, Night Mode |
 | **High** | **Amazfit Band 5**, **Mi Band 6**, **Mi Band 4** | `1-Line`, scaled `4–5 Line` `ASCII` / `Bold` *(untested `.ft` in `fonts/`)* | Auto-Mute, Tiered Vibration, Night Mode |
-| **Good** | **Mi Band 7 / 8 / 9 / 10+ / Pro**, **Amazfit Band 7 / GTS / GTR / Bip**, **Huawei Watch Fit 2 / Band / GT**, **Honor Band / Watch**, **Redmi / Xiaomi Watch**, **Pebble**, **PineTime**, **Bangle.js**, **Fossil Hybrid** | `1-Line`, auto-scaled `4–6 Line` `ASCII` / `Bold` | **Zepp OS Mini-App** *(untested, Zepp App only)*; Huami-only Auto-Mute hidden |
+| **Good** | **Mi Band 7 / 8 / 9 / 10+ / Pro**, **Amazfit Band 7 / GTS / GTR / Bip**, **Huawei Watch Fit 2 / Band / GT**, **Honor Band / Watch**, **Redmi / Xiaomi Watch**, **Pebble (Classic/Time/Round/2/T2)**, **PineTime**, **Bangle.js**, **Fossil Hybrid** | `1-Line`, auto-scaled `4–6 Line` `ASCII` / `Bold` | **Zepp OS & Pebble Watch Apps** *(untested)*; Huami-only Auto-Mute hidden |
 | **Basic** | **Mi Band 3**, **Amazfit Neo** | `1-Line` only | Huami Auto-Mute (Mi Band 3 / Neo) |
 | **Universal** | **Other Watches** *(Skip BT Check)* | `1-Line`, `ASCII`, `Bold` | Works with any notification-capable watch |
 

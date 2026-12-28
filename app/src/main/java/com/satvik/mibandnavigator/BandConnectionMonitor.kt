@@ -104,7 +104,9 @@ enum class WatchDeviceModel(
     HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false),
     HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false),
     REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false, false),
-    PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, false, false, false),
+    PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, true, false, false),
+    PEBBLE_ROUND("PEBBLE_ROUND", "Pebble Time Round", "180×180", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, true, false, false),
+    PEBBLE_TIME_2("PEBBLE_TIME_2", "Pebble Time 2", "200×228", BandDisplayProfile.MEDIUM_6, 168, 196, 26, false, true, false, false),
     PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.MEDIUM_6, 168, 190, 28, false, false, false, false),
     BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false, false),
     FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false, false),
@@ -315,6 +317,8 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("huawei") || normalized.contains("watch gt") -> WatchDeviceModel.HUAWEI_BAND_WATCH
                 normalized.contains("honor") || normalized.contains("magicwatch") -> WatchDeviceModel.HONOR_BAND_WATCH
                 normalized.contains("redmi") || normalized.contains("poco watch") || normalized.contains("xiaomi watch") -> WatchDeviceModel.REDMI_XIAOMI_WATCH
+                normalized.contains("pebble") && normalized.contains("round") -> WatchDeviceModel.PEBBLE_ROUND
+                normalized.contains("pebble") && normalized.contains("time 2") -> WatchDeviceModel.PEBBLE_TIME_2
                 normalized.contains("pebble") -> WatchDeviceModel.PEBBLE_WATCH
                 normalized.contains("pinetime") || normalized.contains("infinitime") -> WatchDeviceModel.PINETIME_WATCH
                 normalized.contains("bangle") -> WatchDeviceModel.BANGLE_JS

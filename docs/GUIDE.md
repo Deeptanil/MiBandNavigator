@@ -91,7 +91,7 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 | **Good** | **Huawei Band / Watch GT** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
 | **Good** | **Honor Band / Watch** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No | **No** (falls back to Bold) |
 | **Good** | **Redmi / Xiaomi Watch** | 320×380+ | 1-Line, 6-Line ASCII, 6-Line Bold | No | **No** (falls back to Bold) |
-| **Good** | **Pebble (Time / 2)** | 144×168 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
+| **Good** | **Pebble (Time / Round / 2 / Time 2)** | 144×168 / 180×180 / 200×228 | 1-Line, ASCII, Bold, **Pebble Watchapp** *(untested)* | No (Gadgetbridge / Rebble) | **No** (Pebble vector watchapp in `pebble-app/`) |
 | **Good** | **PineTime (InfiniTime)** | 240×240 | 1-Line, 5-Line ASCII, 5-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
 | **Good** | **Bangle.js** | 176×176 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
 | **Good** | **Fossil Hybrid HR** | 240×240 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (monochrome) |
@@ -158,8 +158,8 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - Uses the **6-line** `Bold` / `ASCII` layout via Mi Fitness or Gadgetbridge Protobuf notifications.
 
 #### Pebble (Time / 2)
-- **Tier: Good (Untested)** — `144×168` e-paper display via Gadgetbridge / Rebble.
-- Uses the compact **4-line** `Bold` / `ASCII` layout.
+- **Tier: Good (Untested)** — `144×168` (Classic/Time/2), `180×180` circular (Pebble Time Round), and `200×228` (Pebble Time 2) via Gadgetbridge or Pebble/Rebble.
+- Uses the **4-line** (`6-line` on Time 2) `ASCII` / `1-Line` notification layout, **or** the optional native **Pebble Watchapp (Untested)** in [`pebble-app/`](../pebble-app/README.md) for crisp vector arrows via PebbleKit JS + the local `127.0.0.1:47892` Watch App Bridge.
 
 #### PineTime (InfiniTime)
 - **Tier: Good (Untested)** — `240×240` open-source smartwatch via Gadgetbridge.
