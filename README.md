@@ -79,7 +79,11 @@ cd WristNavigator
 ./gradlew test assembleRelease
 ```
 
-See [docs/GUIDE.md](docs/GUIDE.md) for the full step-by-step setup guide and [docs/HELP.md](docs/HELP.md) for troubleshooting & FAQs.
+See:
+- [docs/GUIDE.md](docs/GUIDE.md) — Full step-by-step setup guide & watch compatibility matrix
+- [docs/HELP.md](docs/HELP.md) — Help, troubleshooting & how-it-works FAQ
+- [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md) — Future plans for getting Tile-like / vector arrows on every watch
+- [docs/UNTESTED_AND_KNOWN_ISSUES.md](docs/UNTESTED_AND_KNOWN_ISSUES.md) — Current untested watches/features and known limitations
 
 ## Watch Compatibility
 
