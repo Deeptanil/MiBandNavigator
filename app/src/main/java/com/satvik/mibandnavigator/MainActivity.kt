@@ -814,6 +814,7 @@ fun SettingsToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
@@ -822,10 +823,10 @@ fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-            Text(subtitle, fontSize = 12.sp, color = TextGray, lineHeight = 16.sp)
+            Text(title, fontWeight = FontWeight.Bold, color = if (enabled) TextActive else TextGray, fontSize = 14.sp)
+            Text(subtitle, fontSize = 12.sp, color = TextGray.copy(alpha = if (enabled) 1f else 0.6f), lineHeight = 16.sp)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -1069,6 +1070,24 @@ fun SettingsScreen(
                                             .clickable {
                                                 selectedDeviceModel = model
                                                 BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, model)
+                                                val targetModel = if (model == WatchDeviceModel.AUTO) {
+                                                    detectedBandInfo?.let { BandConnectionMonitor.detectDeviceModelFromName(it.name) } ?: WatchDeviceModel.MI_BAND_5
+                                                } else {
+                                                    model
+                                                }
+                                                if (!targetModel.supportsZeppOs && zeppOsBridgeEnabled) {
+                                                    zeppOsBridgeEnabled = false
+                                                    saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)
+                                                }
+                                                val resolvedStyle = ArrowArt.resolveCompatibleStyle(
+                                                    arrowStyle,
+                                                    targetModel,
+                                                    targetModel.supportsZeppOs && zeppOsBridgeEnabled
+                                                )
+                                                if (resolvedStyle != arrowStyle) {
+                                                    arrowStyle = resolvedStyle
+                                                    ArrowArt.saveStyleToPrefs(sharedPrefs, resolvedStyle)
+                                                }
                                                 deviceMenuExpanded = false
                                             },
                                         shape = RoundedCornerShape(12.dp),
@@ -1140,6 +1159,11 @@ fun SettingsScreen(
                         onCheckedChange = {
                             zeppOsBridgeEnabled = it
                             saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, it)
+                            if (!it && arrowStyle == ArrowStyle.ZEPP_MINI_APP) {
+                                val fallback = ArrowArt.resolveCompatibleStyle(arrowStyle, activeDeviceModel, false)
+                                arrowStyle = fallback
+                                ArrowArt.saveStyleToPrefs(sharedPrefs, fallback)
+                            }
                         }
                     )
                 }
@@ -1182,9 +1206,15 @@ fun SettingsScreen(
                         val chosen = availableArrowStyles.getOrElse(idx) { ArrowStyle.BOLD_BLOCK }
                         arrowStyle = chosen
                         ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
-                        if (chosen == ArrowStyle.ZEPP_MINI_APP && !zeppOsBridgeEnabled) {
-                            zeppOsBridgeEnabled = true
-                            saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, true)
+                        if (chosen == ArrowStyle.ZEPP_MINI_APP) {
+                            if (!zeppOsBridgeEnabled) {
+                                zeppOsBridgeEnabled = true
+                                saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, true)
+                            }
+                            if (keepDisplayAwakeEnabled) {
+                                keepDisplayAwakeEnabled = false
+                                saveBool("keep_display_awake_5s", false)
+                            }
                         }
                     }
                 )
@@ -1249,7 +1279,14 @@ fun SettingsScreen(
                     title = "Turn Vibration",
                     subtitle = "Vibrate on turn change, 200m, 50m, and NOW",
                     checked = vibrationEnabled,
-                    onCheckedChange = { vibrationEnabled = it; saveBool("vibrate_turn", it) }
+                    onCheckedChange = {
+                        vibrationEnabled = it
+                        saveBool("vibrate_turn", it)
+                        if (it && turnPulses == 0 && roundaboutPulses == 0 && closePulses == 0 && arrivePulses == 0) {
+                            turnPulses = 1
+                            saveInt("vibe_turn_pulses", 1)
+                        }
+                    }
                 )
                 if (activeDeviceModel.supportsHuamiIntents && vibrationEnabled) {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -1305,17 +1342,23 @@ fun SettingsScreen(
                             title = "Keep Display Awake",
                             subtitle = "Re-send info every 6s so screen stays on",
                             checked = keepDisplayAwakeEnabled,
-                            onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
+                            onCheckedChange = {
+                                keepDisplayAwakeEnabled = it
+                                saveBool("keep_display_awake_5s", it)
+                                if (!it && keepAwakeNearTurnOnly) {
+                                    keepAwakeNearTurnOnly = false
+                                    saveBool("keep_awake_near_turn_only", false)
+                                }
+                            }
                         )
-                        if (keepDisplayAwakeEnabled) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
-                            SettingsToggleRow(
-                                title = "Only Near Turns (<=300m)",
-                                subtitle = "Saves watch battery on long straight roads",
-                                checked = keepAwakeNearTurnOnly,
-                                onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
-                            )
-                        }
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+                        SettingsToggleRow(
+                            title = "Only Near Turns (<=300m)",
+                            subtitle = if (keepDisplayAwakeEnabled) "Saves watch battery on long straight roads" else "Requires Keep Display Awake to be enabled",
+                            checked = keepAwakeNearTurnOnly && keepDisplayAwakeEnabled,
+                            enabled = keepDisplayAwakeEnabled,
+                            onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
+                        )
                     }
                     if (activeDeviceModel.supportsHuamiIntents) {
                         if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {

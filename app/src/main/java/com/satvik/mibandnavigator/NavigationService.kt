@@ -294,7 +294,8 @@ class NavigationService : NotificationListenerService() {
             }
         }
 
-        val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
+        val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false) &&
+            !shouldRunZeppBridge(sharedPrefs)
         mainHandler.removeCallbacks(keepAwakeRunnable)
         if (keepAwake) {
             mainHandler.postDelayed(keepAwakeRunnable, KEEP_AWAKE_INTERVAL_MS)
