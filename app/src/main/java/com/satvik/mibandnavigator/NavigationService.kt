@@ -42,13 +42,17 @@ class NavigationService : NotificationListenerService() {
     private val keepAwakeRunnable = object : Runnable {
         override fun run() {
             val keepAwake = sharedPrefs.getBoolean("keep_display_awake_5s", false)
+            val nearTurnOnly = sharedPrefs.getBoolean("keep_awake_near_turn_only", false)
             val data = lastActiveNavData
             if (keepAwake && data != null && isBandConnectedCached()) {
-                mutedBandAddress?.let { mac ->
-                    GadgetbridgeBridge.setAppAlertVibrationCount(this@NavigationService, mac, 0)
+                val withinRange = !nearTurnOnly || data.distanceMeters == null || data.distanceMeters <= 300
+                if (withinRange) {
+                    mutedBandAddress?.let { mac ->
+                        GadgetbridgeBridge.setAppAlertVibrationCount(this@NavigationService, mac, 0)
+                    }
+                    notifier.clear()
+                    notifier.sendToBand(data, alert = true)
                 }
-                notifier.clear()
-                notifier.sendToBand(data, alert = true)
                 mainHandler.postDelayed(this, KEEP_AWAKE_INTERVAL_MS)
             }
         }
@@ -65,6 +69,14 @@ class NavigationService : NotificationListenerService() {
 
     private val uiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == NavigatorPauseTileService.ACTION_PAUSE_CHANGED) {
+                if (sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false)) {
+                    clearNavigation()
+                } else {
+                    syncCurrentNavigation()
+                }
+                return
+            }
             val dirName = intent?.getStringExtra("test_dir") ?: return
             val roadName = intent.getStringExtra("test_road") ?: "MG Rd"
             val distance = intent.getStringExtra("test_distance") ?: "150 m"
@@ -114,10 +126,14 @@ class NavigationService : NotificationListenerService() {
         notifier = NotificationHelper(this)
         bandConnectionMonitor = BandConnectionMonitor(this)
 
+        val uiFilter = IntentFilter().apply {
+            addAction("TRIGGER_TEST_NAV")
+            addAction(NavigatorPauseTileService.ACTION_PAUSE_CHANGED)
+        }
         ContextCompat.registerReceiver(
             this,
             uiReceiver,
-            IntentFilter("TRIGGER_TEST_NAV"),
+            uiFilter,
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
@@ -176,7 +192,7 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun syncCurrentNavigation() {
-        if (!isBandConnectedCached()) {
+        if (sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false) || !isBandConnectedCached()) {
             clearNavigation()
             return
         }
@@ -226,7 +242,7 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun handleMapsNotification(sbn: StatusBarNotification) {
-        if (!isBandConnectedCached()) {
+        if (sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false) || !isBandConnectedCached()) {
             clearNavigation()
             return
         }
@@ -288,7 +304,11 @@ class NavigationService : NotificationListenerService() {
             current = cleanData,
             nowMs = System.currentTimeMillis(),
             vibrationEnabled = isVibrationEnabled,
-            liveDistanceUpdates = isLiveDistanceEnabled
+            liveDistanceUpdates = isLiveDistanceEnabled,
+            turnPulses = sharedPrefs.getInt("vibe_turn_pulses", 1),
+            closePulses = sharedPrefs.getInt("vibe_close_pulses", 3),
+            roundaboutPulses = sharedPrefs.getInt("vibe_roundabout_pulses", 2),
+            arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3)
         )
         if (!decision.shouldNotify) {
             pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = false, alertCount = 0)

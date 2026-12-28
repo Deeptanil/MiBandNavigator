@@ -187,6 +187,7 @@ object ArrowArt {
         val footerLines = buildList {
             val primaryLine = when {
                 navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(profile.maxRoadLength), profile.lineWidthChars)
+                navData.laneGuidance.isNotEmpty() -> centerTextForBand(formatLaneGuidance(navData.laneGuidance, profile.maxRoadLength), profile.lineWidthChars)
                 navData.direction == NavDirection.ROUNDABOUT &&
                     !(effectiveStyle == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
                     navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}", profile.lineWidthChars)
@@ -348,9 +349,9 @@ object ArrowArt {
         ) {
             return "NOW"
         }
-        val distMatch = Regex("(?i)\\b(\\d+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
+        val distMatch = Regex("(?i)\\b(\\d+(?:\\.\\d+)?\\s*(?:km|m|mi|ft|yds?))\\b").find(trimmed)
         if (distMatch != null) {
-            return distMatch.groupValues[1].replace(Regex("\\s+"), "").uppercase()
+            return distMatch.groupValues[1].replace(Regex("\\s+"), "").uppercase().replace("YDS", "YD")
         }
         if (distanceMeters != null) {
             return if (distanceMeters >= 1000) {
@@ -361,6 +362,54 @@ object ArrowArt {
             }
         }
         return ""
+    }
+
+    fun formatLaneGuidance(rawGuidance: String, maxChars: Int): String {
+        val clean = rawGuidance.trim()
+        if (clean.isEmpty() || maxChars <= 0) return ""
+        val result = when {
+            clean.startsWith("LANE:") -> {
+                val parts = clean.split(":")
+                val side = parts.getOrNull(1) ?: "ANY"
+                val count = parts.getOrNull(2)?.toIntOrNull() ?: 1
+                if (maxChars <= 10) {
+                    when (side) {
+                        "L" -> if (count > 1) "${count}L LANES" else "LEFT LANE"
+                        "R" -> if (count > 1) "${count}R LANES" else "RGHT LANE"
+                        "M" -> "MID LANE"
+                        else -> "ANY LANE"
+                    }.let { candidate ->
+                        if (candidate.length <= maxChars) candidate else when (side) {
+                            "L" -> if (count > 1) "${count}L LN" else "L LANE"
+                            "R" -> if (count > 1) "${count}R LN" else "R LANE"
+                            "M" -> "MID LN"
+                            else -> "ANY LN"
+                        }
+                    }
+                } else {
+                    when (side) {
+                        "L" -> if (count > 1) "USE $count LEFT LANES" else "USE LEFT LANE"
+                        "R" -> if (count > 1) "USE $count RIGHT LANES" else "USE RIGHT LANE"
+                        "M" -> "USE MIDDLE LANE"
+                        else -> "USE ANY LANE"
+                    }.let { candidate ->
+                        if (candidate.length <= maxChars) candidate else when (side) {
+                            "L" -> if (count > 1) "USE $count LEFT" else "LEFT LANE"
+                            "R" -> if (count > 1) "USE $count RIGHT" else "RIGHT LANE"
+                            "M" -> "MIDDLE LANE"
+                            else -> "ANY LANE"
+                        }
+                    }
+                }
+            }
+            clean.startsWith("EXIT:") -> {
+                val id = clean.removePrefix("EXIT:").uppercase()
+                val candidate = if (maxChars >= 13) "HWY EXIT $id" else "EXIT $id"
+                if (candidate.length <= maxChars) candidate else "EX $id"
+            }
+            else -> clean.uppercase()
+        }
+        return result.replace('\n', ' ').take(maxChars).trimEnd()
     }
 
     private fun formatActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {

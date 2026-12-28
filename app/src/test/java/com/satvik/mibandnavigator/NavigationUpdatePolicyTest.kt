@@ -107,4 +107,40 @@ class NavigationUpdatePolicyTest {
         assertTrue(liveTick.shouldNotify)
         assertFalse(liveTick.shouldAlert)
     }
+
+    @Test
+    fun respectsCustomVibrationPulsesPerManeuver() {
+        val policy = NavigationUpdatePolicy()
+
+        val turnDecision = policy.evaluate(
+            baseTurn.copy(distance = "400 m", distanceMeters = 400),
+            nowMs = 0L,
+            turnPulses = 2,
+            roundaboutPulses = 3,
+            closePulses = 1,
+            arrivePulses = 0
+        )
+        assertEquals(2, turnDecision.alertCount)
+
+        val roundaboutDecision = policy.evaluate(
+            NavData("300 m", "Ring Rd", NavDirection.ROUNDABOUT, distanceMeters = 300, exitNumber = 2),
+            nowMs = 5_000L,
+            turnPulses = 2,
+            roundaboutPulses = 3,
+            closePulses = 1,
+            arrivePulses = 0
+        )
+        assertEquals(3, roundaboutDecision.alertCount)
+
+        val arriveDecision = policy.evaluate(
+            NavData("0 m", "Home", NavDirection.ARRIVE, distanceMeters = 0),
+            nowMs = 10_000L,
+            turnPulses = 2,
+            roundaboutPulses = 3,
+            closePulses = 1,
+            arrivePulses = 0
+        )
+        assertFalse(arriveDecision.shouldAlert)
+        assertEquals(0, arriveDecision.alertCount)
+    }
 }

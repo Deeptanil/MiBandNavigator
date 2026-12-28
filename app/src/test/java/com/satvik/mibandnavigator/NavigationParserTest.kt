@@ -172,4 +172,29 @@ class NavigationParserTest {
         assertEquals(NavDirection.STRAIGHT, ex2.roundaboutDirection)
         assertEquals(NavDirection.TURN_LEFT, ex3.roundaboutDirection)
     }
+
+    @Test
+    fun parsesMultiLanguageYardsAndLaneGuidance() {
+        val es = parser.parseMapsData("200 m", "Gira a la izquierda hacia Gran Vía", "", null)
+        assertEquals(NavDirection.TURN_LEFT, es.direction)
+
+        val de = parser.parseMapsData("300 m", "Rechts abbiegen auf Hauptstraße", "", null)
+        assertEquals(NavDirection.TURN_RIGHT, de.direction)
+
+        val fr = parser.parseMapsData("150 m", "Au rond-point, prenez la 2e sortie", "", null)
+        assertEquals(NavDirection.ROUNDABOUT, fr.direction)
+
+        val hi = parser.parseMapsData("100 m", "बाएं मुड़ें", "", null)
+        assertEquals(NavDirection.TURN_LEFT, hi.direction)
+
+        val yards = parser.parseMapsData("200 yd", "Turn right onto Baker St", "", null)
+        assertEquals("200 yd", yards.distance)
+        assertEquals(183, yards.distanceMeters)
+
+        val lanes = parser.parseMapsData("400 m", "Use the left 2 lanes to turn left onto I-95", "", null)
+        assertEquals("LANE:L:2", lanes.laneGuidance)
+
+        val exit = parser.parseMapsData("500 m", "Take exit 14B toward Airport", "", null)
+        assertEquals("EXIT:14B", exit.laneGuidance)
+    }
 }

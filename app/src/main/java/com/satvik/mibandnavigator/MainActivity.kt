@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.*
@@ -584,12 +586,12 @@ fun SetupScreen(onRerunOnboarding: () -> Unit = {}) {
                     Icon(Icons.Default.Map, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(30.dp))
                     Text("Maps", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
-                Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(30.dp))
                     Text("MiBand Nav", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
                 }
-                Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     MiBandIcon(modifier = Modifier.size(30.dp), tint = CyanAccent, showTick = false)
                     Text("Mi Band", fontSize = 10.sp, color = TextGray, modifier = Modifier.padding(top = 4.dp))
@@ -612,7 +614,7 @@ fun SetupScreen(onRerunOnboarding: () -> Unit = {}) {
         GuideLinkCard(
             title = "Full Setup & Gadgetbridge Guide",
             subtitle = "Gadgetbridge pairing, Auto-Mute Intent API, and Play Protect tips",
-            icon = Icons.Default.MenuBook,
+            icon = Icons.AutoMirrored.Filled.MenuBook,
             onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md") }
         )
         GuideLinkCard(
@@ -670,7 +672,7 @@ fun GuideLinkCard(title: String, subtitle: String, icon: ImageVector, onClick: (
                 Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(subtitle, color = TextGray, fontSize = 12.sp, lineHeight = 16.sp)
             }
-            Icon(Icons.Default.OpenInNew, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = TextGray, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -876,6 +878,12 @@ fun SettingsScreen(
     }
     var liveDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("live_distance_updates", true)) }
     var keepDisplayAwakeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("keep_display_awake_5s", false)) }
+    var keepAwakeNearTurnOnly by remember { mutableStateOf(sharedPrefs.getBoolean("keep_awake_near_turn_only", false)) }
+    var turnPulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_turn_pulses", 1)) }
+    var roundaboutPulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_roundabout_pulses", 2)) }
+    var closePulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_close_pulses", 3)) }
+    var arrivePulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_arrive_pulses", 3)) }
+    var backupStatus by remember { mutableStateOf<String?>(null) }
     var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
     val isZeppOsProfileSelected = activeDeviceModel.supportsZeppOs
@@ -894,6 +902,61 @@ fun SettingsScreen(
 
     fun saveBool(key: String, value: Boolean) {
         sharedPrefs.edit().putBoolean(key, value).apply()
+    }
+
+    fun saveInt(key: String, value: Int) {
+        sharedPrefs.edit().putInt(key, value).apply()
+    }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(SettingsBackupManager.exportToJson(sharedPrefs).toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess {
+                backupStatus = "Settings exported cleanly."
+            }.onFailure {
+                backupStatus = "Export failed: ${it.localizedMessage}"
+            }
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            }.onSuccess { json ->
+                SettingsBackupManager.importFromJson(sharedPrefs, json)
+                    .onSuccess { count ->
+                        selectedDeviceModel = BandConnectionMonitor.deviceModelPreferenceFromPrefs(sharedPrefs)
+                        arrowStyle = ArrowArt.styleFromPrefs(sharedPrefs)
+                        showRoadNameEnabled = sharedPrefs.getBoolean("show_road_name", false)
+                        showEtaEnabled = sharedPrefs.getBoolean("show_eta", false)
+                        rightHandTrafficEnabled = sharedPrefs.getBoolean("right_hand_traffic", false)
+                        vibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
+                        autoMuteGadgetbridge = sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)
+                        disableNightModeNav = sharedPrefs.getBoolean("disable_night_mode_nav", true)
+                        liveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", true)
+                        keepDisplayAwakeEnabled = sharedPrefs.getBoolean("keep_display_awake_5s", false)
+                        keepAwakeNearTurnOnly = sharedPrefs.getBoolean("keep_awake_near_turn_only", false)
+                        turnPulses = sharedPrefs.getInt("vibe_turn_pulses", 1)
+                        roundaboutPulses = sharedPrefs.getInt("vibe_roundabout_pulses", 2)
+                        closePulses = sharedPrefs.getInt("vibe_close_pulses", 3)
+                        arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3)
+                        zeppOsBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)
+                        debugEnabled = sharedPrefs.getBoolean("debug_mode", false)
+                        backupStatus = "Restored $count settings."
+                    }
+                    .onFailure { backupStatus = "Invalid backup file." }
+            }.onFailure {
+                backupStatus = "Import failed: ${it.localizedMessage}"
+            }
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
@@ -1078,7 +1141,7 @@ fun SettingsScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Icon(
-                                                    if (model == WatchDeviceModel.AUTO) Icons.Default.BluetoothSearching else Icons.Default.Watch,
+                                                    if (model == WatchDeviceModel.AUTO) Icons.AutoMirrored.Filled.BluetoothSearching else Icons.Default.Watch,
                                                     contentDescription = null,
                                                     tint = if (isSelected) CyanAccent else TextGray,
                                                     modifier = Modifier.size(20.dp)
@@ -1175,6 +1238,38 @@ fun SettingsScreen(
                     checked = vibrationEnabled,
                     onCheckedChange = { vibrationEnabled = it; saveBool("vibrate_turn", it) }
                 )
+                if (activeDeviceModel.supportsHuamiIntents && vibrationEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("Custom Vibration Pulses", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Turn Change", fontSize = 11.sp, color = TextGray)
+                    SegmentedSelectorRow(
+                        options = listOf("Off", "1x", "2x", "3x"),
+                        selectedIndex = turnPulses.coerceIn(0, 3),
+                        onSelected = { idx -> turnPulses = idx; saveInt("vibe_turn_pulses", idx) }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Roundabout", fontSize = 11.sp, color = TextGray)
+                    SegmentedSelectorRow(
+                        options = listOf("Off", "1x", "2x", "3x"),
+                        selectedIndex = roundaboutPulses.coerceIn(0, 3),
+                        onSelected = { idx -> roundaboutPulses = idx; saveInt("vibe_roundabout_pulses", idx) }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Close (<=50m / NOW)", fontSize = 11.sp, color = TextGray)
+                    SegmentedSelectorRow(
+                        options = listOf("Off", "1x", "2x", "3x"),
+                        selectedIndex = closePulses.coerceIn(0, 3),
+                        onSelected = { idx -> closePulses = idx; saveInt("vibe_close_pulses", idx) }
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Arrival", fontSize = 11.sp, color = TextGray)
+                    SegmentedSelectorRow(
+                        options = listOf("Off", "1x", "2x", "3x"),
+                        selectedIndex = arrivePulses.coerceIn(0, 3),
+                        onSelected = { idx -> arrivePulses = idx; saveInt("vibe_arrive_pulses", idx) }
+                    )
+                }
                 if (activeDeviceModel.supportsHuamiIntents) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
@@ -1220,6 +1315,15 @@ fun SettingsScreen(
                         checked = keepDisplayAwakeEnabled,
                         onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
                     )
+                    if (keepDisplayAwakeEnabled) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+                        SettingsToggleRow(
+                            title = "Only Near Turns (<=300m)",
+                            subtitle = "Saves watch battery on long straight roads",
+                            checked = keepAwakeNearTurnOnly,
+                            onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
+                        )
+                    }
                 }
             }
         }
@@ -1289,6 +1393,39 @@ fun SettingsScreen(
                     LinearProgressIndicator(
                         progress = { downloadProgress },
                         modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("BACKUP & RESTORE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Export or restore your watch profile, arrow style, and alert settings as JSON.", fontSize = 12.sp, color = TextGray)
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { exportBackupLauncher.launch("wrist-navigator-settings.json") },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Export JSON", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { importBackupLauncher.launch(arrayOf("application/json", "text/plain")) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Import JSON", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+                if (backupStatus != null) {
+                    Text(
+                        text = backupStatus.orEmpty(),
+                        fontSize = 11.sp,
+                        color = CyanAccent,
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                 }
             }
@@ -1729,7 +1866,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.19.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.20.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2480,8 +2617,12 @@ fun OnboardingWizard(
                                 text = when (activeDeviceModel) {
                                     WatchDeviceModel.MI_BAND_5, WatchDeviceModel.AMAZFIT_BAND_5 ->
                                         "2. Optional: Flash MiBand5_Tiles_v7.ft in Gadgetbridge for 96×96 Pixel Tiles, or enable Gadgetbridge Intent API for Auto-Mute."
-                                    WatchDeviceModel.MI_BAND_7 ->
-                                        "2. Do NOT flash .ft files onto Mi Band 7. Use Bold or ASCII over Zepp Life/Gadgetbridge (or see GUIDE.md for the experimental Zepp OS Mini-App)."
+                                    WatchDeviceModel.MI_BAND_7, WatchDeviceModel.AMAZFIT_BAND_7, WatchDeviceModel.AMAZFIT_WATCH ->
+                                        "2. Use Bold or ASCII via notifications, or install the Zepp OS Mini-App (zepp-os-app/) for full-screen vector arrows."
+                                    WatchDeviceModel.PEBBLE_WATCH, WatchDeviceModel.PEBBLE_ROUND, WatchDeviceModel.PEBBLE_TIME_2 ->
+                                        "2. Use ASCII notifications in Gadgetbridge/Rebble, or install the Pebble watchapp (pebble-app/) for vector arrows."
+                                    WatchDeviceModel.BANGLE_JS ->
+                                        "2. Use ASCII notifications in Gadgetbridge, or install wristnav.app.js (bangle-app/) for full-color arrows."
                                     else ->
                                         "2. Keep your companion app running in the background when riding."
                                 },
@@ -2489,6 +2630,26 @@ fun OnboardingWizard(
                                 color = TextGray,
                                 lineHeight = 17.sp
                             )
+                            val watchAppGuideUrl = when (activeDeviceModel) {
+                                WatchDeviceModel.MI_BAND_7, WatchDeviceModel.AMAZFIT_BAND_7, WatchDeviceModel.AMAZFIT_WATCH ->
+                                    "Open Zepp OS Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/zepp-os-app/README.md"
+                                WatchDeviceModel.PEBBLE_WATCH, WatchDeviceModel.PEBBLE_ROUND, WatchDeviceModel.PEBBLE_TIME_2 ->
+                                    "Open Pebble Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/pebble-app/README.md"
+                                WatchDeviceModel.BANGLE_JS ->
+                                    "Open Bangle.js Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/bangle-app/README.md"
+                                else -> null
+                            }
+                            if (watchAppGuideUrl != null) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                TextButton(
+                                    onClick = {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(watchAppGuideUrl.second)))
+                                    },
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text(watchAppGuideUrl.first, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
 
@@ -2534,7 +2695,7 @@ fun OnboardingWizard(
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = Color.Black, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Send Test Alert to Watch", color = Color.Black, fontWeight = FontWeight.Bold)
                     }

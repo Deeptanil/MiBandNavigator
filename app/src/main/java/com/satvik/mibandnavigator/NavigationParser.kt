@@ -35,7 +35,8 @@ data class NavData(
     val distanceMeters: Int? = null,
     val exitNumber: Int? = null,
     val nextInstruction: String = "",
-    val roundaboutDirection: NavDirection? = null
+    val roundaboutDirection: NavDirection? = null,
+    val laneGuidance: String = ""
 )
 
 class NavigationParser {
@@ -110,6 +111,7 @@ class NavigationParser {
         }
 
         val nextInstruction = extractNextInstruction(text, lines)
+        val laneGuidance = extractLaneGuidance(text, lines, dir)
 
         return NavData(
             distance = extractedDistance,
@@ -120,7 +122,8 @@ class NavigationParser {
             distanceMeters = distanceMeters,
             exitNumber = exitNumber,
             nextInstruction = nextInstruction,
-            roundaboutDirection = roundaboutDirection
+            roundaboutDirection = roundaboutDirection,
+            laneGuidance = laneGuidance
         )
     }
 
@@ -130,14 +133,25 @@ class NavigationParser {
         rightHandTraffic: Boolean = false
     ): NavDirection? {
         return when {
-            text.contains("u-turn") || text.contains("u turn") -> NavDirection.U_TURN_LEFT
-            text.contains("sharp left") -> NavDirection.SHARP_LEFT
-            text.contains("sharp right") -> NavDirection.SHARP_RIGHT
-            text.contains("slight left") || text.contains("bear left") -> NavDirection.SLIGHT_LEFT
-            text.contains("slight right") || text.contains("bear right") -> NavDirection.SLIGHT_RIGHT
-            text.contains("left") -> NavDirection.TURN_LEFT
-            text.contains("right") -> NavDirection.TURN_RIGHT
-            text.contains("straight") || text.contains("continue") -> NavDirection.STRAIGHT
+            text.contains("u-turn") || text.contains("u turn") || text.contains("cambio de sentido") ||
+                text.contains("demi-tour") || text.contains("разворот") -> NavDirection.U_TURN_LEFT
+            text.contains("sharp left") || text.contains("izquierda cerrada") || text.contains("scharf links") ||
+                text.contains("fortement à gauche") || text.contains("резко налево") -> NavDirection.SHARP_LEFT
+            text.contains("sharp right") || text.contains("derecha cerrada") || text.contains("scharf rechts") ||
+                text.contains("fortement à droite") || text.contains("резко направо") -> NavDirection.SHARP_RIGHT
+            text.contains("slight left") || text.contains("bear left") || text.contains("ligeramente a la izquierda") ||
+                text.contains("leicht links") || text.contains("légèrement à gauche") || text.contains("левее") -> NavDirection.SLIGHT_LEFT
+            text.contains("slight right") || text.contains("bear right") || text.contains("ligeramente a la derecha") ||
+                text.contains("leicht rechts") || text.contains("légèrement à droite") || text.contains("правее") -> NavDirection.SLIGHT_RIGHT
+            text.contains("left") || text.contains("izquierda") || text.contains("links") ||
+                text.contains("gauche") || text.contains("esquerda") || text.contains("sinistra") ||
+                text.contains("налево") || text.contains("बाएं") || text.contains("बाएँ") -> NavDirection.TURN_LEFT
+            text.contains("right") || text.contains("derecha") || text.contains("rechts") ||
+                text.contains("droite") || text.contains("direita") || text.contains("destra") ||
+                text.contains("направо") || text.contains("दाएं") || text.contains("दाएँ") -> NavDirection.TURN_RIGHT
+            text.contains("straight") || text.contains("continue") || text.contains("recto") ||
+                text.contains("geradeaus") || text.contains("tout droit") || text.contains("прямо") ||
+                text.contains("सीधे") -> NavDirection.STRAIGHT
             exitNumber == 1 -> if (rightHandTraffic) NavDirection.TURN_RIGHT else NavDirection.TURN_LEFT
             exitNumber == 2 -> NavDirection.STRAIGHT
             exitNumber == 3 -> if (rightHandTraffic) NavDirection.TURN_LEFT else NavDirection.TURN_RIGHT
@@ -176,16 +190,62 @@ class NavigationParser {
         }
     }
 
+    private fun extractLaneGuidance(text: String, lines: List<String>, dir: NavDirection): String {
+        val sources = listOf(text) + lines
+        for (src in sources) {
+            val lower = src.lowercase()
+            Regex("(?:use|keep)\\s+(?:the\\s+)?(left|right|middle|center)\\s+(\\d+)\\s+lanes?").find(lower)?.let { m ->
+                val side = when (m.groupValues[1]) {
+                    "left" -> "L"
+                    "right" -> "R"
+                    else -> "M"
+                }
+                return "LANE:$side:${m.groupValues[2]}"
+            }
+            Regex("(?:use|keep)\\s+(?:the\\s+)?(\\d+)\\s+(left|right)\\s+lanes?").find(lower)?.let { m ->
+                val side = if (m.groupValues[2] == "left") "L" else "R"
+                return "LANE:$side:${m.groupValues[1]}"
+            }
+            Regex("(?:use|keep)\\s+(?:the\\s+)?(left|right|middle|center)\\s+lane\\b").find(lower)?.let { m ->
+                val side = when (m.groupValues[1]) {
+                    "left" -> "L"
+                    "right" -> "R"
+                    else -> "M"
+                }
+                return "LANE:$side:1"
+            }
+            if (Regex("use\\s+any\\s+lane").containsMatchIn(lower)) {
+                return "LANE:ANY:0"
+            }
+            if (dir != NavDirection.ROUNDABOUT) {
+                Regex("(?i)\\bexit\\s+([a-z0-9]{1,5})\\b").find(src)?.let { m ->
+                    val id = m.groupValues[1].uppercase()
+                    if (id.any { it.isDigit() }) {
+                        return "EXIT:$id"
+                    }
+                }
+            }
+        }
+        return ""
+    }
+
     private fun extractDistanceToken(raw: String): String? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
         if (trimmed.equals("now", ignoreCase = true) ||
-            trimmed.equals("arriving", ignoreCase = true)
+            trimmed.equals("arriving", ignoreCase = true) ||
+            trimmed.equals("ahora", ignoreCase = true) ||
+            trimmed.equals("jetzt", ignoreCase = true) ||
+            trimmed.equals("maintenant", ignoreCase = true) ||
+            trimmed.equals("agora", ignoreCase = true) ||
+            trimmed.equals("ora", ignoreCase = true) ||
+            trimmed.equals("сейчас", ignoreCase = true) ||
+            trimmed == "अभी"
         ) {
             return "Now"
         }
-        val match = Regex("(?i)\\b(?:in\\s+)?([0-9,]+(?:\\.\\d+)?\\s*(?:km|m|mi|ft))\\b").find(trimmed)
-        return match?.groupValues?.get(1)?.replace(",", "")?.trim()
+        val match = Regex("(?i)\\b(?:in\\s+)?([0-9,]+(?:\\.\\d+)?\\s*(?:km|m|mi|ft|yds?))\\b").find(trimmed)
+        return match?.groupValues?.get(1)?.replace(",", "")?.replace(Regex("(?i)\\byds\\b"), "yd")?.trim()
     }
 
     private fun isEtaLine(raw: String): Boolean {
@@ -237,25 +297,29 @@ class NavigationParser {
     fun parseDistanceMeters(raw: String): Int? {
         val normalized = raw.trim().lowercase().replace(",", "").removePrefix("<").trim()
         if (normalized.isEmpty()) return null
-        if (normalized == "now" || normalized.startsWith("arriving")) return 0
+        if (normalized == "now" || normalized.startsWith("arriving") ||
+            normalized == "ahora" || normalized == "jetzt" || normalized == "maintenant" ||
+            normalized == "agora" || normalized == "ora" || normalized == "сейчас" || normalized == "अभी"
+        ) return 0
 
-        val match = Regex("(\\d+(?:\\.\\d+)?)\\s*(km|m|mi|ft)\\b").find(normalized) ?: return null
+        val match = Regex("(\\d+(?:\\.\\d+)?)\\s*(km|m|mi|ft|yds?)\\b").find(normalized) ?: return null
         val value = match.groupValues[1].toDoubleOrNull() ?: return null
         return when (match.groupValues[2]) {
             "km" -> (value * 1000.0).roundToInt()
             "m" -> value.roundToInt()
             "mi" -> (value * 1609.34).roundToInt()
             "ft" -> (value * 0.3048).roundToInt()
+            "yd", "yds" -> (value * 0.9144).roundToInt()
             else -> null
         }
     }
 
     fun parseExitNumber(raw: String): Int? {
         val normalized = raw.lowercase()
-        Regex("(\\d+)(?:st|nd|rd|th)?\\s*exit").find(normalized)?.groupValues?.get(1)?.toIntOrNull()?.let {
+        Regex("(\\d+)(?:st|nd|rd|th|ª|\\.|-й)?\\s*(?:exit|salida|ausfahrt|sortie|saída|uscita|съезд)").find(normalized)?.groupValues?.get(1)?.toIntOrNull()?.let {
             return it
         }
-        Regex("exit\\s*#?(\\d+)").find(normalized)?.groupValues?.get(1)?.toIntOrNull()?.let {
+        Regex("(?:exit|salida|ausfahrt|sortie|saída|uscita)\\s*#?(\\d+)").find(normalized)?.groupValues?.get(1)?.toIntOrNull()?.let {
             return it
         }
         val wordToNumber = mapOf(
@@ -272,29 +336,64 @@ class NavigationParser {
     }
 
     private fun detectDirection(value: String): NavDirection = when {
-        value.contains("rerouting") || value.contains("searching for gps") || value.contains("calculating") -> NavDirection.UNKNOWN
-        value.contains("roundabout") || value.contains("rotary") || value.contains("traffic circle") -> NavDirection.ROUNDABOUT
-        (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("left") -> NavDirection.ARRIVE_LEFT
-        (value.contains("arrive") || value.contains("arriving") || value.contains("destination")) && value.contains("right") -> NavDirection.ARRIVE_RIGHT
-        value.contains("arrive") || value.contains("arriving") || value.contains("destination") -> NavDirection.ARRIVE
+        value.contains("rerouting") || value.contains("searching for gps") || value.contains("calculating") ||
+            value.contains("recalculando") || value.contains("neu berechnen") || value.contains("recalcul") ||
+            value.contains("перестроение") -> NavDirection.UNKNOWN
+        value.contains("roundabout") || value.contains("rotary") || value.contains("traffic circle") ||
+            value.contains("rotonda") || value.contains("glorieta") || value.contains("kreisverkehr") ||
+            value.contains("rond-point") || value.contains("rotatória") || value.contains("rotatoria") ||
+            value.contains("круговое") || value.contains("गोल चक्कर") -> NavDirection.ROUNDABOUT
+        (value.contains("arrive") || value.contains("arriving") || value.contains("destination") ||
+            value.contains("llegada") || value.contains("destino") || value.contains("ankunft") ||
+            value.contains("ziel") || value.contains("arrivée") || value.contains("chegada") ||
+            value.contains("arrivo") || value.contains("прибытие") || value.contains("गंतव्य") ||
+            value.contains("पहुंच")) && (value.contains("left") || value.contains("izquierda") ||
+            value.contains("links") || value.contains("gauche") || value.contains("налево")) -> NavDirection.ARRIVE_LEFT
+        (value.contains("arrive") || value.contains("arriving") || value.contains("destination") ||
+            value.contains("llegada") || value.contains("destino") || value.contains("ankunft") ||
+            value.contains("ziel") || value.contains("arrivée") || value.contains("chegada") ||
+            value.contains("arrivo") || value.contains("прибытие") || value.contains("गंतव्य") ||
+            value.contains("पहुंच")) && (value.contains("right") || value.contains("derecha") ||
+            value.contains("rechts") || value.contains("droite") || value.contains("направо")) -> NavDirection.ARRIVE_RIGHT
+        value.contains("arrive") || value.contains("arriving") || value.contains("destination") ||
+            value.contains("llegada") || value.contains("destino") || value.contains("ankunft") ||
+            value.contains("ziel") || value.contains("arrivée") || value.contains("chegada") ||
+            value.contains("arrivo") || value.contains("прибытие") || value.contains("गंतव्य") ||
+            value.contains("पहुंच") -> NavDirection.ARRIVE
         value.contains("u-turn left") || value.contains("u turn left") || value.contains("left u-turn") -> NavDirection.U_TURN_LEFT
         value.contains("u-turn right") || value.contains("u turn right") || value.contains("right u-turn") -> NavDirection.U_TURN_RIGHT
-        value.contains("u-turn") || value.contains("u turn") -> NavDirection.U_TURN
-        value.contains("sharp left") -> NavDirection.SHARP_LEFT
-        value.contains("sharp right") -> NavDirection.SHARP_RIGHT
-        value.contains("keep left") -> NavDirection.KEEP_LEFT
-        value.contains("keep right") -> NavDirection.KEEP_RIGHT
-        value.contains("slight left") || value.contains("bear left") -> NavDirection.SLIGHT_LEFT
-        value.contains("slight right") || value.contains("bear right") -> NavDirection.SLIGHT_RIGHT
-        value.contains("merge") -> NavDirection.MERGE
+        value.contains("u-turn") || value.contains("u turn") || value.contains("cambio de sentido") ||
+            value.contains("wenden") || value.contains("demi-tour") || value.contains("retorno") ||
+            value.contains("inversione") || value.contains("разворот") || value.contains("यू-टर्न") -> NavDirection.U_TURN
+        value.contains("sharp left") || value.contains("izquierda cerrada") || value.contains("scharf links") ||
+            value.contains("fortement à gauche") || value.contains("резко налево") -> NavDirection.SHARP_LEFT
+        value.contains("sharp right") || value.contains("derecha cerrada") || value.contains("scharf rechts") ||
+            value.contains("fortement à droite") || value.contains("резко направо") -> NavDirection.SHARP_RIGHT
+        value.contains("keep left") || value.contains("mantente a la izquierda") || value.contains("links halten") ||
+            value.contains("serrez à gauche") || value.contains("держитесь левее") -> NavDirection.KEEP_LEFT
+        value.contains("keep right") || value.contains("mantente a la derecha") || value.contains("rechts halten") ||
+            value.contains("serrez à droite") || value.contains("держитесь правее") -> NavDirection.KEEP_RIGHT
+        value.contains("slight left") || value.contains("bear left") || value.contains("ligeramente a la izquierda") ||
+            value.contains("leicht links") || value.contains("légèrement à gauche") || value.contains("левее") -> NavDirection.SLIGHT_LEFT
+        value.contains("slight right") || value.contains("bear right") || value.contains("ligeramente a la derecha") ||
+            value.contains("leicht rechts") || value.contains("légèrement à droite") || value.contains("правее") -> NavDirection.SLIGHT_RIGHT
+        value.contains("merge") || value.contains("incorpórate") || value.contains("einfädeln") ||
+            value.contains("rejoignez") || value.contains("перестройтесь") -> NavDirection.MERGE
         value.contains("flyover") || value.contains("overpass") -> NavDirection.FLYOVER
         (value.contains("ramp") || value.contains("exit") || value.contains("slip road")) && value.contains("left") -> NavDirection.RAMP_LEFT
         (value.contains("ramp") || value.contains("exit") || value.contains("slip road")) && value.contains("right") -> NavDirection.RAMP_RIGHT
-        value.contains("left") -> NavDirection.TURN_LEFT
-        value.contains("right") -> NavDirection.TURN_RIGHT
+        value.contains("left") || value.contains("izquierda") || value.contains("links") ||
+            value.contains("gauche") || value.contains("esquerda") || value.contains("sinistra") ||
+            value.contains("налево") || value.contains("बाएं") || value.contains("बाएँ") -> NavDirection.TURN_LEFT
+        value.contains("right") || value.contains("derecha") || value.contains("rechts") ||
+            value.contains("droite") || value.contains("direita") || value.contains("destra") ||
+            value.contains("направо") || value.contains("दाएं") || value.contains("दाएँ") -> NavDirection.TURN_RIGHT
         value.contains("straight") || value.contains("toward") || value.contains("continue") ||
             value.contains("head ") || value.contains("stay on") || value.contains("follow ") ||
             value.contains("underpass") || value.contains("tunnel") ||
+            value.contains("recto") || value.contains("sigue") || value.contains("geradeaus") ||
+            value.contains("tout droit") || value.contains("em frente") || value.contains("dritto") ||
+            value.contains("прямо") || value.contains("सीधे") ||
             Regex("\\b(?:north[-\\s]?east|north[-\\s]?west|south[-\\s]?east|south[-\\s]?west|north|south|east|west)\\b").containsMatchIn(value) -> NavDirection.STRAIGHT
         else -> NavDirection.UNKNOWN
     }

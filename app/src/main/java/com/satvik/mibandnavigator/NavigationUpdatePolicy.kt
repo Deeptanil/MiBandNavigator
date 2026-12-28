@@ -36,7 +36,11 @@ class NavigationUpdatePolicy(
         current: NavData,
         nowMs: Long = System.currentTimeMillis(),
         vibrationEnabled: Boolean = true,
-        liveDistanceUpdates: Boolean = false
+        liveDistanceUpdates: Boolean = false,
+        turnPulses: Int = 1,
+        closePulses: Int = 3,
+        roundaboutPulses: Int = 1,
+        arrivePulses: Int = 3
     ): AlertDecision {
         val previous = lastNotifiedData
         val maneuverChanged = isNewManeuver(previous, current)
@@ -58,12 +62,15 @@ class NavigationUpdatePolicy(
                 current.direction == NavDirection.ARRIVE ||
                 current.direction == NavDirection.ARRIVE_LEFT ||
                 current.direction == NavDirection.ARRIVE_RIGHT
+            val pulses = if (vibrationEnabled) {
+                resolvePulseCount(current.direction, isVeryClose, turnPulses, closePulses, roundaboutPulses, arrivePulses)
+            } else 0
             return AlertDecision(
                 shouldNotify = true,
-                shouldAlert = vibrationEnabled,
+                shouldAlert = pulses > 0,
                 crossedThreshold = current.distanceMeters?.let { toThresholdEnum(matchingThreshold(it)) },
                 reason = "maneuver_changed",
-                alertCount = if (vibrationEnabled) (if (isVeryClose) 3 else 1) else 0
+                alertCount = pulses
             )
         }
 
@@ -113,12 +120,10 @@ class NavigationUpdatePolicy(
         val isVeryClose = crossed <= 50 || current.direction == NavDirection.ARRIVE ||
             current.direction == NavDirection.ARRIVE_LEFT || current.direction == NavDirection.ARRIVE_RIGHT
         val isImportantThreshold = crossed <= 200 || isVeryClose
-        val shouldAlert = vibrationEnabled && isImportantThreshold
-        val alertCount = when {
-            !shouldAlert -> 0
-            isVeryClose -> 3
-            else -> 1
-        }
+        val alertCount = if (vibrationEnabled && isImportantThreshold) {
+            resolvePulseCount(current.direction, isVeryClose, turnPulses, closePulses, roundaboutPulses, arrivePulses)
+        } else 0
+        val shouldAlert = alertCount > 0
         if (shouldAlert) {
             lastAlertTimeMs = nowMs
         }
@@ -130,6 +135,22 @@ class NavigationUpdatePolicy(
             reason = "threshold_crossed_$crossed",
             alertCount = alertCount
         )
+    }
+
+    private fun resolvePulseCount(
+        direction: NavDirection,
+        isVeryClose: Boolean,
+        turnPulses: Int,
+        closePulses: Int,
+        roundaboutPulses: Int,
+        arrivePulses: Int
+    ): Int = when {
+        direction == NavDirection.ARRIVE ||
+            direction == NavDirection.ARRIVE_LEFT ||
+            direction == NavDirection.ARRIVE_RIGHT -> arrivePulses.coerceIn(0, 5)
+        isVeryClose -> closePulses.coerceIn(0, 5)
+        direction == NavDirection.ROUNDABOUT -> roundaboutPulses.coerceIn(0, 5)
+        else -> turnPulses.coerceIn(0, 5)
     }
 
     private fun shouldSendLiveTick(previous: NavData?, meters: Int, nowMs: Long): Boolean {

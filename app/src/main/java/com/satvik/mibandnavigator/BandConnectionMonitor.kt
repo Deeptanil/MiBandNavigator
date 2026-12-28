@@ -277,7 +277,7 @@ class BandConnectionMonitor(context: Context) {
 
     companion object {
         private const val PREF_BAND_PROFILE = "band_profile_mode"
-        private const val PREF_DEVICE_MODEL = "selected_device_model"
+        const val PREF_DEVICE_MODEL = "selected_device_model"
 
         internal val supportedDeviceDisplayNames = listOf(
             "Mi Band 5",

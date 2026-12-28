@@ -360,4 +360,29 @@ class ArrowArtTest {
         assertTrue(WatchDeviceModel.BANGLE_JS.supportsGbNavigationIntent)
         assertTrue(WatchDeviceModel.PINETIME_WATCH.supportsGbNavigationIntent)
     }
+
+    @Test
+    fun formatsLaneGuidanceAndExitsWithinSingleLinePerScreenWidth() {
+        val narrowLane = ArrowArt.formatLaneGuidance("LANE:L:2", BandDisplayProfile.COMPACT_4_5.maxRoadLength)
+        assertTrue("Expected <= 10 chars, got '$narrowLane'", narrowLane.length <= 10)
+        assertFalse(narrowLane.contains('\n'))
+
+        val wideLane = ArrowArt.formatLaneGuidance("LANE:L:2", BandDisplayProfile.WIDE_7_8_9.maxRoadLength)
+        assertTrue("Expected expanded text on wide screen, got '$wideLane'", wideLane.length > narrowLane.length)
+        assertTrue("Expected <= 16 chars, got '$wideLane'", wideLane.length <= 16)
+        assertFalse(wideLane.contains('\n'))
+
+        val narrowExit = ArrowArt.formatLaneGuidance("EXIT:14B", BandDisplayProfile.TINY_3.maxRoadLength)
+        assertTrue("Expected <= 8 chars, got '$narrowExit'", narrowExit.length <= 8)
+
+        val msg = ArrowArt.formatNotification(
+            NavData("200 yd", "NH 44", NavDirection.TURN_LEFT, distanceMeters = 183, laneGuidance = "LANE:R:2"),
+            style = ArrowStyle.ASCII_4_LINE,
+            showRoadName = true,
+            showEta = false,
+            profile = BandDisplayProfile.COMPACT_4_5
+        )
+        assertTrue(msg.body.contains("200YD"))
+        assertTrue(msg.body.contains("2R LANES"))
+    }
 }
