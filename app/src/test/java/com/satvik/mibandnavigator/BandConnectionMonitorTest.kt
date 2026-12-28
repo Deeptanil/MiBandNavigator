@@ -100,4 +100,14 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))
         assertEquals(WatchDeviceModel.AMAZFIT_NEO, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Neo"))
     }
+
+    @Test
+    fun classifiesSupportedIncompatibleUnknownAndNonWearableDevices() {
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Mi Smart Band 5") is WatchDetectionResult.Supported)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Mi Band 2") is WatchDetectionResult.KnownIncompatible)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Pixel Watch 2") is WatchDetectionResult.KnownIncompatible)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Garmin Fenix 7") is WatchDetectionResult.KnownIncompatible)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Nothing CMF Watch Pro") is WatchDetectionResult.Unknown)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Galaxy Buds2 Pro") is WatchDetectionResult.None)
+    }
 }

@@ -126,6 +126,13 @@ data class ConnectedBandInfo(
     val profile: BandDisplayProfile
 )
 
+sealed class WatchDetectionResult {
+    data class Supported(val info: ConnectedBandInfo, val model: WatchDeviceModel) : WatchDetectionResult()
+    data class KnownIncompatible(val name: String, val reason: String) : WatchDetectionResult()
+    data class Unknown(val name: String) : WatchDetectionResult()
+    data object None : WatchDetectionResult()
+}
+
 class BandConnectionMonitor(context: Context) {
     private val appContext = context.applicationContext
     private val bluetoothManager = appContext.getSystemService(BluetoothManager::class.java)
@@ -176,6 +183,60 @@ class BandConnectionMonitor(context: Context) {
                 }
         } catch (_: SecurityException) {
             null
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun detectConnectedWearable(): WatchDetectionResult {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return WatchDetectionResult.None
+        }
+
+        val adapter = bluetoothManager?.adapter ?: return WatchDetectionResult.None
+        if (!adapter.isEnabled) return WatchDetectionResult.None
+
+        return try {
+            val bondedNamesByAddress = adapter.bondedDevices.associate { device ->
+                device.address to device.name.orEmpty()
+            }
+
+            val connected = bluetoothManager.getConnectedDevices(BluetoothProfile.GATT)
+            val candidates = connected.mapNotNull { device ->
+                val name = device.name?.takeIf { it.isNotBlank() }
+                    ?: bondedNamesByAddress[device.address]?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                device.address to name
+            }
+
+            candidates.firstNotNullOfOrNull { (addr, name) ->
+                if (isSupportedBandName(name)) {
+                    WatchDetectionResult.Supported(
+                        info = ConnectedBandInfo(addr, name, detectProfileFromName(name)),
+                        model = detectDeviceModelFromName(name)
+                    )
+                } else {
+                    null
+                }
+            }?.let { return it }
+
+            candidates.firstNotNullOfOrNull { (_, name) ->
+                classifyKnownIncompatible(name)?.let { reason ->
+                    WatchDetectionResult.KnownIncompatible(name, reason)
+                }
+            }?.let { return it }
+
+            candidates.firstOrNull { (_, name) ->
+                !isLikelyNonWearable(name)
+            }?.let { (_, name) ->
+                return WatchDetectionResult.Unknown(name)
+            }
+
+            WatchDetectionResult.None
+        } catch (_: SecurityException) {
+            WatchDetectionResult.None
         }
     }
 
@@ -292,7 +353,61 @@ class BandConnectionMonitor(context: Context) {
         internal fun detectProfileFromName(name: String): BandDisplayProfile =
             detectDeviceModelFromName(name).profile
 
+        internal fun classifyConnectedDeviceName(name: String, address: String = "00:00:00:00:00:00"): WatchDetectionResult {
+            val trimmed = name.trim()
+            if (trimmed.isEmpty()) return WatchDetectionResult.None
+            if (isSupportedBandName(trimmed)) {
+                return WatchDetectionResult.Supported(
+                    info = ConnectedBandInfo(address, trimmed, detectProfileFromName(trimmed)),
+                    model = detectDeviceModelFromName(trimmed)
+                )
+            }
+            classifyKnownIncompatible(trimmed)?.let { reason ->
+                return WatchDetectionResult.KnownIncompatible(trimmed, reason)
+            }
+            if (!isLikelyNonWearable(trimmed)) {
+                return WatchDetectionResult.Unknown(trimmed)
+            }
+            return WatchDetectionResult.None
+        }
+
+        internal fun classifyKnownIncompatible(name: String): String? {
+            val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+            return when {
+                Regex("\\bmi\\s*(smart\\s*)?band\\s*(1|1s|2)\\b").containsMatchIn(normalized) ->
+                    "No text notification display on Mi Band 1 / 1S / 2."
+                Regex("\\bredmi\\s*(smart\\s*)?band\\s*(1|pro)?\\b").containsMatchIn(normalized) &&
+                    !normalized.contains("band 2") ->
+                    "Redmi Band 1 uses a closed protocol without notification formatting support."
+                normalized.contains("pixel watch") ||
+                    normalized.contains("galaxy watch") ||
+                    normalized.contains("wear os") ||
+                    normalized.contains("ticwatch") ||
+                    normalized.contains("oneplus watch") ||
+                    normalized.contains("oppo watch") ->
+                    "Runs Wear OS / native Google Maps — no companion bridge needed."
+                normalized.contains("apple watch") ->
+                    "Closed watchOS ecosystem (not compatible with Android)."
+                normalized.contains("garmin") ||
+                    normalized.contains("fitbit") ||
+                    normalized.contains("suunto") ||
+                    normalized.contains("coros") ->
+                    "Uses proprietary notification/map protocols not supported by this app."
+                else -> null
+            }
+        }
+
+        internal fun isLikelyNonWearable(name: String): Boolean {
+            val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+            return listOf(
+                "airpods", "buds", "earbud", "headphone", "headset", "speaker",
+                "soundbar", "car ", "car audio", "keyboard", "mouse", "controller",
+                "jbl", "bose", "sony wh", "sony wf", "tv"
+            ).any { normalized.contains(it) }
+        }
+
         internal fun isSupportedBandName(name: String): Boolean {
+            if (classifyKnownIncompatible(name) != null) return false
             val normalized = name.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
             return normalized.contains("mi band") ||
                 normalized.contains("mi smart band") ||

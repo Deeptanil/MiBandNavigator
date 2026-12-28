@@ -5,7 +5,7 @@
 **Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation for smart bands & watches (Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime & more)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/WristNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.16.3-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.17.0-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/WristNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*

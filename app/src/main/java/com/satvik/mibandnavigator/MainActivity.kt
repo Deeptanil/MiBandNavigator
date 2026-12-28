@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
 
             MaterialTheme(colorScheme = colorScheme) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MainAppController()
+                    MainAppController(onRequestRuntimePermissions = { requestRuntimePermissions() })
                 }
             }
         }
@@ -96,9 +96,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainAppController() {
+fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
+    var showOnboarding by remember { mutableStateOf(!sharedPrefs.getBoolean("onboarding_completed", false)) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
     var isDownloading by remember { mutableStateOf(false) }
@@ -166,6 +168,17 @@ fun MainAppController() {
         }
     }
 
+    if (showOnboarding) {
+        OnboardingWizard(
+            onRequestRuntimePermissions = onRequestRuntimePermissions,
+            onFinish = {
+                sharedPrefs.edit().putBoolean("onboarding_completed", true).apply()
+                showOnboarding = false
+            }
+        )
+        return
+    }
+
     Scaffold(
         bottomBar = { AppNavigationBar(selectedTab) { selectedTab = it } }
     ) { innerPadding ->
@@ -182,7 +195,7 @@ fun MainAppController() {
                         }
                     }
                 )
-                1 -> SetupScreen()
+                1 -> SetupScreen(onRerunOnboarding = { showOnboarding = true })
                 2 -> SettingsScreen(
                     availableUpdate = availableUpdate,
                     isCachedReady = isCachedReady,
@@ -529,7 +542,7 @@ fun ReadyCard(hasPermission: Boolean, onEnableClick: () -> Unit) {
 // SCREEN 2: SETUP
 // ==========================================
 @Composable
-fun SetupScreen() {
+fun SetupScreen(onRerunOnboarding: () -> Unit = {}) {
     val context = LocalContext.current
     fun openUrl(url: String) {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -539,7 +552,21 @@ fun SetupScreen() {
         modifier = Modifier.fillMaxSize().background(SlateBackground).padding(20.dp).verticalScroll(rememberScrollState())
     ) {
         Text("Setup Guide", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Text("Connect Google Maps to your Mi Band via Gadgetbridge or Zepp.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 20.dp))
+        Text("Connect Maps, Waze, OsmAnd or Mappls to your watch.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 16.dp))
+
+        FilledTonalButton(
+            onClick = onRerunOnboarding,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = CyanAccent.copy(alpha = 0.14f),
+                contentColor = CyanAccent
+            )
+        ) {
+            Icon(Icons.Default.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Re-run Setup Wizard", fontWeight = FontWeight.Bold)
+        }
 
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -1679,7 +1706,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.16.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.17.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1934,5 +1961,653 @@ fun AppNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
             icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp)) },
             colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = Color.Transparent, unselectedIconColor = TextGray, unselectedTextColor = TextGray)
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OnboardingWizard(
+    onRequestRuntimePermissions: () -> Unit,
+    onFinish: () -> Unit
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
+    val bandMonitor = remember { BandConnectionMonitor(context) }
+
+    var step by remember { mutableIntStateOf(0) }
+    var hasTriedRescan by remember { mutableStateOf(false) }
+    var detectionResult by remember { mutableStateOf(bandMonitor.detectConnectedWearable()) }
+    var selectedDeviceModel by remember { mutableStateOf(BandConnectionMonitor.deviceModelPreferenceFromPrefs(sharedPrefs)) }
+    var showDeviceSheet by remember { mutableStateOf(false) }
+    var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
+    var testSentMessage by remember { mutableStateOf<String?>(null) }
+
+    var hasNotifAccess by remember { mutableStateOf(false) }
+    var hasBluetoothPerm by remember { mutableStateOf(true) }
+    var hasPostNotifPerm by remember { mutableStateOf(true) }
+    var isBatteryUnrestricted by remember { mutableStateOf(true) }
+
+    fun refreshState() {
+        detectionResult = bandMonitor.detectConnectedWearable()
+        val enabledListeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
+        hasNotifAccess = enabledListeners?.contains(context.packageName) == true
+        hasBluetoothPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        } else true
+        hasPostNotifPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        } else true
+        val pm = context.getSystemService(android.os.PowerManager::class.java)
+        isBatteryUnrestricted = pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+    }
+
+    LaunchedEffect(Unit) { refreshState() }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshState()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    fun openUrl(url: String) {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    val activeDeviceModel = when {
+        selectedDeviceModel != WatchDeviceModel.AUTO -> selectedDeviceModel
+        detectionResult is WatchDetectionResult.Supported -> (detectionResult as WatchDetectionResult.Supported).model
+        else -> WatchDeviceModel.MI_BAND_5
+    }
+    val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) && activeDeviceModel.supportsZeppOs
+    val availableStyles = remember(activeDeviceModel, zeppBridgeEnabled) {
+        ArrowArt.availableStylesForDevice(activeDeviceModel, zeppBridgeEnabled)
+    }
+
+    Scaffold(
+        containerColor = SlateBackground,
+        topBar = {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Step ${step + 1} of 3",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CyanAccent,
+                        letterSpacing = 1.sp
+                    )
+                    TextButton(onClick = onFinish) {
+                        Text("Skip Onboarding", color = TextGray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { (step + 1) / 3f },
+                    modifier = Modifier.fillMaxWidth().height(6.dp),
+                    color = CyanAccent,
+                    trackColor = SlateCard
+                )
+            }
+        },
+        bottomBar = {
+            Surface(color = SlateBackground, tonalElevation = 4.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (step > 0) {
+                        OutlinedButton(
+                            onClick = { step -= 1 },
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text("Back", color = TextActive)
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (step == 1) {
+                            TextButton(onClick = { step = 2 }) {
+                                Text("Skip", color = TextGray)
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                if (step < 2) step += 1 else onFinish()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                        ) {
+                            Text(
+                                text = if (step < 2) "Next" else "Finish & Start",
+                                color = Color.Black,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            when (step) {
+                0 -> {
+                    Text("Find Your Watch", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                    Text(
+                        "We adjust arrow size, spacing, and settings automatically for your watch.",
+                        fontSize = 13.sp,
+                        color = TextGray,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                    )
+
+                    if (selectedDeviceModel != WatchDeviceModel.AUTO) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = SlateCard),
+                            border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.5f))
+                        ) {
+                            Column(modifier = Modifier.padding(18.dp)) {
+                                Text("MANUAL SELECTION", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 1.sp)
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(selectedDeviceModel.displayName, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                Text("${selectedDeviceModel.resolution} • ${selectedDeviceModel.profile.shortLabel}", fontSize = 12.sp, color = TextGray)
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    FilledTonalButton(onClick = { showDeviceSheet = true }, shape = RoundedCornerShape(12.dp)) {
+                                        Text("Change Watch")
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedDeviceModel = WatchDeviceModel.AUTO
+                                            BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, WatchDeviceModel.AUTO)
+                                            refreshState()
+                                        },
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Text("Use Auto-Detect", color = TextActive)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        when (val res = detectionResult) {
+                            is WatchDetectionResult.Supported -> {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = SlateCard),
+                                    border = BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.55f))
+                                ) {
+                                    Column(modifier = Modifier.padding(18.dp)) {
+                                        Surface(color = SuccessGreen.copy(alpha = 0.16f), shape = RoundedCornerShape(8.dp)) {
+                                            Text(
+                                                "AUTO-DETECTED",
+                                                color = SuccessGreen,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Text(res.model.displayName, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                        Text("Bluetooth: ${res.info.name} • ${res.model.resolution}", fontSize = 12.sp, color = TextGray)
+                                        Spacer(modifier = Modifier.height(14.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            FilledTonalButton(onClick = { showDeviceSheet = true }, shape = RoundedCornerShape(12.dp)) {
+                                                Text("Not your watch? Change")
+                                            }
+                                            OutlinedButton(onClick = { refreshState() }, shape = RoundedCornerShape(12.dp)) {
+                                                Text("Re-scan", color = TextActive)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            is WatchDetectionResult.KnownIncompatible -> {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.12f)),
+                                    border = BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.45f))
+                                ) {
+                                    Column(modifier = Modifier.padding(18.dp)) {
+                                        Text("LIKELY NOT COMPATIBLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF87171), letterSpacing = 1.sp)
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(res.name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(res.reason, fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
+                                        Spacer(modifier = Modifier.height(14.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            FilledTonalButton(
+                                                onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") },
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Text("Compatibility Matrix")
+                                            }
+                                            OutlinedButton(onClick = { showDeviceSheet = true }, shape = RoundedCornerShape(12.dp)) {
+                                                Text("Choose Manually", color = TextActive)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            is WatchDetectionResult.Unknown -> {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = SlateCard),
+                                    border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.5f))
+                                ) {
+                                    Column(modifier = Modifier.padding(18.dp)) {
+                                        Text("UNKNOWN WATCH DETECTED", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24), letterSpacing = 1.sp)
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(res.name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            "This watch isn't in our compatibility or incompatibility list yet. You can try Universal Mode, check the matrix, or contact the developer to add support.",
+                                            fontSize = 12.sp,
+                                            color = TextGray,
+                                            lineHeight = 17.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(14.dp))
+                                        Button(
+                                            onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/issues/new?template=device_request.yml") },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                                        ) {
+                                            Text("Request Support (GitHub Issue)", color = Color.Black, fontWeight = FontWeight.Bold)
+                                        }
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    selectedDeviceModel = WatchDeviceModel.GENERIC_WATCH
+                                                    BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, WatchDeviceModel.GENERIC_WATCH)
+                                                },
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Text("Try Universal Mode")
+                                            }
+                                            OutlinedButton(
+                                                onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") },
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Text("Matrix", color = TextActive)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            WatchDetectionResult.None -> {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = SlateCard)
+                                ) {
+                                    Column(modifier = Modifier.padding(18.dp)) {
+                                        if (!hasTriedRescan) {
+                                            Text("NO WATCH DETECTED YET", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24), letterSpacing = 1.sp)
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text("Before You Start", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Text("1. Pair and connect your watch in Gadgetbridge (recommended for Mi Band 4/5/6/7) or your watch's companion app (Zepp Life, Zepp, Mi Fitness, Huawei Health).", fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text("2. Make sure Bluetooth is ON and Nearby Devices permission is granted.", fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
+                                            if (!hasBluetoothPerm) {
+                                                Spacer(modifier = Modifier.height(10.dp))
+                                                FilledTonalButton(onClick = onRequestRuntimePermissions, shape = RoundedCornerShape(12.dp)) {
+                                                    Text("Grant Nearby Devices Permission")
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Button(
+                                                onClick = {
+                                                    hasTriedRescan = true
+                                                    refreshState()
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = RoundedCornerShape(12.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                                            ) {
+                                                Text("I've already done this — Scan Again", color = Color.Black, fontWeight = FontWeight.Bold)
+                                            }
+                                        } else {
+                                            Text("COULD NOT DETECT WATCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF87171), letterSpacing = 1.sp)
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text("Watch Not Found Over Bluetooth", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                "Some companion apps (like Mi Fitness) hide the watch's Bluetooth name. You can read the setup guide or choose your watch manually below.",
+                                                fontSize = 12.sp,
+                                                color = TextGray,
+                                                lineHeight = 17.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(14.dp))
+                                            Button(
+                                                onClick = { showDeviceSheet = true },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                shape = RoundedCornerShape(12.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                                            ) {
+                                                Text("Select Watch Manually", color = Color.Black, fontWeight = FontWeight.Bold)
+                                            }
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                FilledTonalButton(
+                                                    onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md") },
+                                                    shape = RoundedCornerShape(12.dp)
+                                                ) {
+                                                    Text("Read Setup Guide")
+                                                }
+                                                OutlinedButton(onClick = { refreshState() }, shape = RoundedCornerShape(12.dp)) {
+                                                    Text("Retry Scan", color = TextActive)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                1 -> {
+                    Text("Grant Permissions", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                    Text(
+                        "Wrist Navigator reads turn notifications locally on your phone — zero data ever leaves your device.",
+                        fontSize = 13.sp,
+                        color = TextGray,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                    )
+
+                    OnboardingPermissionCard(
+                        title = "Notification Access (Required)",
+                        subtitle = "Reads active turns from Maps, Waze, OsmAnd & Mappls.",
+                        granted = hasNotifAccess,
+                        actionLabel = if (hasNotifAccess) "Granted" else "Grant Access",
+                        onAction = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
+                    )
+                    if (!hasNotifAccess && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF59E0B).copy(alpha = 0.12f))
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Text("Android 13+ Restricted Setting Tip", fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24), fontSize = 12.sp)
+                                Text("If Notification Access is grayed out, open App Info -> tap ⋮ (top right) -> Allow restricted settings.", fontSize = 11.sp, color = TextGray, modifier = Modifier.padding(vertical = 4.dp))
+                                TextButton(onClick = {
+                                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.parse("package:${context.packageName}")
+                                    })
+                                }) {
+                                    Text("Open App Info", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        OnboardingPermissionCard(
+                            title = "Nearby Devices (Bluetooth)",
+                            subtitle = "Auto-detects your watch model and connection status.",
+                            granted = hasBluetoothPerm,
+                            actionLabel = if (hasBluetoothPerm) "Granted" else "Grant",
+                            onAction = onRequestRuntimePermissions
+                        )
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        OnboardingPermissionCard(
+                            title = "Post Notifications",
+                            subtitle = "Sends formatted turn alerts to your watch.",
+                            granted = hasPostNotifPerm,
+                            actionLabel = if (hasPostNotifPerm) "Granted" else "Grant",
+                            onAction = onRequestRuntimePermissions
+                        )
+                    }
+                    OnboardingPermissionCard(
+                        title = "Background Battery (Optional)",
+                        subtitle = "Helps prevent MIUI/ColorOS/OnePlus from killing detection on long rides.",
+                        granted = isBatteryUnrestricted,
+                        actionLabel = if (isBatteryUnrestricted) "Unrestricted" else "Allow",
+                        onAction = {
+                            try {
+                                context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                    data = Uri.parse("package:${context.packageName}")
+                                })
+                            } catch (_: Exception) {
+                                context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                            }
+                        }
+                    )
+                }
+
+                2 -> {
+                    Text("Final Checklist & Test", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                    Text(
+                        "Configured for ${activeDeviceModel.displayName} (${activeDeviceModel.resolution}).",
+                        fontSize = 13.sp,
+                        color = CyanAccent,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                    )
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = SlateCard)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("COMPANION APP REMINDERS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 1.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "1. Open Gadgetbridge (or Zepp Life / Zepp / Mi Fitness / Huawei Health) and allow notifications for Wrist Navigator.",
+                                fontSize = 12.sp,
+                                color = TextActive,
+                                lineHeight = 17.sp
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = when (activeDeviceModel) {
+                                    WatchDeviceModel.MI_BAND_5, WatchDeviceModel.AMAZFIT_BAND_5 ->
+                                        "2. Optional: Flash MiBand5_Tiles_v7.ft in Gadgetbridge for 96×96 Pixel Tiles, or enable Gadgetbridge Intent API for Auto-Mute."
+                                    WatchDeviceModel.MI_BAND_7 ->
+                                        "2. Do NOT flash .ft files onto Mi Band 7. Use Bold or ASCII over Zepp Life/Gadgetbridge (or see GUIDE.md for the experimental Zepp OS Mini-App)."
+                                    else ->
+                                        "2. Keep your companion app running in the background when riding."
+                                },
+                                fontSize = 12.sp,
+                                color = TextGray,
+                                lineHeight = 17.sp
+                            )
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = SlateCard)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("ARROW STYLE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            SegmentedSelectorRow(
+                                options = availableStyles.map {
+                                    when (it) {
+                                        ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                                        ArrowStyle.ASCII_4_LINE -> "ASCII"
+                                        ArrowStyle.BOLD_BLOCK -> "Bold"
+                                        ArrowStyle.PIXEL_TILES -> "Tiles"
+                                        ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                                    }
+                                },
+                                selectedIndex = availableStyles.indexOf(arrowStyle).coerceAtLeast(0),
+                                onSelected = { idx ->
+                                    val chosen = availableStyles.getOrElse(idx) { ArrowStyle.BOLD_BLOCK }
+                                    arrowStyle = chosen
+                                    ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
+                                }
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            val testNav = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "12 mins", "3.4 km", 150)
+                            NotificationHelper(context).apply {
+                                clear()
+                                sendToBand(testNav, alert = true)
+                            }
+                            testSentMessage = "Test turn sent! Check your watch."
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                    ) {
+                        Icon(Icons.Default.Send, contentDescription = null, tint = Color.Black, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Send Test Alert to Watch", color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+                    if (testSentMessage != null) {
+                        Text(
+                            text = testSentMessage.orEmpty(),
+                            color = SuccessGreen,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(
+                        onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/HELP.md") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Didn't show up? Open Help & FAQ", color = CyanAccent, fontSize = 12.sp)
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+
+    if (showDeviceSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showDeviceSheet = false },
+            sheetState = sheetState,
+            containerColor = SlateBackground,
+            contentColor = TextActive
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text("Select Band / Watch", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                Spacer(modifier = Modifier.height(12.dp))
+                WatchDeviceModel.entries.forEach { model ->
+                    val isSelected = model == selectedDeviceModel
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                            .clickable {
+                                selectedDeviceModel = model
+                                BandConnectionMonitor.saveDeviceModelPreferenceToPrefs(sharedPrefs, model)
+                                showDeviceSheet = false
+                            },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSelected) CyanAccent.copy(alpha = 0.14f) else SlateCard,
+                        border = BorderStroke(1.dp, if (isSelected) CyanAccent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.05f))
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (model == WatchDeviceModel.AUTO) "Auto-Detect (Recommended)" else model.displayName,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) CyanAccent else TextActive,
+                                    fontSize = 14.sp
+                                )
+                                Text(
+                                    text = if (model == WatchDeviceModel.AUTO) "Matches connected Bluetooth watch" else "${model.resolution} • ${model.profile.shortLabel}",
+                                    fontSize = 11.sp,
+                                    color = TextGray
+                                )
+                            }
+                            if (isSelected) {
+                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingPermissionCard(
+    title: String,
+    subtitle: String,
+    granted: Boolean,
+    actionLabel: String,
+    onAction: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SlateCard),
+        border = if (granted) BorderStroke(1.dp, SuccessGreen.copy(alpha = 0.45f)) else null
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text(subtitle, fontSize = 11.sp, color = TextGray, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            if (granted) {
+                Surface(color = SuccessGreen.copy(alpha = 0.16f), shape = RoundedCornerShape(10.dp)) {
+                    Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(actionLabel, color = SuccessGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            } else {
+                FilledTonalButton(onClick = onAction, shape = RoundedCornerShape(10.dp)) {
+                    Text(actionLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }
