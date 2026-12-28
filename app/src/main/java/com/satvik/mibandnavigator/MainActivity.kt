@@ -9,8 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -44,9 +47,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 
-// Core color theme
-val SlateBackground = Color(0xFF0F172A)
-val SlateCard = Color(0xFF1E293B)
+// Core color theme (UI/UX Pro Max OLED-friendly dark slate hierarchy)
+val SlateBackground = Color(0xFF0B1120)
+val SlateCard = Color(0xFF162033)
+val CardBorder = Color.White.copy(alpha = 0.06f)
 val CyanAccent = Color(0xFF22D3EE)
 val TextActive = Color(0xFFF8FAFC)
 val TextGray = Color(0xFF94A3B8)
@@ -59,6 +63,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         requestRuntimePermissions()
         setContent {
             val colorScheme = darkColorScheme(
@@ -180,6 +188,8 @@ fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
     }
 
     Scaffold(
+        containerColor = SlateBackground,
+        contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = { AppNavigationBar(selectedTab) { selectedTab = it } }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
@@ -551,7 +561,7 @@ fun SetupScreen(onRerunOnboarding: () -> Unit = {}) {
     Column(
         modifier = Modifier.fillMaxSize().background(SlateBackground).padding(20.dp).verticalScroll(rememberScrollState())
     ) {
-        Text("Setup Guide", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Text("Setup Guide", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 8.dp, bottom = 6.dp))
         Text("Connect Maps, Waze, OsmAnd or Mappls to your watch.", color = TextGray, fontSize = 14.sp, modifier = Modifier.padding(bottom = 16.dp))
 
         FilledTonalButton(
@@ -887,7 +897,7 @@ fun SettingsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
-        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 24.dp, bottom = 20.dp))
+        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
 
         Text("DISPLAY STYLE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
@@ -1706,7 +1716,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.17.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.17.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1925,7 +1935,7 @@ fun TestNavigationSection() {
 
 @Composable
 fun HeaderSection(isListening: Boolean) {
-    Row(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column {
             Text("Wrist", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
             Text("NAVIGATOR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 2.sp)
@@ -1942,25 +1952,32 @@ fun HeaderSection(isListening: Boolean) {
 
 @Composable
 fun AppNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
-    NavigationBar(containerColor = SlateBackground, tonalElevation = 0.dp) {
-        NavigationBarItem(
-            selected = selectedTab == 0, onClick = { onTabSelected(0) },
-            label = { Text("Navigate", fontSize = 10.sp, fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal) },
-            icon = { Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = Color.Transparent, unselectedIconColor = TextGray, unselectedTextColor = TextGray)
-        )
-        NavigationBarItem(
-            selected = selectedTab == 1, onClick = { onTabSelected(1) },
-            label = { Text("Setup", fontSize = 10.sp, fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal) },
-            icon = { Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = Color.Transparent, unselectedIconColor = TextGray, unselectedTextColor = TextGray)
-        )
-        NavigationBarItem(
-            selected = selectedTab == 2, onClick = { onTabSelected(2) },
-            label = { Text("Settings", fontSize = 10.sp, fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal) },
-            icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = Color.Transparent, unselectedIconColor = TextGray, unselectedTextColor = TextGray)
-        )
+    Column(modifier = Modifier.fillMaxWidth().background(SlateBackground)) {
+        HorizontalDivider(color = CardBorder)
+        NavigationBar(
+            containerColor = SlateBackground,
+            tonalElevation = 0.dp,
+            windowInsets = NavigationBarDefaults.windowInsets
+        ) {
+            NavigationBarItem(
+                selected = selectedTab == 0, onClick = { onTabSelected(0) },
+                label = { Text("Navigate", fontSize = 10.sp, fontWeight = if (selectedTab == 0) FontWeight.SemiBold else FontWeight.Normal) },
+                icon = { Icon(Icons.Default.Navigation, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = CyanAccent.copy(alpha = 0.14f), unselectedIconColor = TextGray, unselectedTextColor = TextGray)
+            )
+            NavigationBarItem(
+                selected = selectedTab == 1, onClick = { onTabSelected(1) },
+                label = { Text("Setup", fontSize = 10.sp, fontWeight = if (selectedTab == 1) FontWeight.SemiBold else FontWeight.Normal) },
+                icon = { Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = CyanAccent.copy(alpha = 0.14f), unselectedIconColor = TextGray, unselectedTextColor = TextGray)
+            )
+            NavigationBarItem(
+                selected = selectedTab == 2, onClick = { onTabSelected(2) },
+                label = { Text("Settings", fontSize = 10.sp, fontWeight = if (selectedTab == 2) FontWeight.SemiBold else FontWeight.Normal) },
+                icon = { Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                colors = NavigationBarItemDefaults.colors(selectedIconColor = CyanAccent, selectedTextColor = CyanAccent, indicatorColor = CyanAccent.copy(alpha = 0.14f), unselectedIconColor = TextGray, unselectedTextColor = TextGray)
+            )
+        }
     }
 }
 
@@ -2030,25 +2047,34 @@ fun OnboardingWizard(
 
     Scaffold(
         containerColor = SlateBackground,
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Step ${step + 1} of 3",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CyanAccent,
-                        letterSpacing = 1.sp
-                    )
+                    Surface(color = CyanAccent.copy(alpha = 0.14f), shape = RoundedCornerShape(8.dp)) {
+                        Text(
+                            text = "STEP ${step + 1} OF 3",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CyanAccent,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                     TextButton(onClick = onFinish) {
                         Text("Skip Onboarding", color = TextGray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 LinearProgressIndicator(
                     progress = { (step + 1) / 3f },
                     modifier = Modifier.fillMaxWidth().height(6.dp),
@@ -2059,54 +2085,63 @@ fun OnboardingWizard(
         },
         bottomBar = {
             Surface(color = SlateBackground, tonalElevation = 4.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (step > 0) {
-                        OutlinedButton(
-                            onClick = { step -= 1 },
-                            shape = RoundedCornerShape(14.dp)
-                        ) {
-                            Text("Back", color = TextActive)
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.width(1.dp))
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (step == 1) {
-                            TextButton(onClick = { step = 2 }) {
-                                Text("Skip", color = TextGray)
+                Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+                    HorizontalDivider(color = CardBorder)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (step > 0) {
+                            OutlinedButton(
+                                onClick = { step -= 1 },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text("Back", color = TextActive)
                             }
+                        } else {
+                            Spacer(modifier = Modifier.width(1.dp))
                         }
-                        Button(
-                            onClick = {
-                                if (step < 2) step += 1 else onFinish()
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
-                        ) {
-                            Text(
-                                text = if (step < 2) "Next" else "Finish & Start",
-                                color = Color.Black,
-                                fontWeight = FontWeight.Bold
-                            )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (step == 1) {
+                                TextButton(onClick = { step = 2 }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text("Skip", color = TextGray)
+                                }
+                            }
+                            Button(
+                                onClick = {
+                                    if (step < 2) step += 1 else onFinish()
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                            ) {
+                                Text(
+                                    text = if (step < 2) "Next" else "Finish & Start",
+                                    color = Color.Black,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            when (step) {
+        AnimatedContent(
+            targetState = step,
+            label = "onboarding_step"
+        ) { currentStep ->
+            Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                when (currentStep) {
                 0 -> {
                     Text("Find Your Watch", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
                     Text(
@@ -2508,6 +2543,7 @@ fun OnboardingWizard(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 
