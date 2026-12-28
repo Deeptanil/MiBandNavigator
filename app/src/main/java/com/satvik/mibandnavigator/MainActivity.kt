@@ -962,62 +962,9 @@ fun SettingsScreen(
     Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
         Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
 
-        Text("DISPLAY STYLE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("WATCH & CONNECTION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-                Text(
-                    availableArrowStyles.joinToString(" • ") {
-                        when (it) {
-                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                            ArrowStyle.ASCII_4_LINE -> "ASCII"
-                            ArrowStyle.BOLD_BLOCK -> "Bold"
-                            ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
-                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
-                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
-                        }
-                    },
-                    fontSize = 12.sp,
-                    color = TextGray
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                SegmentedSelectorRow(
-                    options = availableArrowStyles.map {
-                        when (it) {
-                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                            ArrowStyle.ASCII_4_LINE -> "ASCII"
-                            ArrowStyle.BOLD_BLOCK -> "Bold"
-                            ArrowStyle.PIXEL_TILES -> "Tiles"
-                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
-                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
-                        }
-                    },
-                    selectedIndex = availableArrowStyles.indexOf(arrowStyle).coerceAtLeast(0),
-                    onSelected = { idx ->
-                        val chosen = availableArrowStyles.getOrElse(idx) { ArrowStyle.BOLD_BLOCK }
-                        arrowStyle = chosen
-                        ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
-                        if (chosen == ArrowStyle.ZEPP_MINI_APP && !zeppOsBridgeEnabled) {
-                            zeppOsBridgeEnabled = true
-                            saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, true)
-                        }
-                    }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Show Road Name",
-                    subtitle = "Off replaces road line with a blank line",
-                    checked = showRoadNameEnabled,
-                    onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Show ETA",
-                    subtitle = "Off replaces ETA line with a blank line",
-                    checked = showEtaEnabled,
-                    onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("Band / Watch Model", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(
                     if (selectedDeviceModel == WatchDeviceModel.AUTO) {
@@ -1196,6 +1143,65 @@ fun SettingsScreen(
                         }
                     )
                 }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("DISPLAY & PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text(
+                    availableArrowStyles.joinToString(" • ") {
+                        when (it) {
+                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                            ArrowStyle.ASCII_4_LINE -> "ASCII"
+                            ArrowStyle.BOLD_BLOCK -> "Bold"
+                            ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
+                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
+                        }
+                    },
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                SegmentedSelectorRow(
+                    options = availableArrowStyles.map {
+                        when (it) {
+                            ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                            ArrowStyle.ASCII_4_LINE -> "ASCII"
+                            ArrowStyle.BOLD_BLOCK -> "Bold"
+                            ArrowStyle.PIXEL_TILES -> "Tiles"
+                            ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
+                        }
+                    },
+                    selectedIndex = availableArrowStyles.indexOf(arrowStyle).coerceAtLeast(0),
+                    onSelected = { idx ->
+                        val chosen = availableArrowStyles.getOrElse(idx) { ArrowStyle.BOLD_BLOCK }
+                        arrowStyle = chosen
+                        ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
+                        if (chosen == ArrowStyle.ZEPP_MINI_APP && !zeppOsBridgeEnabled) {
+                            zeppOsBridgeEnabled = true
+                            saveBool(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, true)
+                        }
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show Road Name",
+                    subtitle = "Off replaces road line with a blank line",
+                    checked = showRoadNameEnabled,
+                    onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show ETA",
+                    subtitle = "Off replaces ETA line with a blank line",
+                    checked = showEtaEnabled,
+                    onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
+                )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1211,25 +1217,32 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Text("TRAFFIC SIDE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("NAVIGATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Roundabout Exit Direction", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-                Text("Sets Exit 1 / Exit 3 direction when Maps omits left/right", fontSize = 12.sp, color = TextGray)
+                Text("Driving Side", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text("Sets roundabout Exit 1 / Exit 3 direction when Maps omits left/right", fontSize = 12.sp, color = TextGray)
                 Spacer(modifier = Modifier.height(10.dp))
                 SegmentedSelectorRow(
-                    options = listOf("Left-Hand (IN/UK)", "Right-Hand (US/EU)"),
+                    options = listOf("Left hand drive", "Right hand drive"),
                     selectedIndex = if (rightHandTrafficEnabled) 1 else 0,
                     onSelected = { idx ->
                         rightHandTrafficEnabled = idx == 1
                         saveBool("right_hand_traffic", rightHandTrafficEnabled)
                     }
                 )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Live Distance Updates",
+                    subtitle = "Silent 50m/5s distance refreshes between turns",
+                    checked = liveDistanceEnabled,
+                    onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) }
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Text("ALERTS & BAND", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("VIBRATION & ALERTS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
@@ -1278,58 +1291,63 @@ fun SettingsScreen(
                         checked = autoMuteGadgetbridge,
                         onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                    SettingsToggleRow(
-                        title = "Disable Night Mode on Trip",
-                        subtitle = "Turns off band Night Mode while navigating (Intent API)",
-                        checked = disableNightModeNav,
-                        onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
-                    )
-                    if (disableNightModeNav) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text("Restore Night Mode After Trip", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
-                        Spacer(modifier = Modifier.height(6.dp))
-                        SegmentedSelectorRow(
-                            options = listOf("Scheduled", "Sunset"),
-                            selectedIndex = if (nightModeRestore == GadgetbridgeBridge.NIGHT_MODE_SUNSET) 1 else 0,
-                            onSelected = { idx ->
-                                val mode = if (idx == 1) GadgetbridgeBridge.NIGHT_MODE_SUNSET else GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
-                                nightModeRestore = mode
-                                sharedPrefs.edit().putString("night_mode_restore", mode).apply()
-                            }
-                        )
-                    }
                 }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
-                    title = "Live Distance Updates",
-                    subtitle = "Silent 50m/5s distance refreshes between turns",
-                    checked = liveDistanceEnabled,
-                    onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) }
-                )
-                if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                    SettingsToggleRow(
-                        title = "Keep Display Awake",
-                        subtitle = "Re-send info every 6s so screen stays on",
-                        checked = keepDisplayAwakeEnabled,
-                        onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
-                    )
-                    if (keepDisplayAwakeEnabled) {
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+            }
+        }
+
+        if (activeDeviceModel.supportsHuamiIntents || arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
+            Spacer(modifier = Modifier.height(20.dp))
+            Text("BAND DISPLAY & POWER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
                         SettingsToggleRow(
-                            title = "Only Near Turns (<=300m)",
-                            subtitle = "Saves watch battery on long straight roads",
-                            checked = keepAwakeNearTurnOnly,
-                            onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
+                            title = "Keep Display Awake",
+                            subtitle = "Re-send info every 6s so screen stays on",
+                            checked = keepDisplayAwakeEnabled,
+                            onCheckedChange = { keepDisplayAwakeEnabled = it; saveBool("keep_display_awake_5s", it) }
                         )
+                        if (keepDisplayAwakeEnabled) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+                            SettingsToggleRow(
+                                title = "Only Near Turns (<=300m)",
+                                subtitle = "Saves watch battery on long straight roads",
+                                checked = keepAwakeNearTurnOnly,
+                                onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
+                            )
+                        }
+                    }
+                    if (activeDeviceModel.supportsHuamiIntents) {
+                        if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                        }
+                        SettingsToggleRow(
+                            title = "Disable Night Mode on Trip",
+                            subtitle = "Turns off band Night Mode while navigating (Intent API)",
+                            checked = disableNightModeNav,
+                            onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
+                        )
+                        if (disableNightModeNav) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text("Restore Night Mode After Trip", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            SegmentedSelectorRow(
+                                options = listOf("Scheduled", "Sunset"),
+                                selectedIndex = if (nightModeRestore == GadgetbridgeBridge.NIGHT_MODE_SUNSET) 1 else 0,
+                                onSelected = { idx ->
+                                    val mode = if (idx == 1) GadgetbridgeBridge.NIGHT_MODE_SUNSET else GadgetbridgeBridge.NIGHT_MODE_SCHEDULED
+                                    nightModeRestore = mode
+                                    sharedPrefs.edit().putString("night_mode_restore", mode).apply()
+                                }
+                            )
+                        }
                     }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Text("APP UPDATES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("APP & BACKUP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -1395,13 +1413,8 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-        Text("BACKUP & RESTORE", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
-            Column(modifier = Modifier.padding(16.dp)) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Text("Settings Backup", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text("Export or restore your watch profile, arrow style, and alert settings as JSON.", fontSize = 12.sp, color = TextGray)
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
