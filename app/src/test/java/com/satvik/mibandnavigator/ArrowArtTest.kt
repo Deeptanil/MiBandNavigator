@@ -283,4 +283,18 @@ class ArrowArtTest {
             ArrowArt.resolveCompatibleStyle(ArrowStyle.PIXEL_TILES, WatchDeviceModel.MI_BAND_3, zeppBridgeEnabled = false)
         )
     }
+
+    @Test
+    fun replacesIdeographicSpaceWithAsciiSpacesForNonCjkWatches() {
+        val redmiMsg = ArrowArt.formatNotification(
+            NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, eta = "12 mins", distanceMeters = 150),
+            style = ArrowStyle.ASCII_4_LINE,
+            showRoadName = true,
+            showEta = true,
+            profile = WatchDeviceModel.REDMI_XIAOMI_WATCH.profile,
+            useIdeographicSpace = WatchDeviceModel.REDMI_XIAOMI_WATCH.supportsIdeographicSpace
+        )
+        assertFalse(redmiMsg.body.contains('\u3000'))
+        assertTrue(redmiMsg.body.contains("  "))
+    }
 }

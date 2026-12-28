@@ -142,7 +142,8 @@ object ArrowArt {
         nowMinutesOfDay: Int? = currentMinutesOfDay(),
         showRoadName: Boolean = true,
         showEta: Boolean = true,
-        profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5
+        profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5,
+        useIdeographicSpace: Boolean = true
     ): BandMessage {
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
@@ -167,7 +168,7 @@ object ArrowArt {
         }
         val road = truncateRoadName(navData.roadName, maxLength = profile.maxRoadLength)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
-        val blankLine = if (effectiveStyle == ArrowStyle.BOLD_BLOCK) FULL_WIDTH_SPACE.toString() else " "
+        val blankLine = if (effectiveStyle == ArrowStyle.BOLD_BLOCK && useIdeographicSpace) FULL_WIDTH_SPACE.toString() else " "
 
         val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
@@ -215,6 +216,7 @@ object ArrowArt {
         val rawBody = "\n" + bodyParts.joinToString("\n")
         val maxBodyLines = (profile.maxTotalLines - 1).coerceAtLeast(1)
         val cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
+            .let { if (useIdeographicSpace) it else it.replace(FULL_WIDTH_SPACE.toString(), "  ") }
 
         return BandMessage(
             title = actionLine,

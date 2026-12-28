@@ -47,7 +47,8 @@ class NotificationHelper(private val context: Context) {
             style = style,
             showRoadName = showRoadName,
             showEta = showEta,
-            profile = profile
+            profile = profile,
+            useIdeographicSpace = deviceModel.supportsIdeographicSpace
         )
 
         val notification = NotificationCompat.Builder(context, channelId)
