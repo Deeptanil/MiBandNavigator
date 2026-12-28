@@ -327,4 +327,37 @@ class ArrowArtTest {
         )
         assertFalse(pineTimeMsg.body.startsWith("\n"))
     }
+
+    @Test
+    fun imageNotificationModeOnlyShownOnImageCapableWatchesAndNeverMiBand5() {
+        assertTrue(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.HUAWEI_WATCH_FIT_2, false)
+        )
+        assertTrue(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.REDMI_XIAOMI_WATCH, false)
+        )
+        assertFalse(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.MI_BAND_5, false)
+        )
+        assertFalse(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.MI_BAND_7, true)
+        )
+        assertFalse(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.PEBBLE_WATCH, false)
+        )
+        assertFalse(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.PINETIME_WATCH, false)
+        )
+        assertFalse(
+            ArrowStyle.IMAGE_NOTIFICATION in ArrowArt.availableStylesForDevice(WatchDeviceModel.BANGLE_JS, false)
+        )
+        assertTrue(
+            ArrowStyle.IMAGE_NOTIFICATION !=
+                ArrowArt.resolveCompatibleStyle(ArrowStyle.IMAGE_NOTIFICATION, WatchDeviceModel.MI_BAND_5, false)
+        )
+        assertFalse(WatchDeviceModel.MI_BAND_5.supportsImageNotifications)
+        assertFalse(WatchDeviceModel.MI_BAND_5.supportsGbNavigationIntent)
+        assertTrue(WatchDeviceModel.BANGLE_JS.supportsGbNavigationIntent)
+        assertTrue(WatchDeviceModel.PINETIME_WATCH.supportsGbNavigationIntent)
+    }
 }

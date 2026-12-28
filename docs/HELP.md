@@ -101,6 +101,10 @@ When **Auto-Mute Band (Gadgetbridge)** is ON:
 ### My watch isn't listed — can I still use it?
 - Yes! In **Settings → Band / Watch Model**, select **Other Watch (Skip BT Check)** and make sure your watch's companion app (or Gadgetbridge) forwards **Wrist Navigator** notifications.
 
+### Why are Wrist Navigator notifications in Android's Silent / Minimized section?
+- Wrist Navigator intentionally posts on a **Silent / Minimized** (`IMPORTANCE_MIN`) channel so your phone's status bar and lock screen aren't cluttered while riding.
+- Companion apps like Gadgetbridge still receive and forward them normally — just make sure **Ignore min-priority notifications** is turned **OFF** in Gadgetbridge's notification settings if alerts stop appearing on your watch.
+
 ### My patched Google Maps isn't detected
 - MiBand Navigator detects `com.google.android.apps.maps`, any `.apps.maps` suffix variant, Waze, OsmAnd, Organic Maps, Mappls/MapmyIndia, HERE WeGo, Sygic, TomTom, Magic Earth, and any app posting `CATEGORY_NAVIGATION` ongoing notifications.
 - Make sure **Notification Access** is granted and **Battery Optimization** is set to **Unrestricted** for both MiBand Navigator and Gadgetbridge.

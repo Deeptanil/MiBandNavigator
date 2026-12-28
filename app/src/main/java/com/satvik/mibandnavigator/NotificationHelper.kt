@@ -9,10 +9,12 @@ import androidx.core.app.NotificationCompat
 class NotificationHelper(private val context: Context) {
 
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    private val channelId = "nav_channel"
+    private val channelId = "nav_channel_silent"
     private val notificationId = 1001
 
-    private val sharedPrefs = context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+    private val sharedPrefs = context.getSystemService(Context.NOTIFICATION_SERVICE).let {
+        context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE)
+    }
 
     init {
         createChannel()
@@ -20,11 +22,18 @@ class NotificationHelper(private val context: Context) {
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationManager.deleteNotificationChannel("nav_channel")
             val channel = NotificationChannel(
                 channelId,
-                "Watch Alerts",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply { description = "Sends turn-by-turn alerts to your connected watch" }
+                "Watch Alerts (Silent)",
+                NotificationManager.IMPORTANCE_MIN
+            ).apply {
+                description = "Silent minimized turn-by-turn alerts forwarded to your watch"
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
+                setShowBadge(false)
+            }
             notificationManager.createNotificationChannel(channel)
         }
     }
@@ -54,18 +63,28 @@ class NotificationHelper(private val context: Context) {
             maxPayloadBytes = deviceModel.maxPayloadBytes
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
             .setContentTitle(message.title)
             .setContentText(message.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message.body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setOnlyAlertOnce(!alert)
-            .setSilent(!alert)
-            .build()
+            .setSilent(true)
 
-        notificationManager.notify(notificationId, notification)
+        if (style == ArrowStyle.IMAGE_NOTIFICATION && deviceModel.supportsImageNotifications) {
+            val bitmap = ArrowBitmapRenderer.renderNavBitmap(navData)
+            builder.setStyle(
+                NotificationCompat.BigPictureStyle()
+                    .bigPicture(bitmap)
+                    .setBigContentTitle(message.title)
+                    .setSummaryText(navData.distance.ifBlank { message.title })
+            )
+        } else {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(message.body))
+        }
+
+        notificationManager.notify(notificationId, builder.build())
     }
 
     fun clear() {

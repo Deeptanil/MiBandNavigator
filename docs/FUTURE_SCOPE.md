@@ -14,9 +14,9 @@ This document outlines how **pixel-art ("Tiles")** or **native vector/bitmap arr
 | **Mi Band 6** | Yes | Needs a verified Band 6 `.ft` base + 4×4 or 5×5 tile mapping (`152×486` fits cleanly). | **Medium–High** |
 | **Mi Band 7** *(on Zepp App)* & **Amazfit Zepp OS** | No (Zepp OS) | Native **Zepp OS Mini-App** (`zepp-os-app/`, already prototyped) + direct Gadgetbridge BLE bridge in future. | **High** *(if on Zepp App)* / **Medium** *(Gadgetbridge BLE)* |
 | **Pebble (`Time / Round / 2 / Time 2`)** | No | **Prototyped (`pebble-app/`, Untested):** Pebble C + PebbleKit JS watchapp drawing crisp vector arrows via `127.0.0.1:47892`. | **Done (Untested)** |
-| **Bangle.js** | No | Open-source JS handler listening to Gadgetbridge `GB()` events and drawing full-color canvas arrows. | **High** |
+| **Bangle.js** | No | **Prototyped (`bangle-app/`, Untested):** Espruino JS receiver listening to Gadgetbridge `GB({t:"nav"})` events and drawing full-color vector arrows. | **Done (Untested)** |
 | **PineTime (`InfiniTime`)** | No | Custom BLE navigation service / firmware PR in InfiniTime rendering bitmap arrows. | **Medium–High** |
-| **Huawei Watch Fit 2 / Band / GT & Honor** | No (HarmonyOS) | HarmonyOS Lite Wearable app using **Huawei Wear Engine SDK** (requires Huawei Developer account & AppGallery). | **Low–Medium** |
+| **Huawei Watch Fit 2 / Band / GT & Honor** | No (HarmonyOS) | **Prototyped (`Image` mode, Untested):** `BigPictureStyle` `256×256` vector bitmap notifications + HarmonyOS Lite Wearable app via Huawei Wear Engine SDK. | **Medium (Image Untested)** |
 | **Mi Band 8 / 9 / Pro & Redmi Watch** | No (Protobuf/Vela) | Locked firmware/protocol; only possible if Xiaomi opens third-party Vela watch-app sideloading or via risky firmware resource mods. | **Low** |
 | **Fossil Hybrid HR** | No | E-ink notification-only on stock firmware (custom bitmap alerts only via modded firmware/Gadgetbridge). | **Low** |
 | **Mi Band 3 & Amazfit Neo** | No | `128×80` monochrome / segment LCD hardware cannot render multi-tile graphics (`1-Line` is the hardware limit). | **Not Possible** |

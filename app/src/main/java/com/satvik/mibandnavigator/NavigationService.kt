@@ -85,6 +85,7 @@ class NavigationService : NotificationListenerService() {
                 notifier.clear()
                 notifier.sendToBand(testData, alert = true)
                 pushToZeppBridgeIfEnabled(sharedPrefs, testData, alert = true, alertCount = 1)
+                pushToGadgetbridgeNavIfSupported(testData)
             } catch (e: IllegalArgumentException) {
                 Log.e(tag, "Error parsing test direction", e)
             }
@@ -295,6 +296,7 @@ class NavigationService : NotificationListenerService() {
         }
 
         pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = decision.shouldAlert, alertCount = decision.alertCount)
+        pushToGadgetbridgeNavIfSupported(cleanData)
 
         val mac = mutedBandAddress
         if (decision.shouldAlert && mac != null) {
@@ -408,6 +410,17 @@ class NavigationService : NotificationListenerService() {
     private fun stopZeppBridge() {
         zeppLocalNavServer?.stop()
         zeppLocalNavServer = null
+    }
+
+    private fun pushToGadgetbridgeNavIfSupported(navData: NavData) {
+        val deviceModel = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs)
+        if (!deviceModel.supportsGbNavigationIntent) return
+        GadgetbridgeBridge.sendNavigationInfo(
+            context = this,
+            navData = navData,
+            showRoadName = sharedPrefs.getBoolean("show_road_name", false),
+            showEta = sharedPrefs.getBoolean("show_eta", false)
+        )
     }
 
     companion object {

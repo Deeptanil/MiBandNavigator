@@ -1,0 +1,11 @@
+{
+  "id": "wristnav",
+  "name": "Wrist Navigator",
+  "version": "1.0.0",
+  "description": "Turn-by-turn vector navigation receiver for Wrist Navigator via Gadgetbridge (Untested)",
+  "type": "app",
+  "supports": ["BANGLEJS", "BANGLEJS2"],
+  "storage": [
+    {"name": "wristnav.app.js", "url": "wristnav.app.js"}
+  ]
+}

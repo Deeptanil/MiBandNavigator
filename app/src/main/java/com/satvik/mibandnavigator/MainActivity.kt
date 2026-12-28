@@ -911,6 +911,7 @@ fun SettingsScreen(
                             ArrowStyle.BOLD_BLOCK -> "Bold"
                             ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
                             ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                         }
                     },
                     fontSize = 12.sp,
@@ -925,6 +926,7 @@ fun SettingsScreen(
                             ArrowStyle.BOLD_BLOCK -> "Bold"
                             ArrowStyle.PIXEL_TILES -> "Tiles"
                             ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                            ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                         }
                     },
                     selectedIndex = availableArrowStyles.indexOf(arrowStyle).coerceAtLeast(0),
@@ -1326,6 +1328,7 @@ fun WatchDisplaySimulator(
         style == ArrowStyle.ZEPP_MINI_APP && deviceModel.supportsZeppOs && zeppBridgeEnabled -> ArrowStyle.ZEPP_MINI_APP
         style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
         style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+        style == ArrowStyle.IMAGE_NOTIFICATION && !deviceModel.supportsImageNotifications -> ArrowStyle.ASCII_4_LINE
         else -> style
     }
     val message = remember(navData, style, showRoadName, showEta, deviceModel, profile) {
@@ -1448,7 +1451,7 @@ fun WatchDisplaySimulator(
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        if (effectiveStyle == ArrowStyle.PIXEL_TILES) {
+                        if (effectiveStyle == ArrowStyle.PIXEL_TILES || effectiveStyle == ArrowStyle.IMAGE_NOTIFICATION) {
                             if (message.title.isNotBlank()) {
                                 Text(
                                     text = "${message.title}:",
@@ -1536,6 +1539,7 @@ fun WatchDisplaySimulator(
                     ArrowStyle.BOLD_BLOCK -> "Bold"
                     ArrowStyle.PIXEL_TILES -> "Tiles"
                     ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                    ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                 }
             }",
             fontSize = 11.sp,
@@ -1725,7 +1729,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.18.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.19.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -1864,6 +1868,7 @@ fun TestNavigationSection() {
                         ArrowStyle.BOLD_BLOCK -> "Bold Block"
                         ArrowStyle.PIXEL_TILES -> "Pixel Tiles"
                         ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                        ArrowStyle.IMAGE_NOTIFICATION -> "Image Alert"
                     },
                     color = CyanAccent,
                     fontWeight = FontWeight.Bold,
@@ -2503,6 +2508,7 @@ fun OnboardingWizard(
                                         ArrowStyle.BOLD_BLOCK -> "Bold"
                                         ArrowStyle.PIXEL_TILES -> "Tiles"
                                         ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                                        ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                                     }
                                 },
                                 selectedIndex = availableStyles.indexOf(arrowStyle).coerceAtLeast(0),

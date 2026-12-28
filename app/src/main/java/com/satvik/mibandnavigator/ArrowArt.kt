@@ -8,7 +8,8 @@ enum class ArrowStyle {
     COMPACT_1_LINE,
     BOLD_BLOCK,
     PIXEL_TILES,
-    ZEPP_MINI_APP
+    ZEPP_MINI_APP,
+    IMAGE_NOTIFICATION
 }
 
 data class BandMessage(
@@ -41,6 +42,7 @@ object ArrowArt {
         prefs.getBoolean("compact_mode", false) -> ArrowStyle.COMPACT_1_LINE
         prefs.getBoolean("zepp_mini_app_arrows", false) -> ArrowStyle.ZEPP_MINI_APP
         prefs.getBoolean("pixel_tile_arrows", false) -> ArrowStyle.PIXEL_TILES
+        prefs.getBoolean("image_notif_arrows", false) -> ArrowStyle.IMAGE_NOTIFICATION
         prefs.getBoolean("bold_block_arrows", false) -> ArrowStyle.BOLD_BLOCK
         else -> ArrowStyle.ASCII_4_LINE
     }
@@ -50,6 +52,7 @@ object ArrowArt {
             .putBoolean("compact_mode", style == ArrowStyle.COMPACT_1_LINE)
             .putBoolean("zepp_mini_app_arrows", style == ArrowStyle.ZEPP_MINI_APP)
             .putBoolean("pixel_tile_arrows", style == ArrowStyle.PIXEL_TILES)
+            .putBoolean("image_notif_arrows", style == ArrowStyle.IMAGE_NOTIFICATION)
             .putBoolean("bold_block_arrows", style == ArrowStyle.BOLD_BLOCK)
             .apply()
     }
@@ -72,6 +75,9 @@ object ArrowArt {
             }
             if (deviceModel.supportsZeppOs && zeppBridgeEnabled) {
                 add(ArrowStyle.ZEPP_MINI_APP)
+            }
+            if (deviceModel.supportsImageNotifications) {
+                add(ArrowStyle.IMAGE_NOTIFICATION)
             }
         }
     }
@@ -100,11 +106,12 @@ object ArrowArt {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
             style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
             style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+            style == ArrowStyle.IMAGE_NOTIFICATION -> ArrowStyle.ASCII_4_LINE
             else -> style
         }
         val lines = when (effectiveStyle) {
             ArrowStyle.COMPACT_1_LINE -> listOf(renderCompactLine(direction, exitNumber))
-            ArrowStyle.ASCII_4_LINE -> renderScaledAsciiLines(direction, exitNumber, profile)
+            ArrowStyle.ASCII_4_LINE, ArrowStyle.IMAGE_NOTIFICATION -> renderScaledAsciiLines(direction, exitNumber, profile)
             ArrowStyle.BOLD_BLOCK, ArrowStyle.ZEPP_MINI_APP -> renderScaledBoldLines(direction, exitNumber, profile)
             ArrowStyle.PIXEL_TILES -> renderPixelTileLines(direction)
         }
@@ -154,6 +161,7 @@ object ArrowArt {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
             style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
             style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
+            style == ArrowStyle.IMAGE_NOTIFICATION -> ArrowStyle.ASCII_4_LINE
             else -> style
         }
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)

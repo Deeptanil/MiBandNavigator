@@ -90,7 +90,9 @@ enum class WatchDeviceModel(
     val supportsHuamiIntents: Boolean,
     val supportsIdeographicSpace: Boolean,
     val supportsBoldBlocks: Boolean,
-    val maxPayloadBytes: Int?
+    val maxPayloadBytes: Int?,
+    val supportsImageNotifications: Boolean = false,
+    val supportsGbNavigationIntent: Boolean = false
 ) {
     AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true, true, null),
     MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true, true, null),
@@ -102,16 +104,16 @@ enum class WatchDeviceModel(
     MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9 / 10+", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false, true, null),
     BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false, false, true, null),
     AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false, true, true, null),
-    HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false, true, null),
-    HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null),
-    HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null),
-    REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false, false, false, null),
+    HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true),
+    HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true),
+    HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null, supportsImageNotifications = true),
+    REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false, false, false, null, supportsImageNotifications = true),
     PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, true, false, false, false, null),
     PEBBLE_ROUND("PEBBLE_ROUND", "Pebble Time Round", "180×180", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, true, false, false, false, null),
     PEBBLE_TIME_2("PEBBLE_TIME_2", "Pebble Time 2", "200×228", BandDisplayProfile.MEDIUM_6, 168, 196, 26, false, true, false, false, false, null),
-    PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.COMPACT_4_5, 168, 190, 28, false, false, false, false, false, 96),
-    BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false, false, false, null),
-    FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false, false, false, null),
+    PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.COMPACT_4_5, 168, 190, 28, false, false, false, false, false, 96, supportsGbNavigationIntent = true),
+    BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false, false, false, null, supportsGbNavigationIntent = true),
+    FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false, false, false, null, supportsGbNavigationIntent = true),
     MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true, false, false, 80),
     GENERIC_WATCH("GENERIC_WATCH", "Other Watch (Skip BT Check)", "Universal", BandDisplayProfile.COMPACT_4_5, 148, 260, 32, false, false, false, false, true, null)
 }

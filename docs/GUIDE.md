@@ -141,20 +141,20 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 
 #### Huawei Watch Fit 2
 - **Tier: Good (Untested)** — `336×480` AMOLED (HarmonyOS).
-- Works via **Gadgetbridge** ("Mostly supported") or **Huawei Health** notification mirroring with the scaled **6-line** `Bold` / `ASCII` layout.
+- Works via **Gadgetbridge** ("Mostly supported") or **Huawei Health** notification mirroring with the scaled **6-line** `Bold` / `ASCII` layout, **Image** (`BigPictureStyle` vector arrow, untested), and Gadgetbridge native `NAVIGATION_INFO` broadcast (untested).
 - No `.ft` Pixel Tiles and no Huami Auto-Mute / Night Mode (those toggles are automatically hidden in Settings).
 
 #### Huawei Band / Watch GT
 - **Tier: Good (Untested)** — Huawei Band 6/7/8/9 & Watch GT series (HarmonyOS).
-- Works via **Gadgetbridge** or **Huawei Health** notification mirroring with the scaled **5-line** `Bold` / `ASCII` layout. Huami-only Auto-Mute / Night Mode settings are automatically hidden.
+- Works via **Gadgetbridge** or **Huawei Health** notification mirroring with the scaled **5-line** `Bold` / `ASCII` layout, **Image** (`BigPictureStyle`, untested), and Gadgetbridge native `NAVIGATION_INFO` broadcast (untested). Huami-only Auto-Mute / Night Mode settings are automatically hidden.
 
 #### Honor Band / Watch
 - **Tier: Good (Untested)** — Honor Band 5/6/7/9, Honor Watch ES / GS / MagicWatch.
-- Uses the **5-line** `Bold` / `ASCII` layout via Gadgetbridge or Honor Health notifications.
+- Uses the **5-line** `Bold` / `ASCII` layout or **Image** (`BigPictureStyle`, untested) via Gadgetbridge or Honor Health notifications.
 
 #### Redmi / Xiaomi Watch
 - **Tier: Good (Untested)** — Redmi Watch 2/3/4, Redmi Smart Band 2/Pro, Xiaomi Watch S1/S3, Poco Watch.
-- Uses the **6-line** `Bold` / `ASCII` layout via Mi Fitness or Gadgetbridge Protobuf notifications.
+- Uses the **6-line** `ASCII` layout or **Image** (`BigPictureStyle`, untested) via Mi Fitness or Gadgetbridge Protobuf notifications.
 
 #### Pebble (Time / 2)
 - **Tier: Good (Untested)** — Supports **Pebble Classic / Steel / Time / Time Steel / Pebble 2** (`144×168`), **Pebble Time Round** (`180×180` circular), and **Pebble Time 2** (`200×228`).
@@ -167,7 +167,7 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 
 #### Bangle.js
 - **Tier: Good (Untested)** — `176×176` open-source JS smartwatch via Gadgetbridge.
-- Uses the **4-line** `Bold` / `ASCII` layout.
+- Uses the **4-line** `ASCII` layout, Gadgetbridge native `NAVIGATION_INFO` broadcast, and includes a prototype Espruino watch receiver in [`bangle-app/`](../bangle-app/README.md) (untested).
 
 #### Fossil Hybrid HR
 - **Tier: Good (Untested)** — `240×240` monochrome e-ink hybrid watch via Gadgetbridge.
