@@ -48,7 +48,10 @@ class NotificationHelper(private val context: Context) {
             showRoadName = showRoadName,
             showEta = showEta,
             profile = profile,
-            useIdeographicSpace = deviceModel.supportsIdeographicSpace
+            useIdeographicSpace = deviceModel.supportsIdeographicSpace,
+            leadingNewline = deviceModel.supportsHuamiIntents,
+            padHiddenLines = deviceModel.supportsHuamiIntents,
+            maxPayloadBytes = deviceModel.maxPayloadBytes
         )
 
         val notification = NotificationCompat.Builder(context, channelId)

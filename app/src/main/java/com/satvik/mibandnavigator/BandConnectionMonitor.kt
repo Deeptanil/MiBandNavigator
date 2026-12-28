@@ -88,31 +88,32 @@ enum class WatchDeviceModel(
     val hasTouchButton: Boolean,
     val supportsZeppOs: Boolean,
     val supportsHuamiIntents: Boolean,
-    val supportsIdeographicSpace: Boolean
+    val supportsIdeographicSpace: Boolean,
+    val supportsBoldBlocks: Boolean,
+    val maxPayloadBytes: Int?
 ) {
-    AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true),
-    MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true),
-    AMAZFIT_BAND_5("AMAZFIT_BAND_5", "Amazfit Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true),
-    MI_BAND_4("MI_BAND_4", "Mi Band 4", "120×240", BandDisplayProfile.COMPACT_4_5, 120, 250, 26, true, false, true, true),
-    MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false, true, true),
-    MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true, true, true),
-    AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true, false, true),
-    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9 / 10+", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false),
-    BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false, false),
-    AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false, true),
-    HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false),
-    HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false),
-    HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false),
-    REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false, false),
-    PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, true, false, false),
-    PEBBLE_ROUND("PEBBLE_ROUND", "Pebble Time Round", "180×180", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, true, false, false),
-    PEBBLE_TIME_2("PEBBLE_TIME_2", "Pebble Time 2", "200×228", BandDisplayProfile.MEDIUM_6, 168, 196, 26, false, true, false, false),
-    PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.MEDIUM_6, 168, 190, 28, false, false, false, false),
-    BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false, false),
-    FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false, false),
-    AMAZFIT_NEO("AMAZFIT_NEO", "Amazfit Neo", "128×80", BandDisplayProfile.TINY_3, 136, 168, 24, false, false, true, false),
-    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true, false),
-    GENERIC_WATCH("GENERIC_WATCH", "Other Watch (Skip BT Check)", "Universal", BandDisplayProfile.COMPACT_4_5, 148, 260, 32, false, false, false, false)
+    AUTO("AUTO", "Auto-Detect", "Bluetooth", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true, true, null),
+    MI_BAND_5("MI_BAND_5", "Mi Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true, true, null),
+    AMAZFIT_BAND_5("AMAZFIT_BAND_5", "Amazfit Band 5", "126×294", BandDisplayProfile.COMPACT_4_5, 126, 294, 42, true, false, true, true, true, null),
+    MI_BAND_4("MI_BAND_4", "Mi Band 4", "120×240", BandDisplayProfile.COMPACT_4_5, 120, 250, 26, true, false, true, true, true, null),
+    MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false, true, true, true, null),
+    MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true, true, true, true, null),
+    AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true, false, true, true, null),
+    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9 / 10+", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false, true, null),
+    BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false, false, true, null),
+    AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false, true, true, null),
+    HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false, true, null),
+    HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null),
+    HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null),
+    REDMI_XIAOMI_WATCH("REDMI_XIAOMI_WATCH", "Redmi / Xiaomi Watch", "320×380", BandDisplayProfile.WIDE_7_8_9, 188, 240, 36, false, false, false, false, false, null),
+    PEBBLE_WATCH("PEBBLE_WATCH", "Pebble (Time / 2)", "144×168", BandDisplayProfile.COMPACT_4_5, 152, 196, 24, false, true, false, false, false, null),
+    PEBBLE_ROUND("PEBBLE_ROUND", "Pebble Time Round", "180×180", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, true, false, false, false, null),
+    PEBBLE_TIME_2("PEBBLE_TIME_2", "Pebble Time 2", "200×228", BandDisplayProfile.MEDIUM_6, 168, 196, 26, false, true, false, false, false, null),
+    PINETIME_WATCH("PINETIME_WATCH", "PineTime (InfiniTime)", "240×240", BandDisplayProfile.COMPACT_4_5, 168, 190, 28, false, false, false, false, false, 96),
+    BANGLE_JS("BANGLE_JS", "Bangle.js", "176×176", BandDisplayProfile.COMPACT_4_5, 160, 190, 28, false, false, false, false, false, null),
+    FOSSIL_HYBRID("FOSSIL_HYBRID", "Fossil Hybrid HR", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 196, 88, false, false, false, false, false, null),
+    MI_BAND_3("MI_BAND_3", "Mi Band 3", "128×80", BandDisplayProfile.TINY_3, 128, 168, 28, true, false, true, false, false, 80),
+    GENERIC_WATCH("GENERIC_WATCH", "Other Watch (Skip BT Check)", "Universal", BandDisplayProfile.COMPACT_4_5, 148, 260, 32, false, false, false, false, true, null)
 }
 
 enum class BandProfilePreference(val prefValue: String, val label: String) {
@@ -323,7 +324,6 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("pinetime") || normalized.contains("infinitime") -> WatchDeviceModel.PINETIME_WATCH
                 normalized.contains("bangle") -> WatchDeviceModel.BANGLE_JS
                 normalized.contains("fossil") -> WatchDeviceModel.FOSSIL_HYBRID
-                normalized.contains("amazfit") && normalized.contains("neo") -> WatchDeviceModel.AMAZFIT_NEO
                 normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
                 normalized.contains("amazfit") && normalized.contains("band 7") -> WatchDeviceModel.AMAZFIT_BAND_7
                 normalized.contains("amazfit") && normalized.contains("band 5") -> WatchDeviceModel.AMAZFIT_BAND_5
@@ -380,6 +380,8 @@ class BandConnectionMonitor(context: Context) {
             return when {
                 Regex("\\bmi\\s*(smart\\s*)?band\\s*(1|1s|2)\\b").containsMatchIn(normalized) ->
                     "No text notification display on Mi Band 1 / 1S / 2."
+                normalized.contains("amazfit") && normalized.contains("neo") ->
+                    "Amazfit Neo uses a segmented LCD that only shows icons/beeps and cannot display text."
                 Regex("\\bredmi\\s*(smart\\s*)?band\\s*(1|pro)?\\b").containsMatchIn(normalized) &&
                     !normalized.contains("band 2") ->
                     "Redmi Band 1 uses a closed protocol without notification formatting support."
@@ -437,8 +439,7 @@ class BandConnectionMonitor(context: Context) {
                         normalized.contains("t rex") ||
                         normalized.contains("balance") ||
                         normalized.contains("active") ||
-                        normalized.contains("cheetah") ||
-                        normalized.contains("neo")
+                        normalized.contains("cheetah")
                     ))
         }
     }

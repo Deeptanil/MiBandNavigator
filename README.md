@@ -5,7 +5,7 @@
 **Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation for smart bands & watches (Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime & more)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/Deeptanil/WristNavigator)
-[![Release](https://img.shields.io/badge/Release-v1.18.0-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
+[![Release](https://img.shields.io/badge/Release-v1.18.1-success?style=flat)](https://github.com/Deeptanil/WristNavigator/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat&logo=kotlin&logoColor=white)](https://github.com/Deeptanil/WristNavigator)
 
 *Personal fork of [satvikpandurangi/MiBandNavigator](https://github.com/satvikpandurangi/MiBandNavigator) (`com.deeptanil.mibandnavigator`).*
@@ -92,7 +92,7 @@ See:
 | **Full** *(tested)* | **Mi Band 5** | `1-Line`, `ASCII`, `Bold`, **4×4 Pixel Tiles** | Auto-Mute, Tiered Vibration, Night Mode |
 | **High** | **Amazfit Band 5**, **Mi Band 6**, **Mi Band 4** | `1-Line`, scaled `4–5 Line` `ASCII` / `Bold` *(untested `.ft` in `fonts/`)* | Auto-Mute, Tiered Vibration, Night Mode |
 | **Good** | **Mi Band 7 / 8 / 9 / 10+ / Pro**, **Amazfit Band 7 / GTS / GTR / Bip**, **Huawei Watch Fit 2 / Band / GT**, **Honor Band / Watch**, **Redmi / Xiaomi Watch**, **Pebble (Classic/Time/Round/2/T2)**, **PineTime**, **Bangle.js**, **Fossil Hybrid** | `1-Line`, auto-scaled `4–6 Line` `ASCII` / `Bold` | **Zepp OS & Pebble Watch Apps** *(untested)*; Huami-only Auto-Mute hidden |
-| **Basic** | **Mi Band 3**, **Amazfit Neo** | `1-Line` only | Huami Auto-Mute (Mi Band 3 / Neo) |
+| **Basic** | **Mi Band 3** | `1-Line` only | Huami Auto-Mute |
 | **Universal** | **Other Watches** *(Skip BT Check)* | `1-Line`, `ASCII`, `Bold` | Works with any notification-capable watch |
 
 > **Not Compatible / Not Needed:** **Mi Band 1/1S/2** (no text display), **Redmi Band 1** (closed protocol), and **Wear OS / Apple Watch / Galaxy Watch 4+ / Garmin** (already have native Google Maps).  

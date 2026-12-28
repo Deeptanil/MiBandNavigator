@@ -703,7 +703,6 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("PineTime", "GOOD", "5-Line • Gadgetbridge", "pinetime-infinitime"),
         CompatibleDeviceItem("Bangle.js", "GOOD", "4-Line • Gadgetbridge", "banglejs"),
         CompatibleDeviceItem("Fossil Hybrid", "GOOD", "4-Line • Monochrome", "fossil-hybrid-hr"),
-        CompatibleDeviceItem("Amazfit Neo", "BASIC", "1-Line Only", "amazfit-neo"),
         CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3"),
         CompatibleDeviceItem("Other Watches", "GOOD", "Universal • Skip BT Check", "other-watches-universal")
     )
@@ -1329,11 +1328,20 @@ fun WatchDisplaySimulator(
         style == ArrowStyle.PIXEL_TILES && !profile.supportsPixelTiles -> ArrowStyle.BOLD_BLOCK
         else -> style
     }
-    val message = remember(navData, style, showRoadName, showEta, profile) {
-        ArrowArt.formatNotification(navData, style = style, showRoadName = showRoadName, showEta = showEta, profile = profile)
+    val message = remember(navData, style, showRoadName, showEta, deviceModel, profile) {
+        ArrowArt.formatNotification(
+            navData = navData,
+            style = style,
+            showRoadName = showRoadName,
+            showEta = showEta,
+            profile = profile,
+            useIdeographicSpace = deviceModel.supportsIdeographicSpace,
+            leadingNewline = deviceModel.supportsHuamiIntents,
+            padHiddenLines = deviceModel.supportsHuamiIntents,
+            maxPayloadBytes = deviceModel.maxPayloadBytes
+        )
     }
     val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
-        deviceModel == WatchDeviceModel.AMAZFIT_NEO ||
         deviceModel == WatchDeviceModel.FOSSIL_HYBRID
     val cornerRadius = deviceModel.cornerRadiusDp.dp
 
@@ -1717,7 +1725,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.18.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.18.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

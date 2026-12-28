@@ -94,9 +94,8 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 | **Good** | **Pebble (Time / Round / 2 / Time 2)** | 144×168 / 180×180 / 200×228 | 1-Line, ASCII, Bold, **Pebble Watchapp** *(untested)* | No (Gadgetbridge / Rebble) | **No** (Pebble vector watchapp in `pebble-app/`) |
 | **Good** | **PineTime (InfiniTime)** | 240×240 | 1-Line, 5-Line ASCII, 5-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
 | **Good** | **Bangle.js** | 176×176 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
-| **Good** | **Fossil Hybrid HR** | 240×240 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (monochrome) |
-| **Basic** | **Amazfit Neo** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (retro segment LCD) |
-| **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED) |
+| **Good** | **Fossil Hybrid HR** | 240×240 | 1-Line, 4-Line ASCII | No (Gadgetbridge) | **No** (monochrome, pure ASCII) |
+| **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED, 80B cap) |
 | **Good** | **Other Watches (Universal)** | Any | 1-Line, 4-Line ASCII, 4-Line Bold | No | **No** (skips BT name check) |
 
 ### Device Details
@@ -158,12 +157,13 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - Uses the **6-line** `Bold` / `ASCII` layout via Mi Fitness or Gadgetbridge Protobuf notifications.
 
 #### Pebble (Time / 2)
-- **Tier: Good (Untested)** — `144×168` (Classic/Time/2), `180×180` circular (Pebble Time Round), and `200×228` (Pebble Time 2) via Gadgetbridge or Pebble/Rebble.
-- Uses the **4-line** (`6-line` on Time 2) `ASCII` / `1-Line` notification layout, **or** the optional native **Pebble Watchapp (Untested)** in [`pebble-app/`](../pebble-app/README.md) for crisp vector arrows via PebbleKit JS + the local `127.0.0.1:47892` Watch App Bridge.
+- **Tier: Good (Untested)** — Supports **Pebble Classic / Steel / Time / Time Steel / Pebble 2** (`144×168`), **Pebble Time Round** (`180×180` circular), and **Pebble Time 2** (`200×228`).
+- **Option 1 — Notification Mode (Gadgetbridge or Rebble):** Uses pure **ASCII** or **1-Line** (Unicode `Bold` blocks & `\u3000` are automatically hidden/replaced so you never get `□` or `*`). Best for **Gadgetbridge** Pebble users who want Google Maps / Waze / Mappls without Rebble.
+- **Option 2 — Native Pebble Watchapp (Untested, Rebble/Pebble App):** Build [`pebble-app/`](../pebble-app/README.md), enable **Watch App Bridge (Untested)** in Settings, and select **Watch App** for crisp vector arrows. *(Note: On Rebble, dedicated watchapps like **Nav Me** / **PebbleNavi** also exist.)*
 
 #### PineTime (InfiniTime)
 - **Tier: Good (Untested)** — `240×240` open-source smartwatch via Gadgetbridge.
-- Uses the **5-line** `Bold` / `ASCII` layout.
+- Automatically enforces **pure ASCII** (hides Unicode `Bold` blocks), strips leading/trailing blank lines, and caps payloads to **<= 96 UTF-8 bytes** to stay safely inside InfiniTime's ~100-byte notification buffer.
 
 #### Bangle.js
 - **Tier: Good (Untested)** — `176×176` open-source JS smartwatch via Gadgetbridge.
@@ -208,6 +208,7 @@ For users who already run the **Amazfit Zepp app** (on **Amazfit Band 7**, **Ama
 | Watch / Platform | Why It Is Not Compatible |
 | :--- | :--- |
 | **Mi Band 1 / 1S / 2** | No text notification display (LED-only or 0.42" icon-only OLED). |
+| **Amazfit Neo** | Physical segmented STN LCD — can only beep and show a generic notification icon (`+1`), cannot display text. |
 | **Redmi Band / Redmi Watch** | Uses Xiaomi Wear / Vela protocol without Huami Gadgetbridge intent hooks or `.ft` font support. |
 | **Wear OS (Pixel Watch, Galaxy Watch 4+)** | Runs full Android Wear OS — Google Maps already has a native on-watch navigation app. |
 | **Apple Watch (watchOS)** | Closed iOS ecosystem; incompatible with Android `NotificationListenerService` and Gadgetbridge. |

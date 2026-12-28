@@ -64,7 +64,9 @@ object ArrowArt {
         return buildList {
             add(ArrowStyle.COMPACT_1_LINE)
             add(ArrowStyle.ASCII_4_LINE)
-            add(ArrowStyle.BOLD_BLOCK)
+            if (deviceModel.supportsBoldBlocks) {
+                add(ArrowStyle.BOLD_BLOCK)
+            }
             if (deviceModel.profile.supportsPixelTiles) {
                 add(ArrowStyle.PIXEL_TILES)
             }
@@ -143,7 +145,10 @@ object ArrowArt {
         showRoadName: Boolean = true,
         showEta: Boolean = true,
         profile: BandDisplayProfile = BandDisplayProfile.COMPACT_4_5,
-        useIdeographicSpace: Boolean = true
+        useIdeographicSpace: Boolean = true,
+        leadingNewline: Boolean = true,
+        padHiddenLines: Boolean = true,
+        maxPayloadBytes: Int? = null
     ): BandMessage {
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
@@ -186,12 +191,12 @@ object ArrowArt {
 
             if (primaryLine != null) {
                 add(primaryLine)
-                add(roadLine ?: blankLine)
+                if (roadLine != null) add(roadLine) else if (padHiddenLines) add(blankLine)
             } else if (roadLine != null) {
                 // Place road name directly below distance when ETA is off so it stays visible
                 add(roadLine)
-                add(blankLine)
-            } else {
+                if (padHiddenLines) add(blankLine)
+            } else if (padHiddenLines) {
                 add(blankLine)
                 add(blankLine)
             }
@@ -201,22 +206,34 @@ object ArrowArt {
 
         val bodyParts = buildList {
             add(arrowBlock)
-            if (effectiveStyle != ArrowStyle.PIXEL_TILES || !bothEtaAndRoadVisible) {
+            if (maxPayloadBytes == null && (effectiveStyle != ArrowStyle.PIXEL_TILES || !bothEtaAndRoadVisible)) {
                 add(blankLine)
             }
             if (formattedDistLine.isNotEmpty()) add(formattedDistLine)
-            if (effectiveStyle == ArrowStyle.COMPACT_1_LINE) add(blankLine)
-            if (!bothEtaAndRoadVisible && profile.extraVerticalSpaces > 0) {
+            if (maxPayloadBytes == null && effectiveStyle == ArrowStyle.COMPACT_1_LINE) add(blankLine)
+            if (maxPayloadBytes == null && !bothEtaAndRoadVisible && profile.extraVerticalSpaces > 0) {
                 repeat(profile.extraVerticalSpaces) { add(blankLine) }
             }
             addAll(footerLines)
         }
 
-        // Start body on a new line so Gadgetbridge doesn't shift line 1 of the arrow after "title:"
-        val rawBody = "\n" + bodyParts.joinToString("\n")
+        // Start body on a new line for Huami/Gadgetbridge so line 1 isn't shifted after "title:"
+        val rawBody = (if (leadingNewline) "\n" else "") + bodyParts.joinToString("\n")
         val maxBodyLines = (profile.maxTotalLines - 1).coerceAtLeast(1)
-        val cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
-            .let { if (useIdeographicSpace) it else it.replace(FULL_WIDTH_SPACE.toString(), "  ") }
+        val asciiReplacement = if (maxPayloadBytes != null) " " else "  "
+        var cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
+            .let { if (useIdeographicSpace) it else it.replace(FULL_WIDTH_SPACE.toString(), asciiReplacement) }
+
+        if (maxPayloadBytes != null) {
+            val allowedBodyBytes = (maxPayloadBytes - actionLine.toByteArray(Charsets.UTF_8).size - 2).coerceAtLeast(24)
+            if (cappedBody.toByteArray(Charsets.UTF_8).size > allowedBodyBytes) {
+                val compactLines = cappedBody.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                cappedBody = compactLines.joinToString("\n")
+                while (cappedBody.toByteArray(Charsets.UTF_8).size > allowedBodyBytes && cappedBody.isNotEmpty()) {
+                    cappedBody = cappedBody.dropLast(1)
+                }
+            }
+        }
 
         return BandMessage(
             title = actionLine,

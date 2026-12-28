@@ -297,4 +297,34 @@ class ArrowArtTest {
         assertFalse(redmiMsg.body.contains('\u3000'))
         assertTrue(redmiMsg.body.contains("  "))
     }
+
+    @Test
+    fun enforcesPineTimeByteLimitAndHidesBoldBlocksOnAsciiOnlyWatches() {
+        assertFalse(
+            ArrowStyle.BOLD_BLOCK in ArrowArt.availableStylesForDevice(WatchDeviceModel.PINETIME_WATCH, zeppBridgeEnabled = false)
+        )
+        assertFalse(
+            ArrowStyle.BOLD_BLOCK in ArrowArt.availableStylesForDevice(WatchDeviceModel.PEBBLE_WATCH, zeppBridgeEnabled = false)
+        )
+        assertFalse(
+            ArrowStyle.BOLD_BLOCK in ArrowArt.availableStylesForDevice(WatchDeviceModel.REDMI_XIAOMI_WATCH, zeppBridgeEnabled = false)
+        )
+
+        val pineTimeMsg = ArrowArt.formatNotification(
+            NavData("150 m", "Outer Ring Road", NavDirection.TURN_LEFT, eta = "12 mins", distanceMeters = 150),
+            style = ArrowStyle.ASCII_4_LINE,
+            showRoadName = true,
+            showEta = true,
+            profile = WatchDeviceModel.PINETIME_WATCH.profile,
+            useIdeographicSpace = false,
+            leadingNewline = false,
+            padHiddenLines = false,
+            maxPayloadBytes = WatchDeviceModel.PINETIME_WATCH.maxPayloadBytes
+        )
+        assertTrue(
+            "PineTime payload exceeded 96 bytes: ${pineTimeMsg.fullText.toByteArray(Charsets.UTF_8).size}",
+            pineTimeMsg.fullText.toByteArray(Charsets.UTF_8).size <= 96
+        )
+        assertFalse(pineTimeMsg.body.startsWith("\n"))
+    }
 }

@@ -46,8 +46,7 @@ class BandConnectionMonitorTest {
             "Pebble Time",
             "InfiniTime PineTime",
             "Bangle.js 2",
-            "Fossil Hybrid HR",
-            "Amazfit Neo"
+            "Fossil Hybrid HR"
         ).forEach { name ->
             assertTrue("Expected $name to be supported", BandConnectionMonitor.isSupportedBandName(name))
         }
@@ -100,13 +99,13 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.PINETIME_WATCH, BandConnectionMonitor.detectDeviceModelFromName("InfiniTime"))
         assertEquals(WatchDeviceModel.BANGLE_JS, BandConnectionMonitor.detectDeviceModelFromName("Bangle.js 2"))
         assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))
-        assertEquals(WatchDeviceModel.AMAZFIT_NEO, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Neo"))
     }
 
     @Test
     fun classifiesSupportedIncompatibleUnknownAndNonWearableDevices() {
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Mi Smart Band 5") is WatchDetectionResult.Supported)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Mi Band 2") is WatchDetectionResult.KnownIncompatible)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Amazfit Neo") is WatchDetectionResult.KnownIncompatible)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Pixel Watch 2") is WatchDetectionResult.KnownIncompatible)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Garmin Fenix 7") is WatchDetectionResult.KnownIncompatible)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Nothing CMF Watch Pro") is WatchDetectionResult.Unknown)
