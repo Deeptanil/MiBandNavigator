@@ -1039,12 +1039,14 @@ fun SettingsScreen(
                         ModalBottomSheet(
                             onDismissRequest = { deviceMenuExpanded = false },
                             sheetState = sheetState,
+                            modifier = Modifier.statusBarsPadding().displayCutoutPadding(),
                             containerColor = SlateBackground,
                             contentColor = TextActive
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .navigationBarsPadding()
                                     .padding(horizontal = 20.dp)
                                     .padding(bottom = 28.dp)
                                     .verticalScroll(rememberScrollState())
@@ -2794,12 +2796,14 @@ fun OnboardingWizard(
         ModalBottomSheet(
             onDismissRequest = { showDeviceSheet = false },
             sheetState = sheetState,
+            modifier = Modifier.statusBarsPadding().displayCutoutPadding(),
             containerColor = SlateBackground,
             contentColor = TextActive
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 28.dp)
                     .verticalScroll(rememberScrollState())
