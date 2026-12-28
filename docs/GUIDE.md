@@ -85,7 +85,7 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 | **Good** | **Mi Band 7** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | Yes (via Gadgetbridge / Zepp Life) | **No** (Zepp OS — falls back to Bold) |
 | **Good** | **Amazfit Band 7** | 198×368 | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | Limited (Zepp OS) | **No** (Zepp OS — falls back to Bold) |
 | **Good** | **Amazfit Zepp OS Watches** *(GTS / GTR / Bip / Balance)* | Various | 1-Line, 6-Line ASCII, 6-Line Bold, **Zepp OS Mini-App** *(untested)* | No (Zepp App) | **No** (Zepp OS — falls back to Bold) |
-| **Good** | **Mi Band 8 / 9** | 192×490 | 1-Line, 6-Line ASCII, 6-Line Bold | No (Xiaomi Protobuf protocol) | **No** (falls back to Bold) |
+| **Good** | **Mi Band 8 / 9 / 10+** | 192×490+ | 1-Line, 6-Line ASCII, 6-Line Bold | No (Xiaomi Protobuf protocol) | **No** (falls back to Bold) |
 | **Good** | **Mi Band 7 / 8 / 9 Pro** | Wide | 1-Line, 6-Line ASCII, 6-Line Bold | Limited / No | **No** (falls back to Bold) |
 | **Good** | **Huawei Watch Fit 2** | 336×480 | 1-Line, 6-Line ASCII, 6-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
 | **Good** | **Huawei Band / Watch GT** | 194×368+ | 1-Line, 5-Line ASCII, 5-Line Bold | No (HarmonyOS) | **No** (falls back to Bold) |
@@ -132,9 +132,9 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - **Tier: Good** — Amazfit GTS 3 / GTS 4 / GTS 4 Mini, GTR 3 / GTR 4, Bip 5, Balance, Active, T-Rex 2, Cheetah.
 - Auto-detected as `Band 7/8/9` for notifications, and supported by the responsive **Zepp OS Mini-App (Untested)** in `zepp-os-app/`, which computes safe insets dynamically for both square and round screens so nothing gets cut off.
 
-#### Mi Band 8 / 9
-- **Tier: Good** — `192×490` AMOLED (Xiaomi Protobuf protocol).
-- Auto-detected as `Band 7/8/9` with scaled **6-line** `Bold` / `ASCII` arrows via Gadgetbridge or Mi Fitness. No `.ft` fonts and no Zepp OS mini-apps; Huami-only Auto-Mute / Night Mode intents do not apply.
+#### Mi Band 8 / 9 / 10+
+- **Tier: Good (Untested)** — `192×490`+ AMOLED (Xiaomi Protobuf protocol).
+- Auto-detected as `Band 7/8/9` (`Mi Band 8 / 9 / 10+`) with scaled **6-line** `Bold` / `ASCII` arrows and standard ASCII spaces via Gadgetbridge or Mi Fitness. No `.ft` fonts and no Zepp OS mini-apps; Huami-only Auto-Mute / Night Mode settings are automatically hidden. If BLE-only pairing hides the Bluetooth name, select **Mi Band 8 / 9 / 10+** manually in Settings to force-enable sending.
 
 #### Mi Band 7 / 8 / 9 Pro
 - **Tier: Good** — Wide rectangular AMOLED.

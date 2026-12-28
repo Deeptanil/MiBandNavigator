@@ -655,7 +655,7 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("Mi Band 7", "GOOD", "6-Line • Zepp OS Mini-App", "mi-band-7"),
         CompatibleDeviceItem("Amazfit Band 7", "GOOD", "6-Line • Zepp OS Mini-App", "amazfit-band-7"),
         CompatibleDeviceItem("Amazfit Zepp OS", "GOOD", "Zepp OS Mini-App (Untested)", "amazfit-zepp-os-watches"),
-        CompatibleDeviceItem("Mi Band 8 / 9", "GOOD", "6-Line • Notifs Only", "mi-band-8--9"),
+        CompatibleDeviceItem("Mi Band 8–10+", "GOOD", "6-Line • Notifs Only", "mi-band-8--9--10"),
         CompatibleDeviceItem("Band 7/8/9 Pro", "GOOD", "Wide 6-Line • Notifs", "mi-band-7--8--9-pro"),
         CompatibleDeviceItem("Huawei Fit 2", "GOOD", "6-Line • Notifs Only", "huawei-watch-fit-2"),
         CompatibleDeviceItem("Huawei Band/GT", "GOOD", "5-Line • Notifs Only", "huawei-band--watch-gt"),
@@ -1679,7 +1679,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.16.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.16.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

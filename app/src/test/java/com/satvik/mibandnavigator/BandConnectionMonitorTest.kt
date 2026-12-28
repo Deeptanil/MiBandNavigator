@@ -17,6 +17,7 @@ class BandConnectionMonitorTest {
                 "Mi Band 7",
                 "Mi Band 8",
                 "Mi Band 9",
+                "Mi Band 10",
                 "Mi Band 3"
             ),
             BandConnectionMonitor.supportedDeviceDisplayNames
@@ -81,6 +82,8 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.MI_BAND_6, BandConnectionMonitor.detectDeviceModelFromName("Mi Smart Band 6"))
         assertEquals(WatchDeviceModel.MI_BAND_7, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 7"))
         assertEquals(WatchDeviceModel.MI_BAND_8_9, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 8"))
+        assertEquals(WatchDeviceModel.MI_BAND_8_9, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 10"))
+        assertEquals(WatchDeviceModel.MI_BAND_8_9, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 11"))
         assertEquals(WatchDeviceModel.BAND_PRO, BandConnectionMonitor.detectDeviceModelFromName("Xiaomi Smart Band 8 Pro"))
         assertEquals(WatchDeviceModel.AMAZFIT_BAND_7, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Band 7"))
         assertEquals(WatchDeviceModel.AMAZFIT_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Amazfit GTS 4"))

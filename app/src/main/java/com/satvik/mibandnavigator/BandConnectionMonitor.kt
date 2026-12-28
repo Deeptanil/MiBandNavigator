@@ -97,7 +97,7 @@ enum class WatchDeviceModel(
     MI_BAND_6("MI_BAND_6", "Mi Band 6", "152×486", BandDisplayProfile.MEDIUM_6, 142, 340, 52, false, false, true, true),
     MI_BAND_7("MI_BAND_7", "Mi Band 7", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, true, true, true),
     AMAZFIT_BAND_7("AMAZFIT_BAND_7", "Amazfit Band 7", "198×368", BandDisplayProfile.MEDIUM_6, 166, 308, 32, false, true, false, true),
-    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false),
+    MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9 / 10+", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false),
     BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false, false),
     AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false, true),
     HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false),
@@ -134,7 +134,7 @@ class BandConnectionMonitor(context: Context) {
     fun isSupportedBandConnected(): Boolean = getConnectedBandAddress() != null
 
     fun isBandReadyForNavigation(prefs: SharedPreferences): Boolean {
-        if (deviceModelPreferenceFromPrefs(prefs) == WatchDeviceModel.GENERIC_WATCH) return true
+        if (deviceModelPreferenceFromPrefs(prefs) != WatchDeviceModel.AUTO) return true
         return isSupportedBandConnected()
     }
 
@@ -221,6 +221,7 @@ class BandConnectionMonitor(context: Context) {
             "Mi Band 7",
             "Mi Band 8",
             "Mi Band 9",
+            "Mi Band 10",
             "Mi Band 3"
         )
 
@@ -270,7 +271,7 @@ class BandConnectionMonitor(context: Context) {
                         normalized.contains("active") ||
                         normalized.contains("cheetah")
                     ) -> WatchDeviceModel.AMAZFIT_WATCH
-                Regex("\\bband\\s*(8|9)\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_8_9
+                Regex("\\bband\\s*(\\d{2,}|[89])\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_8_9
                 Regex("\\bband\\s*7\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_7
                 Regex("\\bband\\s*6\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_6
                 Regex("\\bband\\s*4\\b").containsMatchIn(normalized) -> WatchDeviceModel.MI_BAND_4
