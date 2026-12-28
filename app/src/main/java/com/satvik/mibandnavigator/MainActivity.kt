@@ -2606,30 +2606,40 @@ fun OnboardingWizard(
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text("COMPANION APP REMINDERS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 1.sp)
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "1. Open Gadgetbridge (or Zepp Life / Zepp / Mi Fitness / Huawei Health) and allow notifications for Wrist Navigator.",
-                                fontSize = 12.sp,
-                                color = TextActive,
-                                lineHeight = 17.sp
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = when (activeDeviceModel) {
-                                    WatchDeviceModel.MI_BAND_5, WatchDeviceModel.AMAZFIT_BAND_5 ->
-                                        "2. Optional: Flash MiBand5_Tiles_v7.ft in Gadgetbridge for 96×96 Pixel Tiles, or enable Gadgetbridge Intent API for Auto-Mute."
-                                    WatchDeviceModel.MI_BAND_7, WatchDeviceModel.AMAZFIT_BAND_7, WatchDeviceModel.AMAZFIT_WATCH ->
-                                        "2. Use Bold or ASCII via notifications, or install the Zepp OS Mini-App (zepp-os-app/) for full-screen vector arrows."
-                                    WatchDeviceModel.PEBBLE_WATCH, WatchDeviceModel.PEBBLE_ROUND, WatchDeviceModel.PEBBLE_TIME_2 ->
-                                        "2. Use ASCII notifications in Gadgetbridge/Rebble, or install the Pebble watchapp (pebble-app/) for vector arrows."
-                                    WatchDeviceModel.BANGLE_JS ->
-                                        "2. Use ASCII notifications in Gadgetbridge, or install wristnav.app.js (bangle-app/) for full-color arrows."
-                                    else ->
-                                        "2. Keep your companion app running in the background when riding."
-                                },
-                                fontSize = 12.sp,
-                                color = TextGray,
-                                lineHeight = 17.sp
-                            )
+                            val dynamicTips = remember(activeDeviceModel) {
+                                buildList {
+                                    add("Allow notifications for Wrist Navigator in Gadgetbridge or your watch's companion app (make sure 'Ignore min-priority notifications' is OFF in Gadgetbridge).")
+                                    if (activeDeviceModel.profile.supportsPixelTiles) {
+                                        add("Supports 96×96 Pixel Tiles (.ft font) in Gadgetbridge.")
+                                    }
+                                    if (activeDeviceModel.supportsImageNotifications) {
+                                        add("Supports Image alerts (BigPictureStyle vector arrows) — select 'Image' below if your companion app shows notification pictures.")
+                                    }
+                                    if (activeDeviceModel.supportsGbNavigationIntent) {
+                                        add("Emits Gadgetbridge native NAVIGATION_INFO intents automatically.")
+                                    }
+                                    if (activeDeviceModel.supportsHuamiIntents) {
+                                        add("Supports Gadgetbridge Auto-Mute, Custom Vibration Pulses, and Night Mode Override.")
+                                    }
+                                    if (activeDeviceModel.supportsZeppOs) {
+                                        add("Supports dedicated Watch App mode (see setup guide below).")
+                                    }
+                                    activeDeviceModel.maxPayloadBytes?.let { limit ->
+                                        add("Payloads are automatically capped to <= $limit UTF-8 bytes for this watch.")
+                                    }
+                                }
+                            }
+                            dynamicTips.forEachIndexed { idx, tip ->
+                                Text(
+                                    text = "${idx + 1}. $tip",
+                                    fontSize = 12.sp,
+                                    color = if (idx == 0) TextActive else TextGray,
+                                    lineHeight = 17.sp
+                                )
+                                if (idx < dynamicTips.lastIndex) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                }
+                            }
                             val watchAppGuideUrl = when (activeDeviceModel) {
                                 WatchDeviceModel.MI_BAND_7, WatchDeviceModel.AMAZFIT_BAND_7, WatchDeviceModel.AMAZFIT_WATCH ->
                                     "Open Zepp OS Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/zepp-os-app/README.md"
