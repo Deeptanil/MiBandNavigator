@@ -1340,26 +1340,46 @@ fun SettingsScreen(
             Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
-                        SettingsToggleRow(
-                            title = "Keep Display Awake",
-                            subtitle = "Re-send info every 6s so screen stays on",
-                            checked = keepDisplayAwakeEnabled,
-                            onCheckedChange = {
-                                keepDisplayAwakeEnabled = it
-                                saveBool("keep_display_awake_5s", it)
-                                if (!it && keepAwakeNearTurnOnly) {
-                                    keepAwakeNearTurnOnly = false
-                                    saveBool("keep_awake_near_turn_only", false)
+                        Text("Keep Display Awake", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                        Text(
+                            text = when {
+                                !keepDisplayAwakeEnabled -> "Off — screen sleeps normally after each alert"
+                                keepAwakeNearTurnOnly -> "Near Turns — re-sends every 6s only when <= 300m from a turn"
+                                else -> "Always — re-sends every 6s for the entire trip"
+                            },
+                            fontSize = 12.sp,
+                            color = TextGray
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        SegmentedSelectorRow(
+                            options = listOf("Off", "Near Turns", "Always (6s)"),
+                            selectedIndex = when {
+                                !keepDisplayAwakeEnabled -> 0
+                                keepAwakeNearTurnOnly -> 1
+                                else -> 2
+                            },
+                            onSelected = { idx ->
+                                when (idx) {
+                                    0 -> {
+                                        keepDisplayAwakeEnabled = false
+                                        keepAwakeNearTurnOnly = false
+                                        saveBool("keep_display_awake_5s", false)
+                                        saveBool("keep_awake_near_turn_only", false)
+                                    }
+                                    1 -> {
+                                        keepDisplayAwakeEnabled = true
+                                        keepAwakeNearTurnOnly = true
+                                        saveBool("keep_display_awake_5s", true)
+                                        saveBool("keep_awake_near_turn_only", true)
+                                    }
+                                    else -> {
+                                        keepDisplayAwakeEnabled = true
+                                        keepAwakeNearTurnOnly = false
+                                        saveBool("keep_display_awake_5s", true)
+                                        saveBool("keep_awake_near_turn_only", false)
+                                    }
                                 }
                             }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
-                        SettingsToggleRow(
-                            title = "Only Near Turns (<=300m)",
-                            subtitle = if (keepDisplayAwakeEnabled) "Saves watch battery on long straight roads" else "Requires Keep Display Awake to be enabled",
-                            checked = keepAwakeNearTurnOnly && keepDisplayAwakeEnabled,
-                            enabled = keepDisplayAwakeEnabled,
-                            onCheckedChange = { keepAwakeNearTurnOnly = it; saveBool("keep_awake_near_turn_only", it) }
                         )
                     }
                     if (activeDeviceModel.supportsHuamiIntents) {
