@@ -1330,6 +1330,7 @@ fun SettingsScreen(
     var rerouteAlertEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("reroute_alert_enabled", false)) }
     var ttsVoiceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("tts_voice_enabled", false)) }
     var developerOptionsEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("developer_options_enabled", false)) }
+    var includePrereleasesEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(AppUpdater.PREF_INCLUDE_PRERELEASES, false)) }
     var customTunerEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("custom_tuner_enabled", false)) }
     var customLineWidth by remember { mutableIntStateOf(sharedPrefs.getInt("custom_line_width", activeBandProfile.lineWidthChars)) }
     var customMaxRoadLen by remember { mutableIntStateOf(sharedPrefs.getInt("custom_max_road_len", activeBandProfile.maxRoadLength)) }
@@ -2132,7 +2133,12 @@ fun SettingsScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            text = if (availableUpdate != null) "Update v${availableUpdate.versionName}" else "App Version",
+                            text = if (availableUpdate != null) {
+                                val preTag = if (availableUpdate.isPrerelease) " (Pre-release)" else ""
+                                "Update v${availableUpdate.versionName}$preTag"
+                            } else {
+                                "App Version"
+                            },
                             fontWeight = FontWeight.Bold,
                             color = TextActive,
                             fontSize = 14.sp
@@ -2186,7 +2192,8 @@ fun SettingsScreen(
                                     val update = AppUpdater.checkForUpdate(context)
                                     checkingUpdate = false
                                     if (update != null) {
-                                        updateStatus = "v${update.versionName} available"
+                                        val preTag = if (update.isPrerelease) " (Pre-release)" else ""
+                                        updateStatus = "v${update.versionName}$preTag available"
                                         AppUpdater.notifyUpdateAvailable(context, update)
                                         onUpdateFound(update)
                                     } else {
@@ -2282,6 +2289,16 @@ fun SettingsScreen(
                     }
                 )
                 if (developerOptionsEnabled) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Include Pre-release Updates",
+                        subtitle = "Check beta/test pre-releases in the in-app updater. Turn off to wait for the next stable release.",
+                        checked = includePrereleasesEnabled,
+                        onCheckedChange = {
+                            includePrereleasesEnabled = it
+                            saveBool(AppUpdater.PREF_INCLUDE_PRERELEASES, it)
+                        }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
                         title = "Debug Mode",

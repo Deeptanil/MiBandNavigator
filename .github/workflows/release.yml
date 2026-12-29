@@ -5,6 +5,12 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Publish as a GitHub Pre-release (for testing)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -31,6 +37,11 @@ jobs:
           echo "code=$CURR_CODE" >> "$GITHUB_OUTPUT"
           echo "name=$CURR_NAME" >> "$GITHUB_OUTPUT"
           echo "prev_code=$PREV_CODE" >> "$GITHUB_OUTPUT"
+          IS_PRE=false
+          if [ "${{ github.event.inputs.prerelease }}" = "true" ] || echo "$CURR_NAME" | grep -iqE -- '-(alpha|beta|rc|test|pre)'; then
+            IS_PRE=true
+          fi
+          echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$CURR_CODE" -gt "$PREV_CODE" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
@@ -84,6 +95,7 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.name }}-b${{ steps.version.outputs.code }}
           name: Wrist Navigator v${{ steps.version.outputs.name }} (build ${{ steps.version.outputs.code }})
+          prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
           generate_release_notes: true
           files: |
             app/build/outputs/apk/release/*.apk

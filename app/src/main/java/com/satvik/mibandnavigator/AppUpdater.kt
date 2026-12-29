@@ -21,7 +21,8 @@ data class AppUpdateInfo(
     val versionName: String,
     val buildCode: Long,
     val downloadUrl: String,
-    val releaseNotes: String = ""
+    val releaseNotes: String = "",
+    val isPrerelease: Boolean = false
 )
 
 object AppUpdater {
@@ -29,10 +30,15 @@ object AppUpdater {
         "https://api.github.com/repos/Deeptanil/WristNavigator/releases/latest",
         "https://api.github.com/repos/Deeptanil/MiBandNavigator/releases/latest"
     )
+    private val RELEASE_LIST_URLS = listOf(
+        "https://api.github.com/repos/Deeptanil/WristNavigator/releases?per_page=10",
+        "https://api.github.com/repos/Deeptanil/MiBandNavigator/releases?per_page=10"
+    )
     private const val UPDATE_CHANNEL_ID = "app_update_channel"
     private const val UPDATE_NOTIFICATION_ID = 2001
     private const val UPDATE_READY_NOTIFICATION_ID = 2002
     private const val PREFS_NAME = "NavSettings"
+    const val PREF_INCLUDE_PRERELEASES = "include_prerelease_updates"
     private const val PREF_SKIPPED_BUILD = "skipped_update_build"
     private const val PREF_LAST_NOTIFIED_BUILD = "last_update_notified_build"
     private const val PREF_LAST_NOTIFIED_AT = "last_update_notified_at_ms"
@@ -41,9 +47,16 @@ object AppUpdater {
     const val EXTRA_INSTALL_UPDATE_BUILD = "extra_install_update_build"
     const val DAILY_NOTIFY_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
+    fun isPrereleasesEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(PREF_INCLUDE_PRERELEASES, false)
+    }
+
     suspend fun checkForUpdate(context: Context): AppUpdateInfo? = withContext(Dispatchers.IO) {
         val currentCode = getCurrentVersionCode(context)
-        for (url in RELEASE_URLS) {
+        val includePrereleases = isPrereleasesEnabled(context)
+        val urls = if (includePrereleases) RELEASE_LIST_URLS else RELEASE_URLS
+        for (url in urls) {
             val connection = (URL(url).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 instanceFollowRedirects = true
@@ -56,7 +69,11 @@ object AppUpdater {
             try {
                 if (connection.responseCode == HttpURLConnection.HTTP_OK) {
                     val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    val release = parseReleaseJson(body) ?: continue
+                    val release = if (includePrereleases) {
+                        parseReleaseListJson(body)
+                    } else {
+                        parseReleaseJson(body)
+                    } ?: continue
                     return@withContext if (release.buildCode > currentCode) release else null
                 }
             } catch (_: Exception) {
@@ -78,13 +95,61 @@ object AppUpdater {
         return info.versionName ?: "1.0.0"
     }
 
+    internal fun parseReleaseListJson(jsonArrayText: String): AppUpdateInfo? {
+        return splitTopLevelJsonObjects(jsonArrayText)
+            .mapNotNull { parseReleaseJson(it) }
+            .maxByOrNull { it.buildCode }
+    }
+
+    private fun splitTopLevelJsonObjects(jsonArrayText: String): List<String> {
+        val results = mutableListOf<String>()
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var objStart = -1
+        for (i in jsonArrayText.indices) {
+            val c = jsonArrayText[i]
+            if (escaped) {
+                escaped = false
+                continue
+            }
+            if (c == '\\' && inString) {
+                escaped = true
+                continue
+            }
+            if (c == '"') {
+                inString = !inString
+                continue
+            }
+            if (inString) continue
+            if (c == '{') {
+                if (depth == 0) objStart = i
+                depth++
+            } else if (c == '}' && depth > 0) {
+                depth--
+                if (depth == 0 && objStart >= 0) {
+                    results.add(jsonArrayText.substring(objStart, i + 1))
+                    objStart = -1
+                }
+            }
+        }
+        return results
+    }
+
     internal fun parseReleaseJson(jsonText: String): AppUpdateInfo? {
         return try {
+            val isDraft = Regex("\"draft\"\\s*:\\s*(true|false)")
+                .find(jsonText)?.groupValues?.get(1) == "true"
+            if (isDraft) return null
+
+            val isPrerelease = Regex("\"prerelease\"\\s*:\\s*(true|false)")
+                .find(jsonText)?.groupValues?.get(1) == "true"
+
             val tag = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"")
                 .find(jsonText)?.groupValues?.get(1)?.trim() ?: return null
             val buildMatch = Regex("-b(\\d+)$").find(tag) ?: return null
             val buildCode = buildMatch.groupValues[1].toLongOrNull() ?: return null
-            val versionName = tag.removePrefix("v").substringBefore("-b")
+            val versionName = tag.removePrefix("v").replace(Regex("-b\\d+$"), "")
 
             val assetUrls = Regex("\"browser_download_url\"\\s*:\\s*\"([^\"]+)\"")
                 .findAll(jsonText)
@@ -102,7 +167,8 @@ object AppUpdater {
                 versionName = versionName,
                 buildCode = buildCode,
                 downloadUrl = apkUrl,
-                releaseNotes = notes
+                releaseNotes = notes,
+                isPrerelease = isPrerelease
             )
         } catch (_: Exception) {
             null

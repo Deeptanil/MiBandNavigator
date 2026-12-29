@@ -120,4 +120,50 @@ class AppUpdaterTest {
             )
         )
     }
+
+    @Test
+    fun parsesPrereleaseListAndSkipsDrafts() {
+        val jsonArray = """
+            [
+              {
+                "tag_name": "v1.25.0-beta2-b108",
+                "draft": true,
+                "prerelease": true,
+                "assets": [
+                  {
+                    "name": "app-release.apk",
+                    "browser_download_url": "https://example.com/draft.apk"
+                  }
+                ]
+              },
+              {
+                "tag_name": "v1.24.4-beta1-b107",
+                "draft": false,
+                "prerelease": true,
+                "assets": [
+                  {
+                    "name": "app-release.apk",
+                    "browser_download_url": "https://example.com/beta1.apk"
+                  }
+                ]
+              },
+              {
+                "tag_name": "v1.24.3-b105",
+                "draft": false,
+                "prerelease": false,
+                "assets": [
+                  {
+                    "name": "app-release.apk",
+                    "browser_download_url": "https://example.com/stable.apk"
+                  }
+                ]
+              }
+            ]
+        """.trimIndent()
+
+        val latestIncludingPre = AppUpdater.parseReleaseListJson(jsonArray)
+        assertEquals("1.24.4-beta1", latestIncludingPre?.versionName)
+        assertEquals(107L, latestIncludingPre?.buildCode)
+        assertTrue(latestIncludingPre?.isPrerelease == true)
+    }
 }
