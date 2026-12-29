@@ -24,8 +24,8 @@ android {
         applicationId = "com.deeptanil.mibandnavigator"
         minSdk = 23
         targetSdk = 36
-        versionCode = 102
-        versionName = "1.24.0"
+        versionCode = 103
+        versionName = "1.24.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

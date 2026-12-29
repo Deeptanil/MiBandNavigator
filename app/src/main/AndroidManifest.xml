@@ -90,7 +90,6 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.satvik.mibandnavigator.WIDGET_TOGGLE_PAUSE" />
-                <action android:name="com.satvik.mibandnavigator.WIDGET_SEND_TEST" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

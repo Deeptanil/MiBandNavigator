@@ -2226,8 +2226,8 @@ fun SettingsScreen(
                 Text("Zero-battery widget — updates only when you tap or change watch settings.", fontSize = 12.sp, color = TextGray)
                 Spacer(modifier = Modifier.height(10.dp))
                 SettingsToggleRow(
-                    title = "Show Watch Model",
-                    subtitle = "Displays active watch name & resolution on the widget",
+                    title = "Show Watch Name",
+                    subtitle = "Displays your active watch name on the widget",
                     checked = widgetShowWatch,
                     enabled = !widgetCompact,
                     onCheckedChange = {
@@ -2238,20 +2238,8 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
-                    title = "Show Test Alert Button",
-                    subtitle = "Adds a 1-tap Test button next to Disable/Enable",
-                    checked = widgetShowTestBtn,
-                    enabled = !widgetCompact,
-                    onCheckedChange = {
-                        widgetShowTestBtn = it
-                        saveBool("widget_show_test_btn", it)
-                        WristNavWidgetProvider.refreshAll(context)
-                    }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
-                SettingsToggleRow(
                     title = "Compact Layout",
-                    subtitle = "Minimal 1-row widget with just status and Disable/Enable",
+                    subtitle = "Hides watch name for an even simpler pill widget",
                     checked = widgetCompact,
                     onCheckedChange = {
                         widgetCompact = it
@@ -2900,7 +2888,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.24.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.24.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
