@@ -2259,7 +2259,7 @@ fun SettingsScreen(
                             onClick = {
                                 NotificationHelper(context).apply {
                                     clear()
-                                    sendToBand(NavData("250 m", "MG Rd", NavDirection.STRAIGHT, distanceMeters = 250, hazardAlert = "! CAMERA"), alert = true)
+                                    sendToBand(NavData("250 m", "MG Rd", NavDirection.STRAIGHT, distanceMeters = 250, hazardAlert = "! CAMERA"), alert = true, forceHazards = true)
                                 }
                                 debugStatus = "Sent test Hazard (! CAMERA) alert."
                             },
@@ -2975,7 +2975,11 @@ fun TestNavigationSection() {
                 Spacer(modifier = Modifier.height(10.dp))
                 Button(
                     onClick = {
-                        NotificationHelper(context).sendToBand(currentPreset.data, alert = true)
+                        NotificationHelper(context).sendToBand(
+                            currentPreset.data,
+                            alert = true,
+                            forceHazards = currentPreset.data.hazardAlert.isNotEmpty()
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)

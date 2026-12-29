@@ -173,7 +173,11 @@ object ArrowArt {
             else -> style
         }
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
-        val actionLine = formatActionTag(navData.direction, navData.exitNumber)
+        val actionLine = if (showHazards && navData.hazardAlert.isNotEmpty()) {
+            "WARNING"
+        } else {
+            formatActionTag(navData.direction, navData.exitNumber)
+        }
         val effectiveArrowDir = if (navData.direction == NavDirection.ROUNDABOUT && navData.roundaboutDirection != null) {
             navData.roundaboutDirection
         } else {

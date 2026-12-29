@@ -30,11 +30,11 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    fun sendToBand(navData: NavData, alert: Boolean = true) {
+    fun sendToBand(navData: NavData, alert: Boolean = true, forceHazards: Boolean = false) {
         val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
         val showEta = sharedPrefs.getBoolean("show_eta", false)
         val showTotalDistance = sharedPrefs.getBoolean("show_total_distance", false)
-        val showHazards = sharedPrefs.getBoolean("hazard_alerts_enabled", false)
+        val showHazards = forceHazards || sharedPrefs.getBoolean("hazard_alerts_enabled", false)
         val monitor = BandConnectionMonitor(context)
         val deviceModel = monitor.resolveActiveDeviceModel(sharedPrefs)
         val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) &&
