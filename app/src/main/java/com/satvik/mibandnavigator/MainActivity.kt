@@ -3376,7 +3376,7 @@ fun OnboardingWizard(
                                             Spacer(modifier = Modifier.height(6.dp))
                                             Text("Before You Start", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
                                             Spacer(modifier = Modifier.height(8.dp))
-                                            Text("1. Pair and connect your watch in Gadgetbridge (recommended for Mi Band 4/5/6/7) or your watch's companion app (Zepp Life, Zepp, Mi Fitness, Huawei Health).", fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
+                                            Text("1. Pair and connect your watch in Gadgetbridge or your watch's companion app (Zepp, Mi Fitness, Huawei Health, Fitbit, Garmin Connect, Galaxy Wearable).", fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
                                             Spacer(modifier = Modifier.height(6.dp))
                                             Text("2. Make sure Bluetooth is ON and Nearby Devices permission is granted.", fontSize = 12.sp, color = TextGray, lineHeight = 17.sp)
                                             if (!hasBluetoothPerm) {
@@ -3491,9 +3491,24 @@ fun OnboardingWizard(
                             onAction = onRequestRuntimePermissions
                         )
                     }
+                    var hasLocationPerm by remember {
+                        mutableStateOf(GpxNavigationTracker.hasLocationPermission(context))
+                    }
+                    val locationPermLauncher = rememberLauncherForActivityResult(
+                        ActivityResultContracts.RequestPermission()
+                    ) { granted ->
+                        hasLocationPerm = granted
+                    }
+                    OnboardingPermissionCard(
+                        title = "Location (Optional, for GPX Routes)",
+                        subtitle = "Only used when you start an offline .gpx ride inside the app.",
+                        granted = hasLocationPerm,
+                        actionLabel = if (hasLocationPerm) "Granted" else "Allow",
+                        onAction = { locationPermLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
+                    )
                     OnboardingPermissionCard(
                         title = "Background Battery (Optional)",
-                        subtitle = "Helps prevent MIUI/ColorOS/OnePlus from killing detection on long rides.",
+                        subtitle = "Helps prevent your phone from pausing navigation detection on long rides.",
                         granted = isBatteryUnrestricted,
                         actionLabel = if (isBatteryUnrestricted) "Unrestricted" else "Allow",
                         onAction = {
@@ -3566,6 +3581,10 @@ fun OnboardingWizard(
                                     "Open Pebble Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/pebble-app/README.md"
                                 WatchDeviceModel.BANGLE_JS ->
                                     "Open Bangle.js Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/bangle-app/README.md"
+                                WatchDeviceModel.GARMIN_WATCH ->
+                                    "Open Garmin Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/garmin-app/README.md"
+                                WatchDeviceModel.WEAR_OS_WATCH ->
+                                    "Open Wear OS Setup" to "https://github.com/Deeptanil/WristNavigator/blob/master/wear-os-app/README.md"
                                 else -> null
                             }
                             if (watchAppGuideUrl != null) {
@@ -3579,16 +3598,26 @@ fun OnboardingWizard(
                                     Text(watchAppGuideUrl.first, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Tip: You can pause or resume Wrist Navigator anytime from the Navigate tab, Quick Settings tile, or Home-Screen Widget.",
+                                fontSize = 11.sp,
+                                color = TextGray,
+                                lineHeight = 16.sp
+                            )
                         }
                     }
 
+                    var onboardRightHand by remember {
+                        mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false))
+                    }
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = SlateCard)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("ARROW STYLE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp)
+                            Text("ARROW STYLE & DRIVING SIDE", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp)
                             Spacer(modifier = Modifier.height(8.dp))
                             SegmentedSelectorRow(
                                 options = availableStyles.map {
@@ -3607,6 +3636,25 @@ fun OnboardingWizard(
                                     arrowStyle = chosen
                                     ArrowArt.saveStyleToPrefs(sharedPrefs, chosen)
                                 }
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            SegmentedSelectorRow(
+                                options = listOf("Left hand drive", "Right hand drive"),
+                                selectedIndex = if (onboardRightHand) 1 else 0,
+                                onSelected = { idx ->
+                                    onboardRightHand = idx == 1
+                                    sharedPrefs.edit().putBoolean("right_hand_traffic", onboardRightHand).apply()
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                            WatchDisplaySimulator(
+                                navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
+                                style = arrowStyle,
+                                showRoadName = sharedPrefs.getBoolean("show_road_name", false),
+                                showEta = sharedPrefs.getBoolean("show_eta", false),
+                                showTotalDistance = sharedPrefs.getBoolean("show_total_distance", false),
+                                deviceModel = activeDeviceModel,
+                                zeppBridgeEnabled = activeDeviceModel.supportsZeppOs && sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)
                             )
                         }
                     }
