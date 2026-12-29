@@ -48,18 +48,18 @@ Most budget smart bands and fitness trackers — like the **Xiaomi Mi Band**, **
 
 ## How Every Feature Works (Plain English)
 
-- **4 Arrow Styles (`Settings → DISPLAY STYLE`):**
-  - **1-Line:** Ultra-short text arrows (`<--`, `-->`, `^|`) for tiny monochrome screens (`Mi Band 3`, `Amazfit Neo`).
-  - **ASCII (Default):** Clean 4–6 line text arrows that work on **every** watch without flashing custom fonts.
-  - **Bold Block (`█ ◢ ◣ ◤ ◥`):** Solid block arrows — works natively on Mi Band 5 `1.0.2.78` stock font and most modern watches.
-  - **Pixel Tiles (`Mi Band 5`):** Crisp **96×96 px (4×4)** pixel-art arrows, roundabout exit digits (`1–8`), flyovers, and highway ramps using [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft).
-  - **Image Alerts (`Huawei / Honor / Redmi` — *Untested*):** Sends a `256×256` vector arrow via Android `BigPictureStyle` on watches whose companion apps support image previews (never sent on Mi Band or text-only watches).
-  - **Watch Apps (`Zepp OS` / `Pebble` / `Bangle.js` / `Garmin` / `Wear OS` — *Untested*):** Companion watchapps (`zepp-os-app/`, `pebble-app/`, `bangle-app/`, `garmin-app/`, `wear-os-app/`) plus optional **Direct BLE** mode for Bangle.js & PineTime without Gadgetbridge.
-- **Home Ride Summary, Live GPX GPS, Helmet TTS & Reroute Alerts:** View total rides, turns, and distance on the **Navigate** tab; navigate `.gpx` routes via phone GPS; enable **Helmet TTS** spoken prompts and **Reroute** warnings.
-- **Developer Options Suite:** Toggle **Developer Options** in Settings for **Debug Mode**, `.txt` log export, one-tap GitHub Issue reporting with logs, **Custom Watch Screen Tuner** sliders, **Tasker/Automation Intents**, and test simulators.
+- **Arrow Modes (`Settings → DISPLAY & PREVIEW`):**
+  - **1-Line:** Ultra-short arrows (`<--`, `-->`, `^|`) for tiny monochrome screens (`Mi Band 3`, `Fitbit Charge/Inspire`, `Withings`, `Suunto/Coros`).
+  - **Classic (Default):** Clean 4–6 line text arrows that work on **every** watch without flashing custom fonts.
+  - **Solid Arrow:** Crisp solid block arrows — works natively on Mi Band 5 `1.0.2.78` stock font and most modern watches.
+  - **HD Icons (`Mi Band 5`):** Sharp **96×96 px (4×4)** pixel-art arrows, roundabout exit digits (`1–8`), flyovers, and highway ramps using [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](fonts/mi-band-5/MiBand5_Tiles_v7.ft).
+  - **Image Alerts (`Huawei / Honor / Redmi / Tizen / Wear OS` — *Untested*):** Sends a `256×256` vector arrow image on watches whose companion apps support notification pictures.
+  - **Watch Apps (`Zepp OS` / `Pebble` / `Bangle.js` / `Garmin` / `Wear OS` — *Untested*):** Companion watchapps (`zepp-os-app/`, `pebble-app/`, `bangle-app/`, `garmin-app/`, `wear-os-app/`) plus optional **Direct Watch Connection** for Bangle.js & PineTime without Gadgetbridge.
+- **Home Ride Summary, Live GPX GPS, Spoken Voice Prompts & Reroute Alerts:** View total rides, turns, and distance on the **Navigate** tab; navigate `.gpx` routes via phone GPS; enable **Spoken Voice Prompts** and **Rerouting** alerts.
+- **Developer Options Suite:** Toggle **Enable Developer Options** in Settings for **Debug Mode**, `.txt` log export, one-tap GitHub Issue reporting with logs, **Custom Watch Screen Tuner** sliders, **Tasker/Automation Intents**, and test simulators.
 - **Customizable Zero-Battery Home Widget & Quick Settings:** Add the Wrist Navigator widget (`Disable/Enable`, `Test Alert`, optional watch info & compact layout) or Android Quick Settings tiles, plus optional **Auto-Resume on Bluetooth Device** (bike intercom / car BT).
-- **Speed Camera / Hazard Alerts, Total Distance & Offline GPX (Optional):** Enable 1-line `! CAMERA`/`! POLICE`/`! TOLL` warnings, remaining trip distance, or import a `.gpx` route — all keeping strict center alignment within each watch's notification header height.
-- **Full Diagnostics & One-Tap Issue Reporter:** Enable Debug Mode to capture payloads & formatting, export `.txt` logs, or open a pre-filled GitHub bug/layout report.
+- **Speed Camera / Hazard Alerts & Total Distance (Optional):** Enable 1-line `! CAMERA`/`! POLICE`/`! TOLL` warnings and remaining trip distance — keeping strict center alignment within each watch's notification header height.
+- **Daily Background Updates & Skip Version:** Checks GitHub Releases once a day, downloads in the background, notifies when ready to tap-and-install, and lets you **Skip** any version (removing cached APKs).
 - **Gadgetbridge Native Nav Broadcast (*Untested*):** Emits `nodomain.freeyourgadget.gadgetbridge.NAVIGATION_INFO` alongside notifications for watches with native Gadgetbridge nav support (PineTime, Bangle.js, Fossil Hybrid HR, Huawei).
 - **Auto-Detect & Adaptive UI:** Detects your connected Bluetooth watch automatically (or pick one manually in **Settings → Band / Watch Model**), scales arrow size (`4` / `5` / `6` lines) and spacing so nothing scrolls off-screen, and **hides settings your watch doesn't support**.
 - **First-App Lock, Multi-Language & Lane Guidance:** Watches only the first active navigation app (Google Maps including `.apps.maps` patched builds, Waze, OsmAnd, Organic Maps, Mappls, HERE WeGo, Sygic, TomTom, Magic Earth) across English, Spanish, German, French, Portuguese, Italian, Russian, and Hindi, supports `m`/`km`/`mi`/`ft`/`yd`, and shows width-aware **1-line lane guidance / highway exits** so riders can read at a glance without wrapping.

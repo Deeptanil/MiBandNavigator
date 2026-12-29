@@ -95,8 +95,9 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 | **Good** | **PineTime (InfiniTime)** | 240×240 | 1-Line, 5-Line ASCII, 5-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
 | **Good** | **Bangle.js** | 176×176 | 1-Line, 4-Line ASCII, 4-Line Bold | No (Gadgetbridge) | **No** (falls back to Bold) |
 | **Good** | **Fossil Hybrid HR** | 240×240 | 1-Line, 4-Line ASCII | No (Gadgetbridge) | **No** (monochrome, pure ASCII) |
-| **Basic** | **Mi Band 3** | 128×80 | 1-Line only | Yes (Huami Intent API) | **No** (tiny monochrome OLED, 80B cap) |
-| **Good** | **Other Watches (Universal)** | Any | 1-Line, 4-Line ASCII, 4-Line Bold | No | **No** (skips BT name check) |
+| **Basic** | **Mi Band 3 / Fitbit / Polar / Withings / Suunto / Coros / Noise / Garmin** | Various | 1-Line / Classic (notification mirroring) | Huami only (Band 3) | **No** |
+| **Good** | **Galaxy Watch Tizen / Haylou / Mibro / CMF Watch Pro / Wear OS** | Various | 1-Line, Classic, Solid Arrow, Image | No | **No** |
+| **Good** | **Other Watches (Universal)** | Any | 1-Line, Classic, Solid Arrow | No | **No** (skips BT name check) |
 
 ### Device Details
 
@@ -186,7 +187,16 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - **Tier: Basic (Untested)** — `1-Line` / `ASCII` notification mirroring via Garmin Connect, plus an experimental Connect IQ prototype in [`garmin-app/`](../garmin-app/README.md).
 
 #### Wear OS (Waze / OsmAnd / Mappls)
-- **Tier: Good (Untested)** — For Wear OS watches that have Google Maps natively, lets you mirror **Waze, OsmAnd, Mappls, or `.gpx`** turns via `Image`, `Bold`, or `ASCII` alerts.
+- **Tier: Good (Untested)** — For Wear OS watches that have Google Maps natively, lets you mirror **Waze, OsmAnd, Mappls, or `.gpx`** turns via `Image`, `Solid Arrow`, or `Classic` alerts (plus `wear-os-app/` prototype).
+
+#### Samsung Galaxy Watch 3 / Active 2 (Tizen)
+- **Tier: Good (Untested)** — `360×360` circular AMOLED via Galaxy Wearable notification mirroring (`6-Line` `Classic`, `Solid Arrow`, or `Image`).
+
+#### Haylou / Mibro / Zeblaze & Noise / boAt / Fire-Boltt
+- **Tier: Good / Basic (Untested)** — Clean `4-Line` / `5-Line` `Classic` or `1-Line` notification mirroring via each watch's companion app or Gadgetbridge.
+
+#### Polar / Withings ScanWatch / Suunto / Coros
+- **Tier: Basic (Untested)** — Uses `1-Line` (and `Classic` on Polar `240×240`) notification mirroring; Withings payloads are capped to `<= 64` bytes for its subdial OLED.
 
 #### Amazfit Neo
 - **Tier: Basic (Untested)** — Retro monochrome segment LCD.

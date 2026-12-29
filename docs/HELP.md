@@ -35,10 +35,12 @@ Mi Band
 ## 2. Display Modes & Layout FAQ
 
 ### Which Arrow Mode should I use?
-- **1-Line:** Ultra-compact single-line ASCII (`<--`, `-->`, `^|`). Works on every watch.
-- **ASCII:** 3–4 line pure ASCII arrows. Works on every watch with stock firmware.
-- **Bold:** Block/triangle arrows (`█ ◢ ◣ ◤ ◥`). Works natively on Mi Band 5 `1.0.2.78` stock firmware and most Mi Band 4/5/6/7 watches.
-- **Tiles (Mi Band 5):** 4×4 (`96×96 px`) pixel-art icons. Requires flashing [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](../fonts/mi-band-5/MiBand5_Tiles_v7.ft) via Gadgetbridge.
+- **1-Line:** Ultra-compact single-line arrows (`<--`, `-->`, `^|`). Works on every watch.
+- **Classic:** Clean 4–6 line text arrows. Works on every watch with stock firmware.
+- **Solid Arrow:** Solid block arrows (`█ ◢ ◣ ◤ ◥`). Works natively on Mi Band 5 `1.0.2.78` stock firmware and most modern watches.
+- **HD Icons (Mi Band 5):** 4×4 (`96×96 px`) pixel-art icons. Requires flashing [`fonts/mi-band-5/MiBand5_Tiles_v7.ft`](../fonts/mi-band-5/MiBand5_Tiles_v7.ft) via Gadgetbridge.
+- **Image:** Sends a `256×256` vector arrow image (Huawei, Honor, Redmi, Tizen, Wear OS).
+- **Watch App:** Connects to the dedicated watchapp on Zepp OS or Pebble.
 
 ### Why do I see Chinese characters (`一丁...`) or `□` boxes in Tiles mode?
 - **Chinese characters:** You selected **Tiles** in the app, but haven't flashed `MiBand5_Tiles_v7.ft` to the watch yet (the watch is rendering normal CJK characters). Flash `MiBand5_Tiles_v7.ft` in Gadgetbridge, or switch Arrow Mode to **ASCII** / **Bold**.
@@ -50,7 +52,7 @@ Mi Band
 
 ### Roundabout exits show the wrong left/right direction
 - Google Maps sometimes omits whether an exit is left or right (especially Exit 1 or Exit 3).
-- Go to **Settings → TRAFFIC SIDE → Roundabout Exit Direction** and choose **Left-Hand (IN/UK)** or **Right-Hand (US/EU)** to match your country.
+- Go to **Settings → NAVIGATION → Driving Side** and choose **Left hand drive** or **Right hand drive** to match your country.
 
 ---
 
