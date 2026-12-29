@@ -173,6 +173,12 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - **Tier: Good (Untested)** — `240×240` monochrome e-ink hybrid watch via Gadgetbridge.
 - Uses the **4-line** `Bold` / `ASCII` layout (rendered monochrome in preview).
 
+#### Fitbit (Versa / Sense / Charge / Inspire / Luxe)
+- **Tier: Basic (Untested)** — Notification mirroring via the official Fitbit Android app (**App Notifications → Wrist Navigator**).
+- **Fitbit Charge 3/4/5, Inspire 2/3, Luxe:** Automatically locked to **`1-Line`** (`<--`, `-->`, `^|`) for narrow proportional-font tracker screens.
+- **Fitbit Versa 1/2/3, Sense 1:** Supports **`1-Line`** and **`ASCII`** on `336×336` square screens.
+- *Note: Fitbit Charge 6, Versa 4, and Sense 2 already include built-in Google Maps turn-by-turn navigation.*
+
 #### Amazfit Neo
 - **Tier: Basic (Untested)** — Retro monochrome segment LCD.
 - Automatically locks to **1-Line** mode so turn directions fit cleanly.
@@ -212,7 +218,7 @@ For users who already run the **Amazfit Zepp app** (on **Amazfit Band 7**, **Ama
 | **Redmi Band / Redmi Watch** | Uses Xiaomi Wear / Vela protocol without Huami Gadgetbridge intent hooks or `.ft` font support. |
 | **Wear OS (Pixel Watch, Galaxy Watch 4+)** | Runs full Android Wear OS — Google Maps already has a native on-watch navigation app. |
 | **Apple Watch (watchOS)** | Closed iOS ecosystem; incompatible with Android `NotificationListenerService` and Gadgetbridge. |
-| **Garmin / Fitbit / Polar** | Proprietary notification/companion protocols not targeted by Gadgetbridge Huami intents. |
+| **Garmin / Polar** | Proprietary notification/companion protocols not targeted by Gadgetbridge Huami intents. |
 
 ---
 

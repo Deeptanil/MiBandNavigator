@@ -98,6 +98,9 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.PEBBLE_TIME_2, BandConnectionMonitor.detectDeviceModelFromName("Pebble Time 2"))
         assertEquals(WatchDeviceModel.PINETIME_WATCH, BandConnectionMonitor.detectDeviceModelFromName("InfiniTime"))
         assertEquals(WatchDeviceModel.BANGLE_JS, BandConnectionMonitor.detectDeviceModelFromName("Bangle.js 2"))
+        assertEquals(WatchDeviceModel.FITBIT_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Fitbit Versa 3"))
+        assertEquals(WatchDeviceModel.FITBIT_TRACKER, BandConnectionMonitor.detectDeviceModelFromName("Fitbit Charge 5"))
+        assertTrue(BandConnectionMonitor.isSupportedBandName("Fitbit Inspire 3"))
         assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))
     }
 
