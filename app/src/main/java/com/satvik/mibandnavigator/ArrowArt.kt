@@ -199,8 +199,16 @@ object ArrowArt {
         } else ""
         val etaOrTotalText = when {
             showEta && timeLeft.isNotEmpty() && compactTotal.isNotEmpty() -> {
-                val combined = "${timeLeft.replace(" mins", "m")}/$compactTotal"
-                if (combined.length <= maxRoadLength) combined else timeLeft
+                val shortEta = timeLeft.replace(" mins", "m").replace(" ", "")
+                val combined = "$shortEta/$compactTotal"
+                when {
+                    combined.length <= maxRoadLength -> combined
+                    shortEta.contains("h") -> {
+                        val compactHourEta = "${shortEta.substringBefore("h")}h/$compactTotal"
+                        if (compactHourEta.length <= maxRoadLength) compactHourEta else timeLeft
+                    }
+                    else -> timeLeft
+                }
             }
             showEta && timeLeft.isNotEmpty() -> timeLeft
             compactTotal.isNotEmpty() -> compactTotal

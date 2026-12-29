@@ -1820,7 +1820,7 @@ fun SettingsScreen(
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
                 WatchDisplaySimulator(
-                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "22:18", "3.4 km", 150),
+                    navData = NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, "15 mins", "3.4 km", 150),
                     style = arrowStyle,
                     showRoadName = showRoadNameEnabled,
                     showEta = showEtaEnabled,
@@ -2483,7 +2483,7 @@ fun WatchDisplaySimulator(
         style == ArrowStyle.IMAGE_NOTIFICATION && !deviceModel.supportsImageNotifications -> ArrowStyle.ASCII_4_LINE
         else -> style
     }
-    val message = remember(navData, style, showRoadName, showEta, showTotalDistance, customLineWidth, customMaxRoadLength, customMaxTotalLines, deviceModel, profile) {
+    val message = remember(navData, style, showRoadName, showEta, showTotalDistance, customLineWidth, customMaxRoadLength, customMaxTotalLines, useHazardSymbol, deviceModel, profile) {
         ArrowArt.formatNotification(
             navData = navData,
             style = style,
