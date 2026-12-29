@@ -46,6 +46,12 @@ class NotificationHelper(private val context: Context) {
         )
         val profile = deviceModel.profile
         val tunerEnabled = sharedPrefs.getBoolean("custom_tuner_enabled", false)
+        val hazardSymMode = sharedPrefs.getString("hazard_symbol_mode", "AUTO") ?: "AUTO"
+        val useHazardSymbol = when (hazardSymMode) {
+            "ICON" -> true
+            "TEXT" -> false
+            else -> deviceModel.supportsHazardSymbol
+        }
         val message = ArrowArt.formatNotification(
             navData = navData,
             style = style,
@@ -60,7 +66,8 @@ class NotificationHelper(private val context: Context) {
             showHazards = showHazards,
             customLineWidth = if (tunerEnabled) sharedPrefs.getInt("custom_line_width", profile.lineWidthChars) else null,
             customMaxRoadLength = if (tunerEnabled) sharedPrefs.getInt("custom_max_road_len", profile.maxRoadLength) else null,
-            customMaxTotalLines = if (tunerEnabled) sharedPrefs.getInt("custom_max_lines", profile.maxTotalLines) else null
+            customMaxTotalLines = if (tunerEnabled) sharedPrefs.getInt("custom_max_lines", profile.maxTotalLines) else null,
+            useHazardSymbol = useHazardSymbol
         )
         if (sharedPrefs.getBoolean("debug_mode", false)) {
             val lineCount = message.body.trimStart('\n').lines().size

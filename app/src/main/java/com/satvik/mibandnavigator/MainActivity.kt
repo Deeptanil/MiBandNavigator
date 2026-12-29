@@ -1315,6 +1315,7 @@ fun SettingsScreen(
     var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", false)) }
     var showTotalDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_total_distance", false)) }
     var hazardAlertsEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("hazard_alerts_enabled", false)) }
+    var hazardSymbolMode by remember { mutableStateOf(sharedPrefs.getString("hazard_symbol_mode", "AUTO") ?: "AUTO") }
     var directBleEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("direct_ble_enabled", false)) }
     var autoBtTriggerEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("auto_bt_trigger_enabled", false)) }
     var autoBtTriggerDevice by remember { mutableStateOf(sharedPrefs.getString("auto_bt_trigger_device", "") ?: "") }
@@ -1441,6 +1442,7 @@ fun SettingsScreen(
                         showEtaEnabled = sharedPrefs.getBoolean("show_eta", false)
                         showTotalDistanceEnabled = sharedPrefs.getBoolean("show_total_distance", false)
                         hazardAlertsEnabled = sharedPrefs.getBoolean("hazard_alerts_enabled", false)
+                        hazardSymbolMode = sharedPrefs.getString("hazard_symbol_mode", "AUTO") ?: "AUTO"
                         directBleEnabled = sharedPrefs.getBoolean("direct_ble_enabled", false)
                         autoBtTriggerEnabled = sharedPrefs.getBoolean("auto_bt_trigger_enabled", false)
                         autoBtTriggerDevice = sharedPrefs.getString("auto_bt_trigger_device", "") ?: ""
@@ -1826,6 +1828,7 @@ fun SettingsScreen(
                     customLineWidth = if (customTunerEnabled) customLineWidth else null,
                     customMaxRoadLength = if (customTunerEnabled) customMaxRoadLen else null,
                     customMaxTotalLines = if (customTunerEnabled) customMaxLines else null,
+                    useHazardSymbol = when (hazardSymbolMode) { "ICON" -> true; "TEXT" -> false; else -> activeDeviceModel.supportsHazardSymbol },
                     deviceModel = activeDeviceModel,
                     zeppBridgeEnabled = isBridgeActiveForDevice
                 )
@@ -1861,6 +1864,28 @@ fun SettingsScreen(
                     checked = hazardAlertsEnabled,
                     onCheckedChange = { hazardAlertsEnabled = it; saveBool("hazard_alerts_enabled", it) }
                 )
+                if (hazardAlertsEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("Hazard Symbol", fontWeight = FontWeight.Medium, color = TextGray, fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    SegmentedSelectorRow(
+                        options = listOf("Auto", "Icon (⚠)", "Text (!)"),
+                        selectedIndex = when (hazardSymbolMode) {
+                            "ICON" -> 1
+                            "TEXT" -> 2
+                            else -> 0
+                        },
+                        onSelected = { idx ->
+                            val mode = when (idx) {
+                                1 -> "ICON"
+                                2 -> "TEXT"
+                                else -> "AUTO"
+                            }
+                            hazardSymbolMode = mode
+                            sharedPrefs.edit().putString("hazard_symbol_mode", mode).apply()
+                        }
+                    )
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
                     title = "Rerouting Alert",
@@ -2445,6 +2470,7 @@ fun WatchDisplaySimulator(
     customLineWidth: Int? = null,
     customMaxRoadLength: Int? = null,
     customMaxTotalLines: Int? = null,
+    useHazardSymbol: Boolean = deviceModel.supportsHazardSymbol,
     deviceModel: WatchDeviceModel = WatchDeviceModel.MI_BAND_5,
     profile: BandDisplayProfile = deviceModel.profile,
     zeppBridgeEnabled: Boolean = false
@@ -2472,7 +2498,8 @@ fun WatchDisplaySimulator(
             showHazards = navData.hazardAlert.isNotEmpty(),
             customLineWidth = customLineWidth,
             customMaxRoadLength = customMaxRoadLength,
-            customMaxTotalLines = customMaxTotalLines
+            customMaxTotalLines = customMaxTotalLines,
+            useHazardSymbol = useHazardSymbol
         )
     }
     val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
@@ -2880,7 +2907,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.24.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.24.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2979,11 +3006,7 @@ private val previewPresets = listOf(
     parsedPreset("HWY EXIT 14B", "500 m", "Take exit 14B toward Airport", "10 min • 4.8 km"),
     parsedPreset("SPEED CAMERA", "300 m", "Speed camera ahead on MG Rd", "6 min • 1.9 km"),
     parsedPreset("TOLL BOOTH", "450 m", "Toll booth ahead on Express Hwy", "9 min • 3.6 km"),
-    PreviewPreset("REROUTE", previewParser.parseMapsData("Rerouting...", "Searching for GPS", "", null, includeRerouting = true)),
-    parsedPreset("YARDS (200YD)", "200 yd", "Turn right onto Baker St", "4 min • 0.9 mi"),
-    parsedPreset("MILES (1.5MI)", "1.5 mi", "Continue straight onto Highway 101", "14 min • 6.2 mi"),
-    parsedPreset("LONG ROAD", "250 m", "Turn left onto Chhatrapati Shivaji Maharaj Terminus Rd", "11 min • 2.7 km"),
-    parsedPreset("SPANISH TURN", "200 m", "Gira a la izquierda hacia Gran Vía", "7 min • 1.8 km")
+    PreviewPreset("REROUTE", previewParser.parseMapsData("Rerouting...", "Searching for GPS", "", null, includeRerouting = true))
 )
 
 @Composable
@@ -2998,6 +3021,7 @@ fun TestNavigationSection() {
     val customLineWidth = if (customTunerEnabled) sharedPrefs.getInt("custom_line_width", 11) else null
     val customMaxRoadLen = if (customTunerEnabled) sharedPrefs.getInt("custom_max_road_len", 10) else null
     val customMaxLines = if (customTunerEnabled) sharedPrefs.getInt("custom_max_lines", 11) else null
+    val hazardSymMode = sharedPrefs.getString("hazard_symbol_mode", "AUTO") ?: "AUTO"
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val activeDeviceModel = remember { BandConnectionMonitor(context).resolveActiveDeviceModel(sharedPrefs) }
     val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) && activeDeviceModel.supportsZeppOs
@@ -3060,6 +3084,7 @@ fun TestNavigationSection() {
                     customLineWidth = customLineWidth,
                     customMaxRoadLength = customMaxRoadLen,
                     customMaxTotalLines = customMaxLines,
+                    useHazardSymbol = when (hazardSymMode) { "ICON" -> true; "TEXT" -> false; else -> activeDeviceModel.supportsHazardSymbol },
                     deviceModel = activeDeviceModel,
                     zeppBridgeEnabled = zeppBridgeEnabled
                 )

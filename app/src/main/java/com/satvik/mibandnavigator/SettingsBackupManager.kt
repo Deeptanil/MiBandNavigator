@@ -40,7 +40,8 @@ object SettingsBackupManager {
     private val stringKeys = listOf(
         BandConnectionMonitor.PREF_DEVICE_MODEL,
         "night_mode_restore",
-        "auto_bt_trigger_device"
+        "auto_bt_trigger_device",
+        "hazard_symbol_mode"
     )
 
     private val intKeys = listOf(

@@ -394,7 +394,7 @@ class ArrowArtTest {
             showTotalDistance = true,
             showHazards = true
         )
-        assertTrue(totalAndHazard.body.contains("! CAMERA"))
+        assertTrue(totalAndHazard.body.contains("! CAM"))
         assertTrue(totalAndHazard.body.lines().size <= BandDisplayProfile.COMPACT_4_5.maxTotalLines - 1)
 
         val rerouteMsg = ArrowArt.formatNotification(
@@ -404,5 +404,12 @@ class ArrowArtTest {
             customLineWidth = 14
         )
         assertTrue(rerouteMsg.body.contains("REROUTE"))
+
+        val narrowTitle = ArrowArt.formatTitle(NavData("10 m", "MG Rd", NavDirection.TURN_RIGHT, distanceMeters = 10), maxChars = 10)
+        assertEquals("10M R", narrowTitle)
+
+        assertEquals("! CAM", ArrowArt.formatHazardAlert("! CAMERA", maxChars = 10, useSymbol = false))
+        assertEquals("⚠ CAM", ArrowArt.formatHazardAlert("! CAMERA", maxChars = 10, useSymbol = true))
+        assertEquals("⚠ CAMERA", ArrowArt.formatHazardAlert("! CAMERA", maxChars = 16, useSymbol = true))
     }
 }

@@ -160,7 +160,8 @@ object ArrowArt {
         showHazards: Boolean = false,
         customLineWidth: Int? = null,
         customMaxRoadLength: Int? = null,
-        customMaxTotalLines: Int? = null
+        customMaxTotalLines: Int? = null,
+        useHazardSymbol: Boolean = false
     ): BandMessage {
         val lineWidthChars = customLineWidth?.coerceIn(8, 28) ?: profile.lineWidthChars
         val maxRoadLength = customMaxRoadLength?.coerceIn(6, 26) ?: profile.maxRoadLength
@@ -174,9 +175,9 @@ object ArrowArt {
         }
         val distLine = formatDistanceTag(navData.distance, navData.distanceMeters)
         val actionLine = if (showHazards && navData.hazardAlert.isNotEmpty()) {
-            "WARNING"
+            if (maxRoadLength <= 10) (if (useHazardSymbol) "⚠ WARN" else "WARN") else "WARNING"
         } else {
-            formatActionTag(navData.direction, navData.exitNumber)
+            formatActionTag(navData.direction, navData.exitNumber, maxRoadLength)
         }
         val effectiveArrowDir = if (navData.direction == NavDirection.ROUNDABOUT && navData.roundaboutDirection != null) {
             navData.roundaboutDirection
@@ -210,9 +211,9 @@ object ArrowArt {
         val bothEtaAndRoadVisible = etaOrTotalText.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
             val primaryLine = when {
-                navData.isRerouting -> centerTextForBand("REROUTE", lineWidthChars)
-                showHazards && navData.hazardAlert.isNotEmpty() -> centerTextForBand(navData.hazardAlert.take(maxRoadLength), lineWidthChars)
-                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(maxRoadLength), lineWidthChars)
+                navData.isRerouting -> centerTextForBand(if (maxRoadLength < 7) "RECALC" else "REROUTE", lineWidthChars)
+                showHazards && navData.hazardAlert.isNotEmpty() -> centerTextForBand(formatHazardAlert(navData.hazardAlert, maxRoadLength, useHazardSymbol), lineWidthChars)
+                navData.nextInstruction.isNotEmpty() -> centerTextForBand(abbreviateNextInstruction(navData.nextInstruction, maxRoadLength), lineWidthChars)
                 navData.laneGuidance.isNotEmpty() -> centerTextForBand(formatLaneGuidance(navData.laneGuidance, maxRoadLength), lineWidthChars)
                 navData.direction == NavDirection.ROUNDABOUT &&
                     !(effectiveStyle == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
@@ -281,9 +282,12 @@ object ArrowArt {
         return FULL_WIDTH_SPACE.toString().repeat(spaces) + text
     }
 
-    fun formatTitle(navData: NavData): String {
+    fun formatTitle(navData: NavData, maxChars: Int = 11): String {
         val distTag = formatDistanceTag(navData.distance, navData.distanceMeters)
-        val actionTag = formatActionTag(navData.direction, navData.exitNumber)
+        val actionTag = formatActionTag(navData.direction, navData.exitNumber, if (maxChars <= 10) 8 else maxChars)
+        if (maxChars <= 10) {
+            return listOf(distTag, actionTag).filter { it.isNotEmpty() }.joinToString(" ").take(maxChars).trim()
+        }
         return "$distTag\n$actionTag".trim()
     }
 
@@ -438,19 +442,66 @@ object ArrowArt {
         return result.replace('\n', ' ').take(maxChars).trimEnd()
     }
 
-    private fun formatActionTag(direction: NavDirection, exitNumber: Int?): String = when (direction) {
-        NavDirection.TURN_LEFT, NavDirection.TURN_RIGHT -> "TURN"
-        NavDirection.SHARP_LEFT, NavDirection.SHARP_RIGHT -> "SHARP"
-        NavDirection.SLIGHT_LEFT, NavDirection.SLIGHT_RIGHT -> "SLIGHT"
-        NavDirection.STRAIGHT -> "STRAIGHT"
-        NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
-        NavDirection.ROUNDABOUT -> "ROUNDABOUT"
-        NavDirection.MERGE -> "MERGE"
-        NavDirection.KEEP_LEFT, NavDirection.KEEP_RIGHT -> "KEEP"
-        NavDirection.RAMP_LEFT, NavDirection.RAMP_RIGHT -> "RAMP"
-        NavDirection.FLYOVER -> "FLYOVER"
-        NavDirection.ARRIVE, NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT -> "ARRIVE"
-        NavDirection.UNKNOWN -> "NAV"
+    fun formatHazardAlert(rawHazard: String, maxChars: Int, useSymbol: Boolean): String {
+        val prefix = if (useSymbol) "⚠" else "!"
+        val upper = rawHazard.uppercase()
+        val label = when {
+            upper.contains("CAMERA") -> if (maxChars <= 10) "CAM" else "CAMERA"
+            upper.contains("POLICE") -> if (maxChars <= 10) "POL" else "POLICE"
+            upper.contains("CRASH") -> if (maxChars <= 10) "CRSH" else "CRASH"
+            upper.contains("WORK") -> if (maxChars <= 10) "WRK" else "WORK"
+            upper.contains("TOLL") -> "TOLL"
+            else -> if (maxChars <= 10) "HAZ" else "HAZARD"
+        }
+        return "$prefix $label".take(maxChars).trimEnd()
+    }
+
+    private fun abbreviateNextInstruction(raw: String, maxChars: Int): String {
+        if (raw.length <= maxChars) return raw
+        return raw.replace("THEN ", "THN ")
+            .replace("LEFT", "L")
+            .replace("RIGHT", "R")
+            .replace(" ", "")
+            .take(maxChars)
+            .trimEnd()
+    }
+
+    private fun formatActionTag(direction: NavDirection, exitNumber: Int?, maxChars: Int = 11): String {
+        if (maxChars <= 8) {
+            return when (direction) {
+                NavDirection.TURN_LEFT -> "L"
+                NavDirection.TURN_RIGHT -> "R"
+                NavDirection.SHARP_LEFT -> "SHP L"
+                NavDirection.SHARP_RIGHT -> "SHP R"
+                NavDirection.SLIGHT_LEFT -> "SLT L"
+                NavDirection.SLIGHT_RIGHT -> "SLT R"
+                NavDirection.STRAIGHT -> "STR"
+                NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTRN"
+                NavDirection.ROUNDABOUT -> if (exitNumber != null) "RND E$exitNumber" else "RND"
+                NavDirection.MERGE -> "MRG"
+                NavDirection.KEEP_LEFT -> "KP L"
+                NavDirection.KEEP_RIGHT -> "KP R"
+                NavDirection.RAMP_LEFT -> "RMP L"
+                NavDirection.RAMP_RIGHT -> "RMP R"
+                NavDirection.FLYOVER -> "FLY"
+                NavDirection.ARRIVE, NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT -> "END"
+                NavDirection.UNKNOWN -> "NAV"
+            }
+        }
+        return when (direction) {
+            NavDirection.TURN_LEFT, NavDirection.TURN_RIGHT -> "TURN"
+            NavDirection.SHARP_LEFT, NavDirection.SHARP_RIGHT -> "SHARP"
+            NavDirection.SLIGHT_LEFT, NavDirection.SLIGHT_RIGHT -> "SLIGHT"
+            NavDirection.STRAIGHT -> "STRAIGHT"
+            NavDirection.U_TURN, NavDirection.U_TURN_LEFT, NavDirection.U_TURN_RIGHT -> "UTURN"
+            NavDirection.ROUNDABOUT -> "ROUNDABOUT"
+            NavDirection.MERGE -> "MERGE"
+            NavDirection.KEEP_LEFT, NavDirection.KEEP_RIGHT -> "KEEP"
+            NavDirection.RAMP_LEFT, NavDirection.RAMP_RIGHT -> "RAMP"
+            NavDirection.FLYOVER -> "FLYOVER"
+            NavDirection.ARRIVE, NavDirection.ARRIVE_LEFT, NavDirection.ARRIVE_RIGHT -> "ARRIVE"
+            NavDirection.UNKNOWN -> "NAV"
+        }
     }
 
     private fun renderCompactLine(direction: NavDirection, exitNumber: Int?): String = when (direction) {
