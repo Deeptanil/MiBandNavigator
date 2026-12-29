@@ -1552,7 +1552,6 @@ fun SettingsScreen(
 
                 when (page) {
                     SettingsSubPage.WATCH -> {
-        Text("WATCH & CONNECTION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Band / Watch Model", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
@@ -1748,7 +1747,6 @@ fun SettingsScreen(
                     }
 
                     SettingsSubPage.DISPLAY -> {
-        Text("DISPLAY & PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Arrow Mode", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
@@ -1836,7 +1834,6 @@ fun SettingsScreen(
                     }
 
                     SettingsSubPage.NAVIGATION -> {
-        Text("NAVIGATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Driving Side", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
@@ -1950,7 +1947,6 @@ fun SettingsScreen(
                     }
 
                     SettingsSubPage.VIBRATION_POWER -> {
-        Text("VIBRATION & ALERTS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
@@ -2029,8 +2025,7 @@ fun SettingsScreen(
         }
 
         if (activeDeviceModel.supportsHuamiIntents || arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
-            Spacer(modifier = Modifier.height(20.dp))
-            Text("BAND DISPLAY & POWER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (arrowStyle != ArrowStyle.ZEPP_MINI_APP) {
@@ -2107,7 +2102,6 @@ fun SettingsScreen(
                     }
 
                     SettingsSubPage.APP_WIDGET_BACKUP -> {
-        Text("APP & BACKUP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -2219,8 +2213,7 @@ fun SettingsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-        Text("HOME-SCREEN WIDGET", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Zero-battery widget — updates only when you tap or change watch settings.", fontSize = 12.sp, color = TextGray)
@@ -2252,7 +2245,6 @@ fun SettingsScreen(
                     }
 
                     SettingsSubPage.DEVELOPER -> {
-        Text("DEVELOPER OPTIONS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
@@ -2888,7 +2880,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.24.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.24.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
