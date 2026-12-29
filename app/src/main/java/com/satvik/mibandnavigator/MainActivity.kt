@@ -1944,7 +1944,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.20.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.20.3", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2686,7 +2686,7 @@ fun OnboardingWizard(
                             Spacer(modifier = Modifier.height(8.dp))
                             val dynamicTips = remember(activeDeviceModel) {
                                 buildList {
-                                    add("Allow notifications for Wrist Navigator in Gadgetbridge or your watch's companion app (make sure 'Ignore min-priority notifications' is OFF in Gadgetbridge).")
+                                    add("Allow notifications for Wrist Navigator in Gadgetbridge or your watch's companion app.")
                                     if (activeDeviceModel.profile.supportsPixelTiles) {
                                         add("Supports 96×96 Pixel Tiles (.ft font) in Gadgetbridge.")
                                     }
