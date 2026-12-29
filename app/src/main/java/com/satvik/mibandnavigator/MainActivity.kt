@@ -817,48 +817,48 @@ fun SetupScreen(onRerunOnboarding: () -> Unit = {}) {
         Spacer(modifier = Modifier.height(24.dp))
         Text("SETUP STEPS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
 
-        SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Nearby Devices, and Post Notifications.")
-        SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Allowlist in Gadgetbridge / Zepp", desc = "Enable app alerts for MiBand Navigator (com.deeptanil.mibandnavigator).")
-        SetupStepCard(step = "3", icon = Icons.Default.Vibration, title = "Enable Gadgetbridge Auto-Mute (Optional)", desc = "In Gadgetbridge -> Developer options -> Intent API, enable 'Allow 3rd party apps to change settings' and restart Gadgetbridge for tiered 1x/3x/4x vibrations.")
-        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Traffic Side", desc = "Choose 1-Line, ASCII, Bold, or Tiles (after flashing MiBand5_Tiles_v7.ft), toggle Road Name / ETA, and set Left/Right-Hand Traffic in Settings.")
-        SetupStepCard(step = "5", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Verify wrapping in the Preview Bench, then start Google Maps, Waze, OsmAnd, or Mappls.")
+        SetupStepCard(step = "1", icon = Icons.Default.Settings, title = "Grant Permissions", desc = "Allow Notification Access, Bluetooth, and Notifications so the app can read turns and send them to your watch.")
+        SetupStepCard(step = "2", icon = Icons.Default.NotificationsActive, title = "Enable Alerts in Your Watch App", desc = "Turn on app notifications for Wrist Navigator inside Gadgetbridge, Zepp, Mi Fitness, or your watch's companion app.")
+        SetupStepCard(step = "3", icon = Icons.Default.Vibration, title = "Smart Vibration Control (Optional)", desc = "In Gadgetbridge -> Developer options, allow 3rd-party apps to change settings and restart Gadgetbridge for gentle turn vibrations.")
+        SetupStepCard(step = "4", icon = Icons.Default.Tune, title = "Pick Style & Driving Side", desc = "Choose 1-Line, Classic, Solid Arrow, or HD Icons (with MiBand5_Tiles_v7.ft), toggle Road Name / ETA, and pick Left or Right hand drive.")
+        SetupStepCard(step = "5", icon = Icons.Default.Navigation, title = "Test & Ride", desc = "Send a quick test alert on the Navigate tab, then start Google Maps, Waze, OsmAnd, or Mappls.")
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("GUIDES & RESOURCES", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 12.dp))
 
         GuideLinkCard(
-            title = "Full Setup & Gadgetbridge Guide",
-            subtitle = "Gadgetbridge pairing, Auto-Mute Intent API, and Play Protect tips",
+            title = "Full Setup & Watch Guide",
+            subtitle = "Step-by-step pairing, smart vibrations, and install help",
             icon = Icons.AutoMirrored.Filled.MenuBook,
             onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md") }
         )
         GuideLinkCard(
-            title = "Gadgetbridge Official Docs",
-            subtitle = "Huami / Xiaomi server pairing & auth key documentation",
+            title = "Gadgetbridge Pairing Help",
+            subtitle = "How to connect Mi Band / Amazfit watches to Gadgetbridge",
             icon = Icons.Default.BluetoothConnected,
             onClick = { openUrl("https://gadgetbridge.org/basics/pairing/huami-xiaomi-server/") }
         )
         GuideLinkCard(
-            title = "XiaomiKey Auth Key Tool",
-            subtitle = "Online tool by melianmiko to fetch your band's auth key",
+            title = "Auth Key Finder",
+            subtitle = "Get your band's pairing key for Gadgetbridge",
             icon = Icons.Default.VpnKey,
             onClick = { openUrl("https://xiaomikey.mmk.pw/") }
         )
         GuideLinkCard(
-            title = "Custom Fonts (.ft) for Mi Band 5",
-            subtitle = "Flash MiBand5_Tiles_v7.ft for 4x4 Pixel Tiles",
+            title = "HD Icons Font for Mi Band 5",
+            subtitle = "Install MiBand5_Tiles_v7.ft for crisp 4x4 HD arrow icons",
             icon = Icons.Default.FontDownload,
             onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#4-custom-ft-fonts-bold-block--pixel-tiles--mi-band-5-only") }
         )
         GuideLinkCard(
-            title = "Watch Compatibility Matrix",
-            subtitle = "Modes, Auto-Mute & .ft support across Mi Band 4–9",
+            title = "Supported Watches List",
+            subtitle = "Check which features work on your watch model",
             icon = Icons.Default.Watch,
             onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/blob/master/docs/GUIDE.md#6-watch-compatibility-matrix") }
         )
         GuideLinkCard(
-            title = "GitHub Releases",
-            subtitle = "View changelogs and download signed APKs",
+            title = "Download Updates",
+            subtitle = "See what's new and download the latest app releases",
             icon = Icons.Default.SystemUpdate,
             onClick = { openUrl("https://github.com/Deeptanil/WristNavigator/releases") }
         )
@@ -1348,7 +1348,7 @@ fun SettingsScreen(
                 gpxSummary = parsed
                 gpxStepIndex = 0
                 if (parsed == null) {
-                    backupStatus = "Could not parse GPX track points."
+                    backupStatus = "That file doesn't look like a valid GPX route."
                 }
             }
         }
@@ -1540,8 +1540,8 @@ fun SettingsScreen(
                 if (isZeppOsProfileSelected) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
-                        title = "Watch App Bridge (Untested)",
-                        subtitle = "Runs local 127.0.0.1:47892 server only during active nav (Zepp OS / Pebble)",
+                        title = "Watch App Bridge (Beta)",
+                        subtitle = "Connects directly to the Wrist Navigator watch app while riding",
                         checked = zeppOsBridgeEnabled,
                         onCheckedChange = {
                             zeppOsBridgeEnabled = it
@@ -1557,8 +1557,8 @@ fun SettingsScreen(
                 if (activeDeviceModel == WatchDeviceModel.BANGLE_JS || activeDeviceModel == WatchDeviceModel.PINETIME_WATCH) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
-                        title = "Direct BLE Mode (Untested)",
-                        subtitle = "Push turns directly over BLE UART without Gadgetbridge",
+                        title = "Direct Watch Connection (Beta)",
+                        subtitle = "Send turns straight to your watch over Bluetooth without Gadgetbridge",
                         checked = directBleEnabled,
                         onCheckedChange = {
                             directBleEnabled = it
@@ -1671,21 +1671,21 @@ fun SettingsScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
                     title = "Show Road Name",
-                    subtitle = "Off replaces road line with a blank line",
+                    subtitle = "Displays the street or highway name below the distance",
                     checked = showRoadNameEnabled,
                     onCheckedChange = { showRoadNameEnabled = it; saveBool("show_road_name", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
-                    title = "Show ETA",
-                    subtitle = "Off replaces ETA line with a blank line",
+                    title = "Show Time Left (ETA)",
+                    subtitle = "Displays how many minutes are left to your destination",
                     checked = showEtaEnabled,
                     onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
                     title = "Show Total Distance",
-                    subtitle = "Shows remaining trip distance cleanly in 1 line without breaking alignment",
+                    subtitle = "Displays total remaining trip distance alongside your ETA",
                     checked = showTotalDistanceEnabled,
                     onCheckedChange = { showTotalDistanceEnabled = it; saveBool("show_total_distance", it) }
                 )
@@ -1738,23 +1738,23 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
-                    title = "Rerouting / Off-Route Alert",
-                    subtitle = "Sends a REROUTE warning if Maps recalculates your route",
+                    title = "Rerouting Alert",
+                    subtitle = "Warns you on your wrist if Maps recalculates your route",
                     checked = rerouteAlertEnabled,
                     onCheckedChange = { rerouteAlertEnabled = it; saveBool("reroute_alert_enabled", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 SettingsToggleRow(
-                    title = "Helmet TTS Voice Prompts",
-                    subtitle = "Speaks turn instructions via Android Text-to-Speech",
+                    title = "Spoken Voice Prompts",
+                    subtitle = "Reads turn directions aloud through your helmet headset or phone",
                     checked = ttsVoiceEnabled,
                     onCheckedChange = { ttsVoiceEnabled = it; saveBool("tts_voice_enabled", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
-                Text("Offline GPX Route Import (Beta)", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text("Offline GPX Route (Beta)", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(
                     text = gpxSummary?.let { "${it.routeName} • ${"%.1f".format(it.totalDistanceMeters / 1000.0)} km • ${it.steps.size} turns" }
-                        ?: "Import a .gpx cycling/hiking file to preview & navigate via phone GPS",
+                        ?: "Load a saved .gpx cycling or hiking route and navigate using phone GPS",
                     fontSize = 12.sp,
                     color = TextGray
                 )
@@ -1890,8 +1890,8 @@ fun SettingsScreen(
                 if (activeDeviceModel.supportsHuamiIntents) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
-                        title = "Auto-Mute Band (Gadgetbridge)",
-                        subtitle = "0x on refresh, 1x far, 3x <=50m, 4x for other apps",
+                        title = "Smart Vibration (Gadgetbridge)",
+                        subtitle = "Quiet on updates, gentle far away, strong near turns & normal for chats",
                         checked = autoMuteGadgetbridge,
                         onCheckedChange = { autoMuteGadgetbridge = it; saveBool("auto_mute_gadgetbridge", it) }
                     )
@@ -1952,8 +1952,8 @@ fun SettingsScreen(
                             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                         }
                         SettingsToggleRow(
-                            title = "Disable Night Mode on Trip",
-                            subtitle = "Turns off band Night Mode while navigating (Intent API)",
+                            title = "Bright Screen on Ride",
+                            subtitle = "Temporarily turns off watch Night Mode while navigating",
                             checked = disableNightModeNav,
                             onCheckedChange = { disableNightModeNav = it; saveBool("disable_night_mode_nav", it) }
                         )
@@ -2060,7 +2060,7 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("Settings Backup", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
-                Text("Export or restore your watch profile, arrow style, and alert settings as JSON.", fontSize = 12.sp, color = TextGray)
+                Text("Export or restore your watch, display, and alert preferences.", fontSize = 12.sp, color = TextGray)
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
@@ -2149,7 +2149,7 @@ fun SettingsScreen(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                     SettingsToggleRow(
                         title = "Debug Mode",
-                        subtitle = "Captures payloads, parsed turns, and formatting into in-app diagnostics + Logcat",
+                        subtitle = "Records navigation details so you can inspect or share logs if something looks wrong",
                         checked = debugEnabled,
                         onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) }
                     )
@@ -2766,7 +2766,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.23.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.23.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -3529,22 +3529,22 @@ fun OnboardingWizard(
                                 buildList {
                                     add("Allow notifications for Wrist Navigator in Gadgetbridge or your watch's companion app.")
                                     if (activeDeviceModel.profile.supportsPixelTiles) {
-                                        add("Supports 96×96 Pixel Tiles (.ft font) in Gadgetbridge.")
+                                        add("Supports 4×4 HD Icon arrows in Gadgetbridge (MiBand5_Tiles_v7.ft).")
                                     }
                                     if (activeDeviceModel.supportsImageNotifications) {
-                                        add("Supports Image alerts (BigPictureStyle vector arrows) — select 'Image' below if your companion app shows notification pictures.")
+                                        add("Supports Image arrows — choose 'Image' below if your watch app shows notification pictures.")
                                     }
                                     if (activeDeviceModel.supportsGbNavigationIntent) {
-                                        add("Emits Gadgetbridge native NAVIGATION_INFO intents automatically.")
+                                        add("Works with Gadgetbridge's built-in watch navigation screen.")
                                     }
                                     if (activeDeviceModel.supportsHuamiIntents) {
-                                        add("Supports Gadgetbridge Auto-Mute, Custom Vibration Pulses, and Night Mode Override.")
+                                        add("Supports Smart Vibration, Custom Pulses, and Bright Screen on Ride.")
                                     }
                                     if (activeDeviceModel.supportsZeppOs) {
-                                        add("Supports dedicated Watch App mode (see setup guide below).")
+                                        add("Supports the dedicated Watch App mode (see setup guide below).")
                                     }
                                     activeDeviceModel.maxPayloadBytes?.let { limit ->
-                                        add("Payloads are automatically capped to <= $limit UTF-8 bytes for this watch.")
+                                        add("Text is automatically kept short so it fits cleanly on this watch's small screen.")
                                     }
                                 }
                             }
