@@ -75,4 +75,49 @@ class AppUpdaterTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun deleteCachedBuildDeletesSkippedApkAndTempFile() {
+        val dir = createTempDirectory("skip-test").toFile()
+        try {
+            val apk = File(dir, "app-release-b96.apk").apply { writeText("apk") }
+            val tmp = File(dir, "app-release-b96.apk.tmp").apply { writeText("tmp") }
+
+            AppUpdater.deleteCachedBuildInDir(dir, 96L)
+
+            assertFalse(apk.exists())
+            assertFalse(tmp.exists())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun dailyNotificationThrottleAllowsOncePerDayPerBuild() {
+        val now = 1_700_000_000_000L
+        assertFalse(
+            AppUpdater.shouldNotifyWithinInterval(
+                lastBuild = 96L,
+                lastAtMs = now - 60_000L,
+                buildCode = 96L,
+                nowMs = now
+            )
+        )
+        assertTrue(
+            AppUpdater.shouldNotifyWithinInterval(
+                lastBuild = 96L,
+                lastAtMs = now - AppUpdater.DAILY_NOTIFY_INTERVAL_MS - 1L,
+                buildCode = 96L,
+                nowMs = now
+            )
+        )
+        assertTrue(
+            AppUpdater.shouldNotifyWithinInterval(
+                lastBuild = 95L,
+                lastAtMs = now - 1_000L,
+                buildCode = 96L,
+                nowMs = now
+            )
+        )
+    }
 }

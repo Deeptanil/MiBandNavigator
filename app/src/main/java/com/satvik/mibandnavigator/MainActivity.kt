@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UpdateCheckReceiver.scheduleDaily(this)
+        handleUpdateInstallIntent(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -103,6 +105,20 @@ class MainActivity : ComponentActivity() {
             permissionLauncher.launch(permissions.toTypedArray())
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleUpdateInstallIntent(intent)
+    }
+
+    private fun handleUpdateInstallIntent(intent: Intent?) {
+        val buildCode = intent?.getLongExtra(AppUpdater.EXTRA_INSTALL_UPDATE_BUILD, -1L) ?: -1L
+        if (buildCode > 0L) {
+            intent?.removeExtra(AppUpdater.EXTRA_INSTALL_UPDATE_BUILD)
+            AppUpdater.installCachedBuild(this, buildCode)
+        }
+    }
 }
 
 @Composable
@@ -118,14 +134,23 @@ fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
     var isCachedReady by remember { mutableStateOf(false) }
     var updateError by remember { mutableStateOf<String?>(null) }
 
-    fun handleDetectedUpdate(update: AppUpdateInfo) {
+    fun handleDetectedUpdate(update: AppUpdateInfo, fromManualCheck: Boolean = false) {
+        if (!fromManualCheck && AppUpdater.isVersionSkipped(context, update.buildCode)) return
         AppUpdater.cleanupSupersededUpdates(context, update.buildCode)
         availableUpdate = update
         val alreadyCached = AppUpdater.isUpdateCached(context, update)
         isCachedReady = alreadyCached
         updateError = null
-        AppUpdater.notifyUpdateAvailable(context, update)
-        if (!alreadyCached && !isDownloading) {
+        if (alreadyCached) {
+            if (fromManualCheck || AppUpdater.shouldNotifyReady(context, update.buildCode)) {
+                AppUpdater.notifyUpdateReady(context, update)
+            }
+            return
+        }
+        if (fromManualCheck || AppUpdater.shouldNotifyAvailable(context, update.buildCode)) {
+            AppUpdater.notifyUpdateAvailable(context, update)
+        }
+        if (!isDownloading) {
             isDownloading = true
             downloadProgress = 0f
             scope.launch {
@@ -138,11 +163,22 @@ fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
                 }
                 isDownloading = false
                 isCachedReady = AppUpdater.isUpdateCached(context, update)
-                if (!ok) {
+                if (isCachedReady) {
+                    AppUpdater.notifyUpdateReady(context, update)
+                } else if (!ok) {
                     updateError = "Auto-download failed. Tap to retry."
                 }
             }
         }
+    }
+
+    fun skipDetectedUpdate(update: AppUpdateInfo) {
+        AppUpdater.skipUpdate(context, update.buildCode)
+        availableUpdate = null
+        isDownloading = false
+        downloadProgress = 0f
+        isCachedReady = false
+        updateError = null
     }
 
     LaunchedEffect(Unit) {
@@ -205,6 +241,9 @@ fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
                         availableUpdate?.let { update ->
                             if (isCachedReady) startDownloadOrInstall(update) else selectedTab = 2
                         }
+                    },
+                    onSkipUpdate = {
+                        availableUpdate?.let(::skipDetectedUpdate)
                     }
                 )
                 1 -> SetupScreen(onRerunOnboarding = { showOnboarding = true })
@@ -214,8 +253,9 @@ fun MainAppController(onRequestRuntimePermissions: () -> Unit = {}) {
                     isDownloading = isDownloading,
                     downloadProgress = downloadProgress,
                     updateError = updateError,
-                    onUpdateFound = { update -> handleDetectedUpdate(update) },
-                    onActionUpdate = { update -> startDownloadOrInstall(update) }
+                    onUpdateFound = { update -> handleDetectedUpdate(update, fromManualCheck = true) },
+                    onActionUpdate = { update -> startDownloadOrInstall(update) },
+                    onSkipUpdate = { update -> skipDetectedUpdate(update) }
                 )
             }
         }
@@ -368,7 +408,8 @@ fun NavigateScreen(
     isCachedReady: Boolean = false,
     isDownloading: Boolean = false,
     downloadProgress: Float = 0f,
-    onUpdateBannerClick: () -> Unit = {}
+    onUpdateBannerClick: () -> Unit = {},
+    onSkipUpdate: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -470,15 +511,26 @@ fun NavigateScreen(
                                 )
                             }
                         }
-                        if (isCachedReady) {
-                            Surface(color = CyanAccent, shape = RoundedCornerShape(8.dp)) {
-                                Text(
-                                    "Install",
-                                    color = Color.Black,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            TextButton(
+                                onClick = onSkipUpdate,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text("Skip", color = TextGray, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            if (isCachedReady) {
+                                Surface(color = CyanAccent, shape = RoundedCornerShape(8.dp)) {
+                                    Text(
+                                        "Install",
+                                        color = Color.Black,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -1007,7 +1059,8 @@ fun SettingsScreen(
     downloadProgress: Float = 0f,
     updateError: String? = null,
     onUpdateFound: (AppUpdateInfo) -> Unit = {},
-    onActionUpdate: (AppUpdateInfo) -> Unit = {}
+    onActionUpdate: (AppUpdateInfo) -> Unit = {},
+    onSkipUpdate: (AppUpdateInfo) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1521,20 +1574,35 @@ fun SettingsScreen(
                         )
                     }
                     if (availableUpdate != null) {
-                        Button(
-                            enabled = !isDownloading,
-                            onClick = { onActionUpdate(availableUpdate) },
-                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = when {
-                                    isDownloading -> "${(downloadProgress * 100).toInt()}%"
-                                    isCachedReady -> "Install Now"
-                                    else -> "Download"
+                            OutlinedButton(
+                                onClick = {
+                                    onSkipUpdate(availableUpdate)
+                                    updateStatus = "Skipped v${availableUpdate.versionName}"
                                 },
-                                color = Color.Black,
-                                fontWeight = FontWeight.Bold
-                            )
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Text("Skip", color = TextGray, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                            Button(
+                                enabled = !isDownloading,
+                                onClick = { onActionUpdate(availableUpdate) },
+                                colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                            ) {
+                                Text(
+                                    text = when {
+                                        isDownloading -> "${(downloadProgress * 100).toInt()}%"
+                                        isCachedReady -> "Install Now"
+                                        else -> "Download"
+                                    },
+                                    color = Color.Black,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     } else {
                         Button(
@@ -2033,7 +2101,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.20.4", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.21.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

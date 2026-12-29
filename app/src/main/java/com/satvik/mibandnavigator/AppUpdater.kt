@@ -31,6 +31,15 @@ object AppUpdater {
     )
     private const val UPDATE_CHANNEL_ID = "app_update_channel"
     private const val UPDATE_NOTIFICATION_ID = 2001
+    private const val UPDATE_READY_NOTIFICATION_ID = 2002
+    private const val PREFS_NAME = "NavSettings"
+    private const val PREF_SKIPPED_BUILD = "skipped_update_build"
+    private const val PREF_LAST_NOTIFIED_BUILD = "last_update_notified_build"
+    private const val PREF_LAST_NOTIFIED_AT = "last_update_notified_at_ms"
+    private const val PREF_LAST_READY_BUILD = "last_update_ready_notified_build"
+    private const val PREF_LAST_READY_AT = "last_update_ready_notified_at_ms"
+    const val EXTRA_INSTALL_UPDATE_BUILD = "extra_install_update_build"
+    const val DAILY_NOTIFY_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
     suspend fun checkForUpdate(context: Context): AppUpdateInfo? = withContext(Dispatchers.IO) {
         val currentCode = getCurrentVersionCode(context)
@@ -100,18 +109,77 @@ object AppUpdater {
         }
     }
 
-    fun notifyUpdateAvailable(context: Context, update: AppUpdateInfo) {
+    fun isVersionSkipped(context: Context, buildCode: Long): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getLong(PREF_SKIPPED_BUILD, -1L) == buildCode
+    }
+
+    fun skipUpdate(context: Context, buildCode: Long) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putLong(PREF_SKIPPED_BUILD, buildCode).apply()
+        deleteCachedBuildInDir(File(context.cacheDir, "updates"), buildCode)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(UPDATE_NOTIFICATION_ID)
+        manager.cancel(UPDATE_READY_NOTIFICATION_ID)
+    }
+
+    internal fun deleteCachedBuildInDir(updatesDir: File, buildCode: Long) {
+        if (!updatesDir.exists()) return
+        File(updatesDir, "app-release-b$buildCode.apk").delete()
+        File(updatesDir, "app-release-b$buildCode.apk.tmp").delete()
+    }
+
+    fun shouldNotifyAvailable(context: Context, buildCode: Long, nowMs: Long = System.currentTimeMillis()): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return shouldNotifyWithinInterval(
+            lastBuild = prefs.getLong(PREF_LAST_NOTIFIED_BUILD, -1L),
+            lastAtMs = prefs.getLong(PREF_LAST_NOTIFIED_AT, 0L),
+            buildCode = buildCode,
+            nowMs = nowMs
+        )
+    }
+
+    fun shouldNotifyReady(context: Context, buildCode: Long, nowMs: Long = System.currentTimeMillis()): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return shouldNotifyWithinInterval(
+            lastBuild = prefs.getLong(PREF_LAST_READY_BUILD, -1L),
+            lastAtMs = prefs.getLong(PREF_LAST_READY_AT, 0L),
+            buildCode = buildCode,
+            nowMs = nowMs
+        )
+    }
+
+    internal fun shouldNotifyWithinInterval(
+        lastBuild: Long,
+        lastAtMs: Long,
+        buildCode: Long,
+        nowMs: Long,
+        intervalMs: Long = DAILY_NOTIFY_INTERVAL_MS
+    ): Boolean {
+        if (lastBuild != buildCode) return true
+        return (nowMs - lastAtMs) >= intervalMs
+    }
+
+    private fun ensureUpdateChannel(manager: NotificationManager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 UPDATE_CHANNEL_ID,
                 "App Updates",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifies when a new MiBand Navigator release is available"
+                description = "Notifies when a new Wrist Navigator release is available or ready to install"
             }
             manager.createNotificationChannel(channel)
         }
+    }
+
+    fun notifyUpdateAvailable(context: Context, update: AppUpdateInfo) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureUpdateChannel(manager)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putLong(PREF_LAST_NOTIFIED_BUILD, update.buildCode)
+            .putLong(PREF_LAST_NOTIFIED_AT, System.currentTimeMillis())
+            .apply()
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -124,14 +192,46 @@ object AppUpdater {
         )
 
         val notification = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("MiBand Navigator v${update.versionName} available")
-            .setContentText("Tap to download and install")
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("Wrist Navigator v${update.versionName} available")
+            .setContentText("Downloading update in the background...")
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
 
         manager.notify(UPDATE_NOTIFICATION_ID, notification)
+    }
+
+    fun notifyUpdateReady(context: Context, update: AppUpdateInfo) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureUpdateChannel(manager)
+        // Remove the older "available / downloading" notification before showing "ready to install"
+        manager.cancel(UPDATE_NOTIFICATION_ID)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putLong(PREF_LAST_READY_BUILD, update.buildCode)
+            .putLong(PREF_LAST_READY_AT, System.currentTimeMillis())
+            .apply()
+
+        val installIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_INSTALL_UPDATE_BUILD, update.buildCode)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            1,
+            installIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("Wrist Navigator v${update.versionName} ready to install")
+            .setContentText("Tap to open the Android installer")
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        manager.notify(UPDATE_READY_NOTIFICATION_ID, notification)
     }
 
     fun cleanupAppliedUpdates(context: Context) {
@@ -170,7 +270,11 @@ object AppUpdater {
     }
 
     fun installCachedUpdate(context: Context, update: AppUpdateInfo): Boolean {
-        val apkFile = File(File(context.cacheDir, "updates"), "app-release-b${update.buildCode}.apk")
+        return installCachedBuild(context, update.buildCode)
+    }
+
+    fun installCachedBuild(context: Context, buildCode: Long): Boolean {
+        val apkFile = File(File(context.cacheDir, "updates"), "app-release-b$buildCode.apk")
         if (!apkFile.exists() || apkFile.length() <= 0L) return false
         launchInstaller(context, apkFile)
         return true
