@@ -2356,6 +2356,7 @@ fun WatchDisplaySimulator(
             padHiddenLines = deviceModel.supportsHuamiIntents,
             maxPayloadBytes = deviceModel.maxPayloadBytes,
             showTotalDistance = showTotalDistance,
+            showHazards = navData.hazardAlert.isNotEmpty(),
             customLineWidth = customLineWidth,
             customMaxRoadLength = customMaxRoadLength,
             customMaxTotalLines = customMaxTotalLines
@@ -2860,7 +2861,16 @@ private val previewPresets = listOf(
     parsedPreset("U-TURN RIGHT", "100 m", "Make a right U-turn onto Ring Rd", "21 min • 4.4 km"),
     parsedPreset("DOUBLE TURN", "100 m", "Turn right onto MG Rd", "5 min • 1.2 km", arrayOf("100 m", "Turn right onto MG Rd", "Then turn right")),
     parsedPreset("ARRIVE LEFT", "Now", "Arrive at Home on the left", "0 min • 0.0 km"),
-    parsedPreset("ARRIVE RIGHT", "Now", "Your destination is on the right", "0 min • 0.0 km")
+    parsedPreset("ARRIVE RIGHT", "Now", "Your destination is on the right", "0 min • 0.0 km"),
+    parsedPreset("LANE GUIDE 2L", "400 m", "Use the left 2 lanes to turn left onto I-95", "8 min • 3.1 km"),
+    parsedPreset("HWY EXIT 14B", "500 m", "Take exit 14B toward Airport", "10 min • 4.8 km"),
+    parsedPreset("SPEED CAMERA", "300 m", "Speed camera ahead on MG Rd", "6 min • 1.9 km"),
+    parsedPreset("TOLL BOOTH", "450 m", "Toll booth ahead on Express Hwy", "9 min • 3.6 km"),
+    PreviewPreset("REROUTE", previewParser.parseMapsData("Rerouting...", "Searching for GPS", "", null, includeRerouting = true)),
+    parsedPreset("YARDS (200YD)", "200 yd", "Turn right onto Baker St", "4 min • 0.9 mi"),
+    parsedPreset("MILES (1.5MI)", "1.5 mi", "Continue straight onto Highway 101", "14 min • 6.2 mi"),
+    parsedPreset("LONG ROAD", "250 m", "Turn left onto Chhatrapati Shivaji Maharaj Terminus Rd", "11 min • 2.7 km"),
+    parsedPreset("SPANISH TURN", "200 m", "Gira a la izquierda hacia Gran Vía", "7 min • 1.8 km")
 )
 
 @Composable
