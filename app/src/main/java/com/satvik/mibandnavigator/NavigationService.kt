@@ -106,6 +106,7 @@ class NavigationService : NotificationListenerService() {
 
     private val bluetoothStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (isServicePaused()) return
             invalidateBandCache()
             if (isBandConnectedCached()) {
                 syncCurrentNavigation()
@@ -160,6 +161,7 @@ class NavigationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        if (isServicePaused()) return
         invalidateBandCache()
         syncCurrentNavigation()
     }
@@ -173,6 +175,9 @@ class NavigationService : NotificationListenerService() {
             }
         }
     }
+
+    private fun isServicePaused(): Boolean =
+        sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false)
 
     private fun invalidateBandCache() {
         cachedBandConnected = null
@@ -221,7 +226,7 @@ class NavigationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)
-        if (sbn == null) return
+        if (sbn == null || isServicePaused()) return
 
         if (!isSupportedSource(sbn)) {
             maybeBrieflyUnmuteForOtherApp(sbn)
@@ -242,12 +247,15 @@ class NavigationService : NotificationListenerService() {
     }
 
     private fun handleMapsNotification(sbn: StatusBarNotification) {
-        if (sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false) || !isBandConnectedCached()) {
+        if (isServicePaused() || !isBandConnectedCached()) {
             clearNavigation()
             return
         }
 
-        if (!isActiveNavigationNotification(sbn)) return
+        val notification = sbn.notification
+        val hasNavigationCategory = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            notification.category == Notification.CATEGORY_NAVIGATION
+        if (!hasNavigationCategory && !sbn.isOngoing) return
 
         // Watch only the first active navigation app until it finishes/dismisses
         val lockedPkg = activeNavigationPackage
@@ -255,7 +263,7 @@ class NavigationService : NotificationListenerService() {
             return
         }
 
-        val extras = sbn.notification.extras
+        val extras = notification.extras
         val isVibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
         val isLiveDistanceEnabled = sharedPrefs.getBoolean("live_distance_updates", true)
         val rightHandTraffic = sharedPrefs.getBoolean("right_hand_traffic", false)
@@ -340,7 +348,8 @@ class NavigationService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         super.onNotificationRemoved(sbn)
-        if (sbn != null && isSupportedSource(sbn) && sbn.key == activeNavigationKey) {
+        if (sbn == null || isServicePaused()) return
+        if (isSupportedSource(sbn) && sbn.key == activeNavigationKey) {
             syncCurrentNavigation()
         }
     }

@@ -413,15 +413,20 @@ fun NavigateScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val sharedPrefs = remember { context.getSharedPreferences("NavSettings", Context.MODE_PRIVATE) }
     var hasPermission by remember { mutableStateOf(false) }
     var isBatteryUnrestricted by remember { mutableStateOf(true) }
+    var isServicePaused by remember {
+        mutableStateOf(sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false))
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                isServicePaused = sharedPrefs.getBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false)
                 val enabledListeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
                 hasPermission = enabledListeners?.contains(context.packageName) == true
-                if (hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (hasPermission && !isServicePaused && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     try {
                         android.service.notification.NotificationListenerService.requestRebind(
                             android.content.ComponentName(context, NavigationService::class.java)
@@ -441,7 +446,90 @@ fun NavigateScreen(
         modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        HeaderSection(isListening = hasPermission)
+        HeaderSection(isListening = hasPermission, isPaused = isServicePaused)
+        Spacer(modifier = Modifier.height(14.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.12f) else SlateCard
+            ),
+            border = BorderStroke(
+                1.dp,
+                if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.4f) else CardBorder
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        text = if (isServicePaused) "Service Disabled" else "Service Running",
+                        color = TextActive,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = if (isServicePaused) {
+                            "Watch alerts & Bluetooth checks paused (daily update check stays active)"
+                        } else {
+                            "Listening for navigation turns cleanly in the background"
+                        },
+                        color = if (isServicePaused) Color(0xFFFBBF24) else TextGray,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    )
+                }
+                if (isServicePaused) {
+                    Button(
+                        onClick = {
+                            isServicePaused = false
+                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false).apply()
+                            context.sendBroadcast(
+                                Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
+                            )
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                runCatching {
+                                    android.service.quicksettings.TileService.requestListeningState(
+                                        context,
+                                        android.content.ComponentName(context, NavigatorPauseTileService::class.java)
+                                    )
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text("Enable", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = {
+                            isServicePaused = true
+                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, true).apply()
+                            context.sendBroadcast(
+                                Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
+                            )
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                runCatching {
+                                    android.service.quicksettings.TileService.requestListeningState(
+                                        context,
+                                        android.content.ComponentName(context, NavigatorPauseTileService::class.java)
+                                    )
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text("Disable", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
         if (hasPermission && !isBatteryUnrestricted) {
             Spacer(modifier = Modifier.height(12.dp))
             Card(
@@ -2101,7 +2189,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.21.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.21.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2320,17 +2408,27 @@ fun TestNavigationSection() {
 }
 
 @Composable
-fun HeaderSection(isListening: Boolean) {
+fun HeaderSection(isListening: Boolean, isPaused: Boolean = false) {
+    val badgeColor = when {
+        isPaused -> Color(0xFFF59E0B)
+        isListening -> Color(0xFF10B981)
+        else -> Color.Gray
+    }
+    val badgeLabel = when {
+        isPaused -> "Paused"
+        isListening -> "Active"
+        else -> "Idle"
+    }
     Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column {
             Text("Wrist", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
             Text("NAVIGATOR", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent, letterSpacing = 2.sp)
         }
-        Surface(color = if(isListening) Color(0xFF10B981).copy(alpha = 0.2f) else Color.Black.copy(alpha = 0.2f), shape = CircleShape) {
+        Surface(color = if (isPaused || isListening) badgeColor.copy(alpha = 0.2f) else Color.Black.copy(alpha = 0.2f), shape = CircleShape) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Surface(modifier = Modifier.size(8.dp), shape = CircleShape, color = if(isListening) Color(0xFF10B981) else Color.Gray){}
+                Surface(modifier = Modifier.size(8.dp), shape = CircleShape, color = badgeColor) {}
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if(isListening) "Active" else "Idle", fontSize = 12.sp, color = if(isListening) Color(0xFF10B981) else Color.Gray, fontWeight = FontWeight.Medium)
+                Text(badgeLabel, fontSize = 12.sp, color = badgeColor, fontWeight = FontWeight.Medium)
             }
         }
     }
