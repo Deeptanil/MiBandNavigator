@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -1221,6 +1222,56 @@ fun SettingsToggleRow(
     }
 }
 
+private enum class SettingsSubPage(val title: String) {
+    HUB("Settings"),
+    WATCH("Watch & Connection"),
+    DISPLAY("Display & Preview"),
+    NAVIGATION("Navigation & Routes"),
+    VIBRATION_POWER("Vibration & Power"),
+    APP_WIDGET_BACKUP("Widget, Backup & Updates"),
+    DEVELOPER("Developer Options")
+}
+
+@Composable
+private fun SettingsCategoryRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    accent: Color = CyanAccent,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = SlateCard),
+        border = BorderStroke(1.dp, CardBorder)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                color = accent.copy(alpha = 0.14f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                }
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, color = TextActive, fontSize = 15.sp)
+                Text(subtitle, fontSize = 12.sp, color = TextGray, maxLines = 1)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextGray, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -1302,7 +1353,12 @@ fun SettingsScreen(
     var debugStatus by remember { mutableStateOf<String?>(null) }
     var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
+    var currentSubPage by remember { mutableStateOf(SettingsSubPage.HUB) }
     val isZeppOsProfileSelected = activeDeviceModel.supportsZeppOs
+
+    BackHandler(enabled = currentSubPage != SettingsSubPage.HUB) {
+        currentSubPage = SettingsSubPage.HUB
+    }
     val isBridgeActiveForDevice = isZeppOsProfileSelected && zeppOsBridgeEnabled
     val availableArrowStyles = remember(activeDeviceModel, isBridgeActiveForDevice) {
         ArrowArt.availableStylesForDevice(activeDeviceModel, isBridgeActiveForDevice)
@@ -1423,9 +1479,79 @@ fun SettingsScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
-        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+    AnimatedContent(
+        targetState = currentSubPage,
+        label = "settings_subpage"
+    ) { page ->
+        Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
+            if (page == SettingsSubPage.HUB) {
+                Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = TextActive, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
 
+                val arrowLabel = when (arrowStyle) {
+                    ArrowStyle.COMPACT_1_LINE -> "1-Line"
+                    ArrowStyle.ASCII_4_LINE -> "Classic"
+                    ArrowStyle.BOLD_BLOCK -> "Solid Arrow"
+                    ArrowStyle.PIXEL_TILES -> "HD Icons"
+                    ArrowStyle.ZEPP_MINI_APP -> "Watch App"
+                    ArrowStyle.IMAGE_NOTIFICATION -> "Image"
+                }
+
+                SettingsCategoryRow(
+                    icon = Icons.Default.Watch,
+                    title = "Watch & Connection",
+                    subtitle = "${activeDeviceModel.displayName} • ${activeDeviceModel.resolution}",
+                    onClick = { currentSubPage = SettingsSubPage.WATCH }
+                )
+                SettingsCategoryRow(
+                    icon = Icons.Default.Tune,
+                    title = "Display & Preview",
+                    subtitle = "$arrowLabel • Road ${if (showRoadNameEnabled) "On" else "Off"} • ETA ${if (showEtaEnabled) "On" else "Off"}",
+                    onClick = { currentSubPage = SettingsSubPage.DISPLAY }
+                )
+                SettingsCategoryRow(
+                    icon = Icons.Default.Navigation,
+                    title = "Navigation & Routes",
+                    subtitle = "${if (rightHandTrafficEnabled) "Right" else "Left"} hand drive • Alerts & GPX",
+                    onClick = { currentSubPage = SettingsSubPage.NAVIGATION }
+                )
+                SettingsCategoryRow(
+                    icon = Icons.Default.Vibration,
+                    title = "Vibration & Power",
+                    subtitle = "Vibration ${if (vibrationEnabled) "On" else "Off"} • Screen Awake ${if (keepDisplayAwakeEnabled) "On" else "Off"}",
+                    onClick = { currentSubPage = SettingsSubPage.VIBRATION_POWER }
+                )
+                SettingsCategoryRow(
+                    icon = Icons.Default.SystemUpdate,
+                    title = "Widget, Backup & Updates",
+                    subtitle = if (availableUpdate != null) "Update v${availableUpdate.versionName} available" else "v${AppUpdater.getCurrentVersionName(context)} • Widget & JSON Backup",
+                    accent = if (availableUpdate != null) SuccessGreen else CyanAccent,
+                    onClick = { currentSubPage = SettingsSubPage.APP_WIDGET_BACKUP }
+                )
+                SettingsCategoryRow(
+                    icon = Icons.Default.BugReport,
+                    title = "Developer Options",
+                    subtitle = if (developerOptionsEnabled) "Enabled • Logs, Tuner & Tools" else "Off",
+                    accent = if (developerOptionsEnabled) Color(0xFFFBBF24) else TextGray,
+                    onClick = { currentSubPage = SettingsSubPage.DEVELOPER }
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+                AboutNavigatorSection()
+                Spacer(modifier = Modifier.height(80.dp))
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { currentSubPage = SettingsSubPage.HUB }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = CyanAccent)
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(page.title, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                }
+
+                when (page) {
+                    SettingsSubPage.WATCH -> {
         Text("WATCH & CONNECTION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1619,8 +1745,9 @@ fun SettingsScreen(
                 }
             }
         }
+                    }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                    SettingsSubPage.DISPLAY -> {
         Text("DISPLAY & PREVIEW", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1706,8 +1833,9 @@ fun SettingsScreen(
                 )
             }
         }
+                    }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                    SettingsSubPage.NAVIGATION -> {
         Text("NAVIGATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1819,8 +1947,9 @@ fun SettingsScreen(
                 }
             }
         }
+                    }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                    SettingsSubPage.VIBRATION_POWER -> {
         Text("VIBRATION & ALERTS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -1975,8 +2104,9 @@ fun SettingsScreen(
                 }
             }
         }
+                    }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                    SettingsSubPage.APP_WIDGET_BACKUP -> {
         Text("APP & BACKUP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -2131,8 +2261,9 @@ fun SettingsScreen(
                 )
             }
         }
+                    }
 
-        Spacer(modifier = Modifier.height(20.dp))
+                    SettingsSubPage.DEVELOPER -> {
         Text("DEVELOPER OPTIONS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -2315,10 +2446,12 @@ fun SettingsScreen(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(32.dp))
-        AboutNavigatorSection()
-        Spacer(modifier = Modifier.height(80.dp))
+                    }
+                    SettingsSubPage.HUB -> Unit
+                }
+                Spacer(modifier = Modifier.height(80.dp))
+            }
+        }
     }
 }
 
@@ -2767,7 +2900,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.23.2", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.24.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
