@@ -33,6 +33,8 @@ class NotificationHelper(private val context: Context) {
     fun sendToBand(navData: NavData, alert: Boolean = true) {
         val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
         val showEta = sharedPrefs.getBoolean("show_eta", false)
+        val showTotalDistance = sharedPrefs.getBoolean("show_total_distance", false)
+        val showHazards = sharedPrefs.getBoolean("hazard_alerts_enabled", false)
         val monitor = BandConnectionMonitor(context)
         val deviceModel = monitor.resolveActiveDeviceModel(sharedPrefs)
         val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) &&
@@ -52,8 +54,14 @@ class NotificationHelper(private val context: Context) {
             useIdeographicSpace = deviceModel.supportsIdeographicSpace,
             leadingNewline = deviceModel.supportsHuamiIntents,
             padHiddenLines = deviceModel.supportsHuamiIntents,
-            maxPayloadBytes = deviceModel.maxPayloadBytes
+            maxPayloadBytes = deviceModel.maxPayloadBytes,
+            showTotalDistance = showTotalDistance,
+            showHazards = showHazards
         )
+        if (sharedPrefs.getBoolean("debug_mode", false)) {
+            val lineCount = message.body.trimStart('\n').lines().size
+            DebugLogStore.log("Notify", "${deviceModel.displayName} [$style] lines=$lineCount title=${message.title}")
+        }
 
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_map)

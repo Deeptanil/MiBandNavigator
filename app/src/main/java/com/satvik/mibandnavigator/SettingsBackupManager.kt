@@ -14,6 +14,13 @@ object SettingsBackupManager {
         "image_notif_arrows",
         "show_road_name",
         "show_eta",
+        "show_total_distance",
+        "hazard_alerts_enabled",
+        "direct_ble_enabled",
+        "auto_bt_trigger_enabled",
+        "widget_show_watch",
+        "widget_show_test_btn",
+        "widget_compact",
         "right_hand_traffic",
         "vibrate_turn",
         "auto_mute_gadgetbridge",
@@ -28,14 +35,16 @@ object SettingsBackupManager {
 
     private val stringKeys = listOf(
         BandConnectionMonitor.PREF_DEVICE_MODEL,
-        "night_mode_restore"
+        "night_mode_restore",
+        "auto_bt_trigger_device"
     )
 
     private val intKeys = listOf(
         "vibe_turn_pulses",
         "vibe_roundabout_pulses",
         "vibe_close_pulses",
-        "vibe_arrive_pulses"
+        "vibe_arrive_pulses",
+        "vibe_hazard_pulses"
     )
 
     fun exportToJson(prefs: SharedPreferences): String {

@@ -68,9 +68,14 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
-      - name: Package companion watchapp bundle
+      - name: Package companion watchapp bundles
         if: steps.version.outputs.should_release == 'true'
-        run: zip -r bangle-app-untested.zip bangle-app
+        run: |
+          zip -r bangle-app-untested.zip bangle-app
+          zip -r zepp-os-app-untested.zip zepp-os-app
+          zip -r pebble-app-untested.zip pebble-app
+          zip -r garmin-app-untested.zip garmin-app
+          (cd zepp-os-app && npx -y @zeppos/zeus-cli build && cp dist/*.zab ../zepp-os-miniapp-untested.zab) || true
 
       - name: Create GitHub Release
         if: steps.version.outputs.should_release == 'true'
@@ -82,4 +87,9 @@ jobs:
           files: |
             app/build/outputs/apk/release/*.apk
             fonts/mi-band-5/MiBand5_Tiles_v7.ft
+            fonts/mi-band-4/MiBand4_Tiles_3x3_UNTESTED.ft
             bangle-app-untested.zip
+            zepp-os-app-untested.zip
+            pebble-app-untested.zip
+            garmin-app-untested.zip
+            zepp-os-miniapp-untested.zab

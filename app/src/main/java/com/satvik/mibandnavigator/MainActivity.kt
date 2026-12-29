@@ -490,6 +490,7 @@ fun NavigateScreen(
                             context.sendBroadcast(
                                 Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
                             )
+                            WristNavWidgetProvider.refreshAll(context)
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                                 runCatching {
                                     android.service.quicksettings.TileService.requestListeningState(
@@ -513,6 +514,7 @@ fun NavigateScreen(
                             context.sendBroadcast(
                                 Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
                             )
+                            WristNavWidgetProvider.refreshAll(context)
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                                 runCatching {
                                     android.service.quicksettings.TileService.requestListeningState(
@@ -845,6 +847,9 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("PineTime", "GOOD", "5-Line • Gadgetbridge", "pinetime-infinitime"),
         CompatibleDeviceItem("Bangle.js", "GOOD", "4-Line • Gadgetbridge", "banglejs"),
         CompatibleDeviceItem("Fossil Hybrid", "GOOD", "4-Line • Monochrome", "fossil-hybrid-hr"),
+        CompatibleDeviceItem("CMF Watch Pro", "GOOD", "6-Line • Notifs", "cmf-watch-pro-nothing"),
+        CompatibleDeviceItem("Garmin", "BASIC", "1-Line / Connect IQ", "garmin-forerunner--instinct--venu"),
+        CompatibleDeviceItem("Wear OS", "GOOD", "Waze / OsmAnd / Mappls", "wear-os-waze--osmand--mappls"),
         CompatibleDeviceItem("Fitbit Versa/Sense", "BASIC", "1-Line / ASCII • Fitbit App", "fitbit-versa--sense--charge--inspire--luxe"),
         CompatibleDeviceItem("Fitbit Charge/Inspire", "BASIC", "1-Line Only • Fitbit App", "fitbit-versa--sense--charge--inspire--luxe"),
         CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3"),
@@ -1179,6 +1184,17 @@ fun SettingsScreen(
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     var showRoadNameEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_road_name", false)) }
     var showEtaEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_eta", false)) }
+    var showTotalDistanceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("show_total_distance", false)) }
+    var hazardAlertsEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("hazard_alerts_enabled", false)) }
+    var directBleEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("direct_ble_enabled", false)) }
+    var autoBtTriggerEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("auto_bt_trigger_enabled", false)) }
+    var autoBtTriggerDevice by remember { mutableStateOf(sharedPrefs.getString("auto_bt_trigger_device", "") ?: "") }
+    var btPickerExpanded by remember { mutableStateOf(false) }
+    var widgetShowWatch by remember { mutableStateOf(sharedPrefs.getBoolean("widget_show_watch", true)) }
+    var widgetShowTestBtn by remember { mutableStateOf(sharedPrefs.getBoolean("widget_show_test_btn", true)) }
+    var widgetCompact by remember { mutableStateOf(sharedPrefs.getBoolean("widget_compact", false)) }
+    var gpxSummary by remember { mutableStateOf<GpxRouteSummary?>(null) }
+    var gpxStepIndex by remember { mutableIntStateOf(0) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) }
@@ -1193,7 +1209,9 @@ fun SettingsScreen(
     var roundaboutPulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_roundabout_pulses", 2)) }
     var closePulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_close_pulses", 3)) }
     var arrivePulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_arrive_pulses", 3)) }
+    var hazardPulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_hazard_pulses", 2)) }
     var backupStatus by remember { mutableStateOf<String?>(null) }
+    var debugStatus by remember { mutableStateOf<String?>(null) }
     var zeppOsBridgeEnabled by remember { mutableStateOf(sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)) }
     var debugEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("debug_mode", false)) }
     val isZeppOsProfileSelected = activeDeviceModel.supportsZeppOs
@@ -1216,6 +1234,36 @@ fun SettingsScreen(
 
     fun saveInt(key: String, value: Int) {
         sharedPrefs.edit().putInt(key, value).apply()
+    }
+
+    val exportLogsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(DebugLogStore.buildDiagnosticReport(context, sharedPrefs).toByteArray(Charsets.UTF_8))
+                }
+            }.onSuccess { debugStatus = "Diagnostic log exported." }
+                .onFailure { debugStatus = "Log export failed: ${it.localizedMessage}" }
+        }
+    }
+
+    val importGpxLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            }.onSuccess { xml ->
+                val parsed = GpxRouteManager.parseGpx(xml)
+                gpxSummary = parsed
+                gpxStepIndex = 0
+                if (parsed == null) {
+                    backupStatus = "Could not parse GPX track points."
+                }
+            }
+        }
     }
 
     val exportBackupLauncher = rememberLauncherForActivityResult(
@@ -1247,6 +1295,14 @@ fun SettingsScreen(
                         arrowStyle = ArrowArt.styleFromPrefs(sharedPrefs)
                         showRoadNameEnabled = sharedPrefs.getBoolean("show_road_name", false)
                         showEtaEnabled = sharedPrefs.getBoolean("show_eta", false)
+                        showTotalDistanceEnabled = sharedPrefs.getBoolean("show_total_distance", false)
+                        hazardAlertsEnabled = sharedPrefs.getBoolean("hazard_alerts_enabled", false)
+                        directBleEnabled = sharedPrefs.getBoolean("direct_ble_enabled", false)
+                        autoBtTriggerEnabled = sharedPrefs.getBoolean("auto_bt_trigger_enabled", false)
+                        autoBtTriggerDevice = sharedPrefs.getString("auto_bt_trigger_device", "") ?: ""
+                        widgetShowWatch = sharedPrefs.getBoolean("widget_show_watch", true)
+                        widgetShowTestBtn = sharedPrefs.getBoolean("widget_show_test_btn", true)
+                        widgetCompact = sharedPrefs.getBoolean("widget_compact", false)
                         rightHandTrafficEnabled = sharedPrefs.getBoolean("right_hand_traffic", false)
                         vibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
                         autoMuteGadgetbridge = sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)
@@ -1258,8 +1314,10 @@ fun SettingsScreen(
                         roundaboutPulses = sharedPrefs.getInt("vibe_roundabout_pulses", 2)
                         closePulses = sharedPrefs.getInt("vibe_close_pulses", 3)
                         arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3)
+                        hazardPulses = sharedPrefs.getInt("vibe_hazard_pulses", 2)
                         zeppOsBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false)
                         debugEnabled = sharedPrefs.getBoolean("debug_mode", false)
+                        WristNavWidgetProvider.refreshAll(context)
                         backupStatus = "Restored $count settings."
                     }
                     .onFailure { backupStatus = "Invalid backup file." }
@@ -1376,6 +1434,7 @@ fun SettingsScreen(
                                         arrowStyle = resolvedStyle
                                         ArrowArt.saveStyleToPrefs(sharedPrefs, resolvedStyle)
                                     }
+                                    WristNavWidgetProvider.refreshAll(context)
                                     deviceMenuExpanded = false
                                 }
                             )
@@ -1398,6 +1457,69 @@ fun SettingsScreen(
                             }
                         }
                     )
+                }
+                if (activeDeviceModel == WatchDeviceModel.BANGLE_JS || activeDeviceModel == WatchDeviceModel.PINETIME_WATCH) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Direct BLE Mode (Untested)",
+                        subtitle = "Push turns directly over BLE UART without Gadgetbridge",
+                        checked = directBleEnabled,
+                        onCheckedChange = {
+                            directBleEnabled = it
+                            saveBool("direct_ble_enabled", it)
+                            if (!it) DirectBleClient.disconnect()
+                        }
+                    )
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Auto-Resume on Bluetooth Device",
+                    subtitle = "Auto-enables service when your bike intercom / car BT connects, pauses on disconnect",
+                    checked = autoBtTriggerEnabled,
+                    onCheckedChange = {
+                        autoBtTriggerEnabled = it
+                        saveBool("auto_bt_trigger_enabled", it)
+                    }
+                )
+                if (autoBtTriggerEnabled) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { btPickerExpanded = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = if (autoBtTriggerDevice.isBlank()) "Pick Trigger Bluetooth Device" else "Trigger: $autoBtTriggerDevice",
+                                color = CyanAccent,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = btPickerExpanded,
+                            onDismissRequest = { btPickerExpanded = false }
+                        ) {
+                            val bondedNames = bandMonitor.getBondedBluetoothDeviceNames()
+                            if (bondedNames.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = { Text("No paired Bluetooth devices found") },
+                                    onClick = { btPickerExpanded = false }
+                                )
+                            } else {
+                                bondedNames.forEach { devName ->
+                                    DropdownMenuItem(
+                                        text = { Text(devName) },
+                                        onClick = {
+                                            autoBtTriggerDevice = devName
+                                            sharedPrefs.edit().putString("auto_bt_trigger_device", devName).apply()
+                                            btPickerExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1465,6 +1587,13 @@ fun SettingsScreen(
                     onCheckedChange = { showEtaEnabled = it; saveBool("show_eta", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show Total Distance",
+                    subtitle = "Shows remaining trip distance cleanly in 1 line without breaking alignment",
+                    checked = showTotalDistanceEnabled,
+                    onCheckedChange = { showTotalDistanceEnabled = it; saveBool("show_total_distance", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CyanAccent.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(12.dp))
                 WatchDisplaySimulator(
@@ -1472,6 +1601,7 @@ fun SettingsScreen(
                     style = arrowStyle,
                     showRoadName = showRoadNameEnabled,
                     showEta = showEtaEnabled,
+                    showTotalDistance = showTotalDistanceEnabled,
                     deviceModel = activeDeviceModel,
                     zeppBridgeEnabled = isBridgeActiveForDevice
                 )
@@ -1500,6 +1630,54 @@ fun SettingsScreen(
                     checked = liveDistanceEnabled,
                     onCheckedChange = { liveDistanceEnabled = it; saveBool("live_distance_updates", it) }
                 )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Speed Camera & Hazard Alerts",
+                    subtitle = "Shows 1-line warnings for speed cameras, police, roadwork, and tolls",
+                    checked = hazardAlertsEnabled,
+                    onCheckedChange = { hazardAlertsEnabled = it; saveBool("hazard_alerts_enabled", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                Text("Offline GPX Route Import (Beta)", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
+                Text(
+                    text = gpxSummary?.let { "${it.routeName} • ${"%.1f".format(it.totalDistanceMeters / 1000.0)} km • ${it.steps.size} turns" }
+                        ?: "Import a .gpx cycling/hiking file to preview & step turns on your watch",
+                    fontSize = 12.sp,
+                    color = TextGray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { importGpxLauncher.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "*/*")) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Import .GPX", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                    val loadedGpx = gpxSummary
+                    if (loadedGpx != null && loadedGpx.steps.isNotEmpty()) {
+                        Button(
+                            onClick = {
+                                val step = loadedGpx.steps[gpxStepIndex % loadedGpx.steps.size]
+                                gpxStepIndex++
+                                val distLabel = if (step.distanceMeters >= 1000) {
+                                    "${"%.1f".format(step.distanceMeters / 1000.0)} km"
+                                } else {
+                                    "${step.distanceMeters} m"
+                                }
+                                NotificationHelper(context).apply {
+                                    clear()
+                                    sendToBand(NavData(distLabel, step.label, step.direction, distanceMeters = step.distanceMeters), alert = true)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                        ) {
+                            Text("Send Turn ${gpxStepIndex % loadedGpx.steps.size + 1}/${loadedGpx.steps.size}", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    }
+                }
             }
         }
 
@@ -1551,6 +1729,15 @@ fun SettingsScreen(
                         selectedIndex = arrivePulses.coerceIn(0, 3),
                         onSelected = { idx -> arrivePulses = idx; saveInt("vibe_arrive_pulses", idx) }
                     )
+                    if (hazardAlertsEnabled) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text("Hazard / Camera", fontSize = 11.sp, color = TextGray)
+                        SegmentedSelectorRow(
+                            options = listOf("Off", "1x", "2x", "3x"),
+                            selectedIndex = hazardPulses.coerceIn(0, 3),
+                            onSelected = { idx -> hazardPulses = idx; saveInt("vibe_hazard_pulses", idx) }
+                        )
+                    }
                 }
                 if (activeDeviceModel.supportsHuamiIntents) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
@@ -1755,15 +1942,123 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Text("DEVELOPER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("HOME-SCREEN WIDGET", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Zero-battery widget — updates only when you tap or change watch settings.", fontSize = 12.sp, color = TextGray)
+                Spacer(modifier = Modifier.height(10.dp))
+                SettingsToggleRow(
+                    title = "Show Watch Model",
+                    subtitle = "Displays active watch name & resolution on the widget",
+                    checked = widgetShowWatch,
+                    enabled = !widgetCompact,
+                    onCheckedChange = {
+                        widgetShowWatch = it
+                        saveBool("widget_show_watch", it)
+                        WristNavWidgetProvider.refreshAll(context)
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Show Test Alert Button",
+                    subtitle = "Adds a 1-tap Test button next to Disable/Enable",
+                    checked = widgetShowTestBtn,
+                    enabled = !widgetCompact,
+                    onCheckedChange = {
+                        widgetShowTestBtn = it
+                        saveBool("widget_show_test_btn", it)
+                        WristNavWidgetProvider.refreshAll(context)
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Compact Layout",
+                    subtitle = "Minimal 1-row widget with just status and Disable/Enable",
+                    checked = widgetCompact,
+                    onCheckedChange = {
+                        widgetCompact = it
+                        saveBool("widget_compact", it)
+                        WristNavWidgetProvider.refreshAll(context)
+                    }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Text("DEVELOPER & DIAGNOSTICS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
-                    title = "Debug mode",
-                    subtitle = "Print full notification payloads to Logcat",
+                    title = "Debug Mode",
+                    subtitle = "Captures payloads, parsed turns, and formatting into in-app diagnostics + Logcat",
                     checked = debugEnabled,
                     onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) }
                 )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { exportLogsLauncher.launch("wrist-navigator-debug.txt") },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Export Log", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            cm.setPrimaryClip(android.content.ClipData.newPlainText("Wrist Navigator Diagnostics", DebugLogStore.buildDiagnosticReport(context, sharedPrefs)))
+                            debugStatus = "Diagnostics copied to clipboard."
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Copy Info", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            DebugLogStore.clear()
+                            debugStatus = "Logs cleared."
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                    ) {
+                        Text("Clear", color = TextGray, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DebugLogStore.buildGitHubIssueUrl(context, sharedPrefs))))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent.copy(alpha = 0.18f))
+                ) {
+                    Text("Report Layout / Bug Issue (Attach Logs)", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                if (debugStatus != null) {
+                    Text(debugStatus.orEmpty(), fontSize = 11.sp, color = CyanAccent, modifier = Modifier.padding(top = 6.dp))
+                }
+                if (debugEnabled) {
+                    val recentLogs = DebugLogStore.getLines().takeLast(12)
+                    if (recentLogs.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            color = SlateBackground
+                        ) {
+                            Text(
+                                text = recentLogs.joinToString("\n"),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                lineHeight = 13.sp,
+                                color = TextGray,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -1779,6 +2074,7 @@ fun WatchDisplaySimulator(
     style: ArrowStyle,
     showRoadName: Boolean = true,
     showEta: Boolean = true,
+    showTotalDistance: Boolean = false,
     deviceModel: WatchDeviceModel = WatchDeviceModel.MI_BAND_5,
     profile: BandDisplayProfile = deviceModel.profile,
     zeppBridgeEnabled: Boolean = false
@@ -1791,7 +2087,7 @@ fun WatchDisplaySimulator(
         style == ArrowStyle.IMAGE_NOTIFICATION && !deviceModel.supportsImageNotifications -> ArrowStyle.ASCII_4_LINE
         else -> style
     }
-    val message = remember(navData, style, showRoadName, showEta, deviceModel, profile) {
+    val message = remember(navData, style, showRoadName, showEta, showTotalDistance, deviceModel, profile) {
         ArrowArt.formatNotification(
             navData = navData,
             style = style,
@@ -1801,7 +2097,8 @@ fun WatchDisplaySimulator(
             useIdeographicSpace = deviceModel.supportsIdeographicSpace,
             leadingNewline = deviceModel.supportsHuamiIntents,
             padHiddenLines = deviceModel.supportsHuamiIntents,
-            maxPayloadBytes = deviceModel.maxPayloadBytes
+            maxPayloadBytes = deviceModel.maxPayloadBytes,
+            showTotalDistance = showTotalDistance
         )
     }
     val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
@@ -2189,7 +2486,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.21.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.22.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

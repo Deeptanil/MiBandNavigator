@@ -196,5 +196,11 @@ class NavigationParserTest {
 
         val exit = parser.parseMapsData("500 m", "Take exit 14B toward Airport", "", null)
         assertEquals("EXIT:14B", exit.laneGuidance)
+
+        val cam = parser.parseMapsData("300 m", "Speed camera ahead on MG Rd", "", null)
+        assertEquals("! CAMERA", cam.hazardAlert)
+
+        val toll = parser.parseMapsData("400 m", "Toll booth ahead", "", null)
+        assertEquals("! TOLL", toll.hazardAlert)
     }
 }

@@ -54,7 +54,7 @@ class BandConnectionMonitorTest {
 
     @Test
     fun rejectsUnrelatedBluetoothDevices() {
-        listOf("Car Audio", "Wireless Earbuds", "Pixel Watch", "Mi Watch", "Garmin Fenix", "Unknown").forEach { name ->
+        listOf("Car Audio", "Wireless Earbuds", "Pixel Watch", "Mi Watch", "Suunto Race", "Unknown").forEach { name ->
             assertFalse("Expected $name to be rejected", BandConnectionMonitor.isSupportedBandName(name))
         }
     }
@@ -101,6 +101,10 @@ class BandConnectionMonitorTest {
         assertEquals(WatchDeviceModel.FITBIT_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Fitbit Versa 3"))
         assertEquals(WatchDeviceModel.FITBIT_TRACKER, BandConnectionMonitor.detectDeviceModelFromName("Fitbit Charge 5"))
         assertTrue(BandConnectionMonitor.isSupportedBandName("Fitbit Inspire 3"))
+        assertEquals(WatchDeviceModel.CMF_WATCH_PRO, BandConnectionMonitor.detectDeviceModelFromName("CMF Watch Pro 2"))
+        assertEquals(WatchDeviceModel.GARMIN_WATCH, BandConnectionMonitor.detectDeviceModelFromName("Garmin Forerunner 55"))
+        assertEquals(WatchDeviceModel.XIAOMI_BAND_ACTIVE, BandConnectionMonitor.detectDeviceModelFromName("Redmi Smart Band Active"))
+        assertEquals(WatchDeviceModel.AMAZFIT_BIP_MINI, BandConnectionMonitor.detectDeviceModelFromName("Amazfit Bip U Pro"))
         assertEquals(WatchDeviceModel.FOSSIL_HYBRID, BandConnectionMonitor.detectDeviceModelFromName("Fossil Hybrid HR"))
     }
 
@@ -110,8 +114,9 @@ class BandConnectionMonitorTest {
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Mi Band 2") is WatchDetectionResult.KnownIncompatible)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Amazfit Neo") is WatchDetectionResult.KnownIncompatible)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Pixel Watch 2") is WatchDetectionResult.KnownIncompatible)
-        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Garmin Fenix 7") is WatchDetectionResult.KnownIncompatible)
-        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Nothing CMF Watch Pro") is WatchDetectionResult.Unknown)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Suunto Race") is WatchDetectionResult.KnownIncompatible)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Withings ScanWatch") is WatchDetectionResult.Unknown)
+        assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Nothing CMF Watch Pro") is WatchDetectionResult.Supported)
         assertTrue(BandConnectionMonitor.classifyConnectedDeviceName("Galaxy Buds2 Pro") is WatchDetectionResult.None)
     }
 }

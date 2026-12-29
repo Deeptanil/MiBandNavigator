@@ -36,7 +36,8 @@ data class NavData(
     val exitNumber: Int? = null,
     val nextInstruction: String = "",
     val roundaboutDirection: NavDirection? = null,
-    val laneGuidance: String = ""
+    val laneGuidance: String = "",
+    val hazardAlert: String = ""
 )
 
 class NavigationParser {
@@ -112,6 +113,7 @@ class NavigationParser {
 
         val nextInstruction = extractNextInstruction(text, lines)
         val laneGuidance = extractLaneGuidance(text, lines, dir)
+        val hazardAlert = extractHazardAlert(combinedText)
 
         return NavData(
             distance = extractedDistance,
@@ -123,7 +125,8 @@ class NavigationParser {
             exitNumber = exitNumber,
             nextInstruction = nextInstruction,
             roundaboutDirection = roundaboutDirection,
-            laneGuidance = laneGuidance
+            laneGuidance = laneGuidance,
+            hazardAlert = hazardAlert
         )
     }
 
@@ -227,6 +230,16 @@ class NavigationParser {
             }
         }
         return ""
+    }
+
+    private fun extractHazardAlert(combinedText: String): String = when {
+        combinedText.contains("speed camera") || combinedText.contains("radar") -> "! CAMERA"
+        combinedText.contains("police") || combinedText.contains("policía") || combinedText.contains("polizei") -> "! POLICE"
+        combinedText.contains("accident") || combinedText.contains("crash") || combinedText.contains("accidente") -> "! CRASH"
+        combinedText.contains("roadwork") || combinedText.contains("construction") -> "! WORK"
+        combinedText.contains("toll") || combinedText.contains("peaje") || combinedText.contains("maut") -> "! TOLL"
+        combinedText.contains("hazard") || combinedText.contains("stalled vehicle") || combinedText.contains("object on road") -> "! HAZARD"
+        else -> ""
     }
 
     private fun extractDistanceToken(raw: String): String? {

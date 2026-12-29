@@ -75,6 +75,7 @@ class NavigationService : NotificationListenerService() {
                 } else {
                     syncCurrentNavigation()
                 }
+                WristNavWidgetProvider.refreshAll(this@NavigationService)
                 return
             }
             val dirName = intent?.getStringExtra("test_dir") ?: return
@@ -105,7 +106,34 @@ class NavigationService : NotificationListenerService() {
     }
 
     private val bluetoothStateReceiver = object : BroadcastReceiver() {
+        @android.annotation.SuppressLint("MissingPermission")
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (sharedPrefs.getBoolean("auto_bt_trigger_enabled", false)) {
+                val targetName = sharedPrefs.getString("auto_bt_trigger_device", "").orEmpty().trim()
+                val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                }
+                val deviceName = try { device?.name.orEmpty().trim() } catch (_: SecurityException) { "" }
+                if (targetName.isNotEmpty() && deviceName.equals(targetName, ignoreCase = true)) {
+                    when (intent?.action) {
+                        BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false).apply()
+                            WristNavWidgetProvider.refreshAll(this@NavigationService)
+                            DebugLogStore.log("AutoBT", "Enabled service on $deviceName connect")
+                        }
+                        BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, true).apply()
+                            clearNavigation()
+                            WristNavWidgetProvider.refreshAll(this@NavigationService)
+                            DebugLogStore.log("AutoBT", "Disabled service on $deviceName disconnect")
+                            return
+                        }
+                    }
+                }
+            }
             if (isServicePaused()) return
             invalidateBandCache()
             if (isBandConnectedCached()) {
@@ -276,7 +304,9 @@ class NavigationService : NotificationListenerService() {
         val textLines = extras.getCharSequenceArray("android.textLines")?.map { it.toString() }?.toTypedArray()
 
         if (sharedPrefs.getBoolean("debug_mode", false)) {
-            Log.d(tag, "Nav payload [${sbn.packageName}]: title=$title, text=$text, subText=$subText, lines=${textLines?.contentToString()}")
+            val payloadMsg = "Payload [${sbn.packageName}]: title=$title, text=$text, subText=$subText"
+            Log.d(tag, payloadMsg)
+            DebugLogStore.log("NavService", payloadMsg)
         }
 
         val cleanData = parser.parseMapsData(title, text, subText, textLines, rightHandTraffic)
@@ -317,8 +347,13 @@ class NavigationService : NotificationListenerService() {
             turnPulses = sharedPrefs.getInt("vibe_turn_pulses", 1),
             closePulses = sharedPrefs.getInt("vibe_close_pulses", 3),
             roundaboutPulses = sharedPrefs.getInt("vibe_roundabout_pulses", 2),
-            arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3)
+            arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3),
+            hazardAlertsEnabled = sharedPrefs.getBoolean("hazard_alerts_enabled", false),
+            hazardPulses = sharedPrefs.getInt("vibe_hazard_pulses", 2)
         )
+        if (sharedPrefs.getBoolean("debug_mode", false)) {
+            DebugLogStore.log("NavService", "Parsed=${cleanData.direction} dist=${cleanData.distance} lane=${cleanData.laneGuidance} hazard=${cleanData.hazardAlert} -> notify=${decision.shouldNotify} alert=${decision.shouldAlert} (${decision.reason})")
+        }
         if (!decision.shouldNotify) {
             pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = false, alertCount = 0)
             return
@@ -326,6 +361,15 @@ class NavigationService : NotificationListenerService() {
 
         pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = decision.shouldAlert, alertCount = decision.alertCount)
         pushToGadgetbridgeNavIfSupported(cleanData)
+        if (sharedPrefs.getBoolean("direct_ble_enabled", false)) {
+            DirectBleClient.pushIfEnabled(
+                context = this,
+                deviceModel = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs),
+                navData = cleanData,
+                showRoadName = sharedPrefs.getBoolean("show_road_name", false),
+                showEta = sharedPrefs.getBoolean("show_eta", false)
+            )
+        }
 
         val mac = mutedBandAddress
         if (decision.shouldAlert && mac != null) {
@@ -403,6 +447,7 @@ class NavigationService : NotificationListenerService() {
         }
         notifier.clear()
         stopZeppBridge()
+        DirectBleClient.disconnect()
         updatePolicy.reset()
         activeNavigationKey = null
         activeNavigationPackage = null

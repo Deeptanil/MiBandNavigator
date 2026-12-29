@@ -40,7 +40,9 @@ class NavigationUpdatePolicy(
         turnPulses: Int = 1,
         closePulses: Int = 3,
         roundaboutPulses: Int = 1,
-        arrivePulses: Int = 3
+        arrivePulses: Int = 3,
+        hazardAlertsEnabled: Boolean = false,
+        hazardPulses: Int = 2
     ): AlertDecision {
         val previous = lastNotifiedData
         val maneuverChanged = isNewManeuver(previous, current)
@@ -85,6 +87,16 @@ class NavigationUpdatePolicy(
 
         val crossed = matchingThreshold(meters)
         if (crossed == null || crossed in firedThresholds) {
+            if (hazardAlertsEnabled && current.hazardAlert.isNotEmpty() && current.hazardAlert != previous?.hazardAlert) {
+                lastNotifiedData = current
+                val pulses = if (vibrationEnabled) hazardPulses.coerceIn(0, 5) else 0
+                return AlertDecision(
+                    shouldNotify = true,
+                    shouldAlert = pulses > 0,
+                    reason = "hazard_alert",
+                    alertCount = pulses
+                )
+            }
             if (liveDistanceUpdates && shouldSendLiveTick(previous, meters, nowMs)) {
                 lastNotifiedData = current
                 lastLiveTickTimeMs = nowMs

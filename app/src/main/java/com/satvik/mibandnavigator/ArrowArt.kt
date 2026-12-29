@@ -155,7 +155,9 @@ object ArrowArt {
         useIdeographicSpace: Boolean = true,
         leadingNewline: Boolean = true,
         padHiddenLines: Boolean = true,
-        maxPayloadBytes: Int? = null
+        maxPayloadBytes: Int? = null,
+        showTotalDistance: Boolean = false,
+        showHazards: Boolean = false
     ): BandMessage {
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
@@ -181,11 +183,24 @@ object ArrowArt {
         }
         val road = truncateRoadName(navData.roadName, maxLength = profile.maxRoadLength)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
+        val compactTotal = if (showTotalDistance && navData.totalDistance.isNotEmpty()) {
+            navData.totalDistance.replace(Regex("\\s+"), "").take(profile.maxRoadLength)
+        } else ""
+        val etaOrTotalText = when {
+            showEta && timeLeft.isNotEmpty() && compactTotal.isNotEmpty() -> {
+                val combined = "${timeLeft.replace(" mins", "m")}/$compactTotal"
+                if (combined.length <= profile.maxRoadLength) combined else timeLeft
+            }
+            showEta && timeLeft.isNotEmpty() -> timeLeft
+            compactTotal.isNotEmpty() -> compactTotal
+            else -> ""
+        }
         val blankLine = if (effectiveStyle == ArrowStyle.BOLD_BLOCK && useIdeographicSpace) FULL_WIDTH_SPACE.toString() else " "
 
-        val bothEtaAndRoadVisible = showEta && timeLeft.isNotEmpty() && showRoadName && road.isNotEmpty()
+        val bothEtaAndRoadVisible = etaOrTotalText.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
             val primaryLine = when {
+                showHazards && navData.hazardAlert.isNotEmpty() -> centerTextForBand(navData.hazardAlert.take(profile.maxRoadLength), profile.lineWidthChars)
                 navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(profile.maxRoadLength), profile.lineWidthChars)
                 navData.laneGuidance.isNotEmpty() -> centerTextForBand(formatLaneGuidance(navData.laneGuidance, profile.maxRoadLength), profile.lineWidthChars)
                 navData.direction == NavDirection.ROUNDABOUT &&
@@ -193,7 +208,7 @@ object ArrowArt {
                     navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}", profile.lineWidthChars)
                 navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT", profile.lineWidthChars)
                 navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT", profile.lineWidthChars)
-                showEta && timeLeft.isNotEmpty() -> centerTextForBand(timeLeft, profile.lineWidthChars)
+                etaOrTotalText.isNotEmpty() -> centerTextForBand(etaOrTotalText, profile.lineWidthChars)
                 else -> null
             }
             val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road, profile.lineWidthChars) else null

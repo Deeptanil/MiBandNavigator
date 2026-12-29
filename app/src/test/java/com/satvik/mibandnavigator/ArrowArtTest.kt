@@ -384,5 +384,17 @@ class ArrowArtTest {
         )
         assertTrue(msg.body.contains("200YD"))
         assertTrue(msg.body.contains("2R LANES"))
+
+        val totalAndHazard = ArrowArt.formatNotification(
+            NavData("150 m", "MG Rd", NavDirection.TURN_LEFT, eta = "12 mins", totalDistance = "3.4 km", distanceMeters = 150, hazardAlert = "! CAMERA"),
+            style = ArrowStyle.ASCII_4_LINE,
+            showRoadName = true,
+            showEta = true,
+            profile = BandDisplayProfile.COMPACT_4_5,
+            showTotalDistance = true,
+            showHazards = true
+        )
+        assertTrue(totalAndHazard.body.contains("! CAMERA"))
+        assertTrue(totalAndHazard.body.lines().size <= BandDisplayProfile.COMPACT_4_5.maxTotalLines - 1)
     }
 }

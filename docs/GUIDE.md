@@ -179,6 +179,15 @@ Devices are ordered from **highest compatibility** to **lowest**. When **Band / 
 - **Fitbit Versa 1/2/3, Sense 1:** Supports **`1-Line`** and **`ASCII`** on `336×336` square screens.
 - *Note: Fitbit Charge 6, Versa 4, and Sense 2 already include built-in Google Maps turn-by-turn navigation.*
 
+#### CMF Watch Pro (Nothing)
+- **Tier: Good (Untested)** — `410×502` AMOLED via CMF Watch app notification mirroring (`6-Line` `Bold` / `ASCII`).
+
+#### Garmin (Forerunner / Instinct / Venu)
+- **Tier: Basic (Untested)** — `1-Line` / `ASCII` notification mirroring via Garmin Connect, plus an experimental Connect IQ prototype in [`garmin-app/`](../garmin-app/README.md).
+
+#### Wear OS (Waze / OsmAnd / Mappls)
+- **Tier: Good (Untested)** — For Wear OS watches that have Google Maps natively, lets you mirror **Waze, OsmAnd, Mappls, or `.gpx`** turns via `Image`, `Bold`, or `ASCII` alerts.
+
 #### Amazfit Neo
 - **Tier: Basic (Untested)** — Retro monochrome segment LCD.
 - Automatically locks to **1-Line** mode so turn directions fit cleanly.

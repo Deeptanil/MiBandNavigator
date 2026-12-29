@@ -1,0 +1,17 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="WristNavApp" id="a4d19f2b-81e3-4c88-b66c-092c174d92b1" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" name="@Strings.AppName" type="watch-app" version="1.0.0">
+        <iq:products>
+            <iq:product id="fr55"/>
+            <iq:product id="fr255"/>
+            <iq:product id="instinct2"/>
+            <iq:product id="venusq"/>
+            <iq:product id="vivoactive4"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

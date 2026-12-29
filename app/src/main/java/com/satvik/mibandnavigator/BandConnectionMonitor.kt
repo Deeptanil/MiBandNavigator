@@ -107,6 +107,11 @@ enum class WatchDeviceModel(
     MI_BAND_8_9("MI_BAND_8_9", "Mi Band 8 / 9 / 10+", "192×490", BandDisplayProfile.WIDE_7_8_9, 164, 360, 56, false, false, false, false, true, null, brand = "Xiaomi / Amazfit", supportTier = "GOOD", supportRank = 3),
     BAND_PRO("BAND_PRO", "Band 7/8/9 Pro", "280×456", BandDisplayProfile.WIDE_7_8_9, 196, 320, 32, false, false, false, false, true, null, brand = "Xiaomi / Amazfit", supportTier = "GOOD", supportRank = 3),
     AMAZFIT_WATCH("AMAZFIT_WATCH", "Amazfit GTS / GTR", "390×450", BandDisplayProfile.WIDE_7_8_9, 212, 260, 36, false, true, false, true, true, null, brand = "Xiaomi / Amazfit", supportTier = "HIGH", supportRank = 2),
+    AMAZFIT_BIP_MINI("AMAZFIT_BIP_MINI", "Amazfit Bip / GTS Mini", "320×302", BandDisplayProfile.MEDIUM_6, 168, 220, 32, false, false, false, true, true, null, brand = "Xiaomi / Amazfit", supportTier = "GOOD", supportRank = 3),
+    XIAOMI_BAND_ACTIVE("XIAOMI_BAND_ACTIVE", "Xiaomi Band Active", "172×320", BandDisplayProfile.MEDIUM_6, 148, 276, 30, false, false, false, false, true, null, brand = "Xiaomi / Amazfit", supportTier = "GOOD", supportRank = 3),
+    CMF_WATCH_PRO("CMF_WATCH_PRO", "CMF Watch Pro (Nothing)", "410×502", BandDisplayProfile.WIDE_7_8_9, 198, 250, 34, false, false, false, false, true, null, brand = "CMF / Nothing", supportTier = "GOOD", supportRank = 3),
+    WEAR_OS_WATCH("WEAR_OS_WATCH", "Wear OS (Waze / OsmAnd / Mappls)", "450×450", BandDisplayProfile.WIDE_7_8_9, 186, 186, 93, false, false, false, false, true, null, supportsImageNotifications = true, brand = "Wear OS", supportTier = "GOOD", supportRank = 3),
+    GARMIN_WATCH("GARMIN_WATCH", "Garmin (Forerunner / Instinct / Venu)", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, false, false, false, false, null, brand = "Garmin", supportTier = "BASIC", supportRank = 4),
     HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true, brand = "Huawei & Honor", supportTier = "GOOD", supportRank = 3),
     HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true, brand = "Huawei & Honor", supportTier = "GOOD", supportRank = 3),
     HONOR_BAND_WATCH("HONOR_BAND_WATCH", "Honor Band / Watch", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null, supportsImageNotifications = true, brand = "Huawei & Honor", supportTier = "GOOD", supportRank = 3),
@@ -280,6 +285,25 @@ class BandConnectionMonitor(context: Context) {
             model != WatchDeviceModel.BAND_PRO
     }
 
+    @SuppressLint("MissingPermission")
+    fun getBondedBluetoothDeviceNames(): List<String> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return emptyList()
+        }
+        val adapter = bluetoothManager?.adapter ?: return emptyList()
+        return try {
+            adapter.bondedDevices
+                .mapNotNull { it.name?.trim()?.takeIf { n -> n.isNotEmpty() } }
+                .distinct()
+                .sorted()
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+    }
+
     companion object {
         private const val PREF_BAND_PROFILE = "band_profile_mode"
         const val PREF_DEVICE_MODEL = "selected_device_model"
@@ -324,6 +348,7 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("watch fit") -> WatchDeviceModel.HUAWEI_WATCH_FIT_2
                 normalized.contains("huawei") || normalized.contains("watch gt") -> WatchDeviceModel.HUAWEI_BAND_WATCH
                 normalized.contains("honor") || normalized.contains("magicwatch") -> WatchDeviceModel.HONOR_BAND_WATCH
+                normalized.contains("band active") -> WatchDeviceModel.XIAOMI_BAND_ACTIVE
                 normalized.contains("redmi") || normalized.contains("poco watch") || normalized.contains("xiaomi watch") -> WatchDeviceModel.REDMI_XIAOMI_WATCH
                 normalized.contains("pebble") && normalized.contains("round") -> WatchDeviceModel.PEBBLE_ROUND
                 normalized.contains("pebble") && normalized.contains("time 2") -> WatchDeviceModel.PEBBLE_TIME_2
@@ -333,7 +358,11 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("versa") || normalized.contains("sense") -> WatchDeviceModel.FITBIT_WATCH
                 normalized.contains("fitbit") || normalized.contains("charge") || normalized.contains("inspire") || normalized.contains("luxe") -> WatchDeviceModel.FITBIT_TRACKER
                 normalized.contains("fossil") -> WatchDeviceModel.FOSSIL_HYBRID
+                normalized.contains("cmf watch") || normalized.contains("nothing watch") -> WatchDeviceModel.CMF_WATCH_PRO
+                normalized.contains("garmin") || normalized.contains("forerunner") || normalized.contains("instinct") ||
+                    normalized.contains("venu") || normalized.contains("vivoactive") -> WatchDeviceModel.GARMIN_WATCH
                 normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
+                normalized.contains("amazfit") && (normalized.contains("bip u") || normalized.contains("bip 3") || normalized.contains("gts mini") || normalized.contains("gts 2 mini") || normalized.contains("gts 4 mini")) -> WatchDeviceModel.AMAZFIT_BIP_MINI
                 normalized.contains("amazfit") && normalized.contains("band 7") -> WatchDeviceModel.AMAZFIT_BAND_7
                 normalized.contains("amazfit") && normalized.contains("band 5") -> WatchDeviceModel.AMAZFIT_BAND_5
                 normalized.contains("amazfit") && (
@@ -403,8 +432,7 @@ class BandConnectionMonitor(context: Context) {
                     "Runs Wear OS / native Google Maps — no companion bridge needed."
                 normalized.contains("apple watch") ->
                     "Closed watchOS ecosystem (not compatible with Android)."
-                normalized.contains("garmin") ||
-                    normalized.contains("suunto") ||
+                normalized.contains("suunto") ||
                     normalized.contains("coros") ->
                     "Uses proprietary notification/map protocols not supported by this app."
                 else -> null
@@ -444,6 +472,14 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("inspire") ||
                 normalized.contains("charge ") ||
                 normalized.contains("luxe") ||
+                normalized.contains("cmf watch") ||
+                normalized.contains("nothing watch") ||
+                normalized.contains("garmin") ||
+                normalized.contains("forerunner") ||
+                normalized.contains("instinct") ||
+                normalized.contains("venu") ||
+                normalized.contains("vivoactive") ||
+                normalized.contains("band active") ||
                 normalized.contains("fossil") ||
                 (normalized.contains("amazfit") && (
                     normalized.contains("band") ||
