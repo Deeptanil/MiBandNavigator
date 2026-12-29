@@ -42,9 +42,24 @@ class NavigationUpdatePolicy(
         roundaboutPulses: Int = 1,
         arrivePulses: Int = 3,
         hazardAlertsEnabled: Boolean = false,
-        hazardPulses: Int = 2
+        hazardPulses: Int = 2,
+        rerouteAlertsEnabled: Boolean = false,
+        reroutePulses: Int = 2
     ): AlertDecision {
         val previous = lastNotifiedData
+        if (current.isRerouting) {
+            if (!rerouteAlertsEnabled || previous?.isRerouting == true) {
+                return AlertDecision(shouldNotify = false, shouldAlert = false, reason = "rerouting_suppressed")
+            }
+            lastNotifiedData = current
+            val pulses = if (vibrationEnabled) reroutePulses.coerceIn(0, 5) else 0
+            return AlertDecision(
+                shouldNotify = true,
+                shouldAlert = pulses > 0,
+                reason = "rerouting",
+                alertCount = pulses
+            )
+        }
         val maneuverChanged = isNewManeuver(previous, current)
 
         if (maneuverChanged) {

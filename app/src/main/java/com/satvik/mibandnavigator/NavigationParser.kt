@@ -37,7 +37,8 @@ data class NavData(
     val nextInstruction: String = "",
     val roundaboutDirection: NavDirection? = null,
     val laneGuidance: String = "",
-    val hazardAlert: String = ""
+    val hazardAlert: String = "",
+    val isRerouting: Boolean = false
 )
 
 class NavigationParser {
@@ -47,12 +48,22 @@ class NavigationParser {
         text: String,
         subText: String,
         textLines: Array<String>?,
-        rightHandTraffic: Boolean = false
+        rightHandTraffic: Boolean = false,
+        includeRerouting: Boolean = false
     ): NavData {
         val lines = textLines.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
         val primaryText = "$title $text".lowercase()
         val supplementalText = lines.joinToString(" ").lowercase()
         val combinedText = "$primaryText $supplementalText"
+
+        if (includeRerouting && isReroutingText(combinedText)) {
+            return NavData(
+                distance = "",
+                roadName = "",
+                direction = NavDirection.STRAIGHT,
+                isRerouting = true
+            )
+        }
 
         val primaryDirection = detectDirection(primaryText)
         val dir = if (primaryDirection != NavDirection.UNKNOWN) {
@@ -231,6 +242,11 @@ class NavigationParser {
         }
         return ""
     }
+
+    private fun isReroutingText(value: String): Boolean =
+        value.contains("rerouting") || value.contains("searching for gps") || value.contains("calculating") ||
+            value.contains("recalculando") || value.contains("neu berechnen") || value.contains("recalcul") ||
+            value.contains("перестроение")
 
     private fun extractHazardAlert(combinedText: String): String = when {
         combinedText.contains("speed camera") || combinedText.contains("radar") -> "! CAMERA"

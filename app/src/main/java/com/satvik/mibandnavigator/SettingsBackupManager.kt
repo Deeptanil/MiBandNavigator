@@ -21,6 +21,10 @@ object SettingsBackupManager {
         "widget_show_watch",
         "widget_show_test_btn",
         "widget_compact",
+        "reroute_alert_enabled",
+        "tts_voice_enabled",
+        "developer_options_enabled",
+        "custom_tuner_enabled",
         "right_hand_traffic",
         "vibrate_turn",
         "auto_mute_gadgetbridge",
@@ -44,7 +48,11 @@ object SettingsBackupManager {
         "vibe_roundabout_pulses",
         "vibe_close_pulses",
         "vibe_arrive_pulses",
-        "vibe_hazard_pulses"
+        "vibe_hazard_pulses",
+        "vibe_reroute_pulses",
+        "custom_line_width",
+        "custom_max_road_len",
+        "custom_max_lines"
     )
 
     fun exportToJson(prefs: SharedPreferences): String {

@@ -157,8 +157,14 @@ object ArrowArt {
         padHiddenLines: Boolean = true,
         maxPayloadBytes: Int? = null,
         showTotalDistance: Boolean = false,
-        showHazards: Boolean = false
+        showHazards: Boolean = false,
+        customLineWidth: Int? = null,
+        customMaxRoadLength: Int? = null,
+        customMaxTotalLines: Int? = null
     ): BandMessage {
+        val lineWidthChars = customLineWidth?.coerceIn(8, 28) ?: profile.lineWidthChars
+        val maxRoadLength = customMaxRoadLength?.coerceIn(6, 26) ?: profile.maxRoadLength
+        val maxTotalLines = customMaxTotalLines?.coerceIn(4, 18) ?: profile.maxTotalLines
         val effectiveStyle = when {
             profile == BandDisplayProfile.TINY_3 -> ArrowStyle.COMPACT_1_LINE
             style == ArrowStyle.ZEPP_MINI_APP -> ArrowStyle.BOLD_BLOCK
@@ -177,19 +183,19 @@ object ArrowArt {
             effectiveStyle == ArrowStyle.PIXEL_TILES && navData.direction == NavDirection.ROUNDABOUT ->
                 renderPixelTileRoundabout(navData.roundaboutDirection, navData.exitNumber).joinToString("\n")
             effectiveStyle == ArrowStyle.COMPACT_1_LINE ->
-                centerTextForBand(renderArrow(effectiveArrowDir, effectiveStyle, navData.exitNumber, profile), profile.lineWidthChars)
+                centerTextForBand(renderArrow(effectiveArrowDir, effectiveStyle, navData.exitNumber, profile), lineWidthChars)
             else ->
                 renderArrow(effectiveArrowDir, effectiveStyle, navData.exitNumber, profile)
         }
-        val road = truncateRoadName(navData.roadName, maxLength = profile.maxRoadLength)
+        val road = truncateRoadName(navData.roadName, maxLength = maxRoadLength)
         val timeLeft = formatTimeLeft(navData.eta, nowMinutesOfDay)
         val compactTotal = if (showTotalDistance && navData.totalDistance.isNotEmpty()) {
-            navData.totalDistance.replace(Regex("\\s+"), "").take(profile.maxRoadLength)
+            navData.totalDistance.replace(Regex("\\s+"), "").take(maxRoadLength)
         } else ""
         val etaOrTotalText = when {
             showEta && timeLeft.isNotEmpty() && compactTotal.isNotEmpty() -> {
                 val combined = "${timeLeft.replace(" mins", "m")}/$compactTotal"
-                if (combined.length <= profile.maxRoadLength) combined else timeLeft
+                if (combined.length <= maxRoadLength) combined else timeLeft
             }
             showEta && timeLeft.isNotEmpty() -> timeLeft
             compactTotal.isNotEmpty() -> compactTotal
@@ -200,18 +206,19 @@ object ArrowArt {
         val bothEtaAndRoadVisible = etaOrTotalText.isNotEmpty() && showRoadName && road.isNotEmpty()
         val footerLines = buildList {
             val primaryLine = when {
-                showHazards && navData.hazardAlert.isNotEmpty() -> centerTextForBand(navData.hazardAlert.take(profile.maxRoadLength), profile.lineWidthChars)
-                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(profile.maxRoadLength), profile.lineWidthChars)
-                navData.laneGuidance.isNotEmpty() -> centerTextForBand(formatLaneGuidance(navData.laneGuidance, profile.maxRoadLength), profile.lineWidthChars)
+                navData.isRerouting -> centerTextForBand("REROUTE", lineWidthChars)
+                showHazards && navData.hazardAlert.isNotEmpty() -> centerTextForBand(navData.hazardAlert.take(maxRoadLength), lineWidthChars)
+                navData.nextInstruction.isNotEmpty() -> centerTextForBand(navData.nextInstruction.take(maxRoadLength), lineWidthChars)
+                navData.laneGuidance.isNotEmpty() -> centerTextForBand(formatLaneGuidance(navData.laneGuidance, maxRoadLength), lineWidthChars)
                 navData.direction == NavDirection.ROUNDABOUT &&
                     !(effectiveStyle == ArrowStyle.PIXEL_TILES && navData.exitNumber in 1..8) &&
-                    navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}", profile.lineWidthChars)
-                navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT", profile.lineWidthChars)
-                navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT", profile.lineWidthChars)
-                etaOrTotalText.isNotEmpty() -> centerTextForBand(etaOrTotalText, profile.lineWidthChars)
+                    navData.exitNumber != null -> centerTextForBand("EXIT ${navData.exitNumber}", lineWidthChars)
+                navData.direction == NavDirection.ARRIVE_LEFT -> centerTextForBand("END LEFT", lineWidthChars)
+                navData.direction == NavDirection.ARRIVE_RIGHT -> centerTextForBand("END RIGHT", lineWidthChars)
+                etaOrTotalText.isNotEmpty() -> centerTextForBand(etaOrTotalText, lineWidthChars)
                 else -> null
             }
-            val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road, profile.lineWidthChars) else null
+            val roadLine = if (showRoadName && road.isNotEmpty()) centerTextForBand(road, lineWidthChars) else null
 
             if (primaryLine != null) {
                 add(primaryLine)
@@ -226,7 +233,7 @@ object ArrowArt {
             }
         }
 
-        val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine, profile.lineWidthChars) else ""
+        val formattedDistLine = if (distLine.isNotEmpty()) centerTextForBand(distLine, lineWidthChars) else ""
 
         val bodyParts = buildList {
             add(arrowBlock)
@@ -243,7 +250,7 @@ object ArrowArt {
 
         // Start body on a new line for Huami/Gadgetbridge so line 1 isn't shifted after "title:"
         val rawBody = (if (leadingNewline) "\n" else "") + bodyParts.joinToString("\n")
-        val maxBodyLines = (profile.maxTotalLines - 1).coerceAtLeast(1)
+        val maxBodyLines = (maxTotalLines - 1).coerceAtLeast(1)
         val asciiReplacement = if (maxPayloadBytes != null) " " else "  "
         var cappedBody = rawBody.split("\n").take(maxBodyLines).joinToString("\n")
             .let { if (useIdeographicSpace) it else it.replace(FULL_WIDTH_SPACE.toString(), asciiReplacement) }

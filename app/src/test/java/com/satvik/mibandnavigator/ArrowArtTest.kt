@@ -396,5 +396,13 @@ class ArrowArtTest {
         )
         assertTrue(totalAndHazard.body.contains("! CAMERA"))
         assertTrue(totalAndHazard.body.lines().size <= BandDisplayProfile.COMPACT_4_5.maxTotalLines - 1)
+
+        val rerouteMsg = ArrowArt.formatNotification(
+            NavData("", "", NavDirection.STRAIGHT, isRerouting = true),
+            style = ArrowStyle.ASCII_4_LINE,
+            profile = BandDisplayProfile.COMPACT_4_5,
+            customLineWidth = 14
+        )
+        assertTrue(rerouteMsg.body.contains("REROUTE"))
     }
 }

@@ -641,6 +641,77 @@ fun NavigateScreen(
             onEnableClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
         )
 
+        Spacer(modifier = Modifier.height(14.dp))
+        var rideStats by remember { mutableStateOf(RideStatsStore.read(sharedPrefs)) }
+        LaunchedEffect(hasPermission, isServicePaused) {
+            rideStats = RideStatsStore.read(sharedPrefs)
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = SlateCard),
+            border = BorderStroke(1.dp, CardBorder)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "RIDE SUMMARY",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CyanAccent,
+                        letterSpacing = 1.sp
+                    )
+                    if (rideStats.totalTurns > 0 || rideStats.totalRides > 0) {
+                        Text(
+                            "Reset",
+                            fontSize = 11.sp,
+                            color = TextGray,
+                            modifier = Modifier.clickable {
+                                RideStatsStore.reset(sharedPrefs)
+                                rideStats = RideStatsStore.read(sharedPrefs)
+                            }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                        Text("${rideStats.totalRides}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                        Text("Rides", fontSize = 11.sp, color = TextGray)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                        Text("${rideStats.totalTurns}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = CyanAccent)
+                        Text("Turns", fontSize = 11.sp, color = TextGray)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                        val kmText = "${"%.1f".format(rideStats.totalDistanceMeters / 1000.0)} km"
+                        Text(kmText, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
+                        Text("Distance", fontSize = 11.sp, color = TextGray)
+                    }
+                }
+                if (rideStats.lastWatchName.isNotBlank() || GpxNavigationTracker.isRunning) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val summaryFooter = if (GpxNavigationTracker.isRunning) {
+                        "Live GPX active: ${GpxNavigationTracker.activeRouteName}"
+                    } else if (rideStats.lastRideDurationMinutes > 0) {
+                        "Last ride: ${rideStats.lastRideDurationMinutes} min • ${rideStats.lastWatchName}"
+                    } else {
+                        "Last watch: ${rideStats.lastWatchName}"
+                    }
+                    Text(summaryFooter, fontSize = 11.sp, color = TextGray)
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
         TestNavigationSection()
         Spacer(modifier = Modifier.height(32.dp))
@@ -850,6 +921,11 @@ fun CompatibleDevicesSection(onOpenDoc: (String) -> Unit = {}) {
         CompatibleDeviceItem("CMF Watch Pro", "GOOD", "6-Line • Notifs", "cmf-watch-pro-nothing"),
         CompatibleDeviceItem("Garmin", "BASIC", "1-Line / Connect IQ", "garmin-forerunner--instinct--venu"),
         CompatibleDeviceItem("Wear OS", "GOOD", "Waze / OsmAnd / Mappls", "wear-os-waze--osmand--mappls"),
+        CompatibleDeviceItem("Galaxy Watch Tizen", "GOOD", "GW3 / Active 2", "samsung-galaxy-watch-3--active-2-tizen"),
+        CompatibleDeviceItem("Haylou / Mibro", "GOOD", "5-Line • Notifs", "haylou--mibro--zeblaze"),
+        CompatibleDeviceItem("Noise / boAt", "BASIC", "4-Line • Notifs", "noise--boat--fire-boltt"),
+        CompatibleDeviceItem("Polar / Suunto", "BASIC", "1-Line / 4-Line", "polar--suunto--coros"),
+        CompatibleDeviceItem("Withings ScanWatch", "BASIC", "1-Line Subdial", "withings-scanwatch"),
         CompatibleDeviceItem("Fitbit Versa/Sense", "BASIC", "1-Line / ASCII • Fitbit App", "fitbit-versa--sense--charge--inspire--luxe"),
         CompatibleDeviceItem("Fitbit Charge/Inspire", "BASIC", "1-Line Only • Fitbit App", "fitbit-versa--sense--charge--inspire--luxe"),
         CompatibleDeviceItem("Mi Band 3", "BASIC", "1-Line Only", "mi-band-3"),
@@ -1195,6 +1271,16 @@ fun SettingsScreen(
     var widgetCompact by remember { mutableStateOf(sharedPrefs.getBoolean("widget_compact", false)) }
     var gpxSummary by remember { mutableStateOf<GpxRouteSummary?>(null) }
     var gpxStepIndex by remember { mutableIntStateOf(0) }
+    var gpxLiveStatus by remember { mutableStateOf<String?>(null) }
+    var gpxLiveRunning by remember { mutableStateOf(GpxNavigationTracker.isRunning) }
+    var rerouteAlertEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("reroute_alert_enabled", false)) }
+    var ttsVoiceEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("tts_voice_enabled", false)) }
+    var developerOptionsEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("developer_options_enabled", false)) }
+    var customTunerEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("custom_tuner_enabled", false)) }
+    var customLineWidth by remember { mutableIntStateOf(sharedPrefs.getInt("custom_line_width", activeBandProfile.lineWidthChars)) }
+    var customMaxRoadLen by remember { mutableIntStateOf(sharedPrefs.getInt("custom_max_road_len", activeBandProfile.maxRoadLength)) }
+    var customMaxLines by remember { mutableIntStateOf(sharedPrefs.getInt("custom_max_lines", activeBandProfile.maxTotalLines)) }
+    var reroutePulses by remember { mutableIntStateOf(sharedPrefs.getInt("vibe_reroute_pulses", 2)) }
     var rightHandTrafficEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("right_hand_traffic", false)) }
     var vibrationEnabled by remember { mutableStateOf(sharedPrefs.getBoolean("vibrate_turn", true)) }
     var autoMuteGadgetbridge by remember { mutableStateOf(sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) }
@@ -1303,6 +1389,14 @@ fun SettingsScreen(
                         widgetShowWatch = sharedPrefs.getBoolean("widget_show_watch", true)
                         widgetShowTestBtn = sharedPrefs.getBoolean("widget_show_test_btn", true)
                         widgetCompact = sharedPrefs.getBoolean("widget_compact", false)
+                        rerouteAlertEnabled = sharedPrefs.getBoolean("reroute_alert_enabled", false)
+                        ttsVoiceEnabled = sharedPrefs.getBoolean("tts_voice_enabled", false)
+                        developerOptionsEnabled = sharedPrefs.getBoolean("developer_options_enabled", false)
+                        customTunerEnabled = sharedPrefs.getBoolean("custom_tuner_enabled", false)
+                        customLineWidth = sharedPrefs.getInt("custom_line_width", activeBandProfile.lineWidthChars)
+                        customMaxRoadLen = sharedPrefs.getInt("custom_max_road_len", activeBandProfile.maxRoadLength)
+                        customMaxLines = sharedPrefs.getInt("custom_max_lines", activeBandProfile.maxTotalLines)
+                        reroutePulses = sharedPrefs.getInt("vibe_reroute_pulses", 2)
                         rightHandTrafficEnabled = sharedPrefs.getBoolean("right_hand_traffic", false)
                         vibrationEnabled = sharedPrefs.getBoolean("vibrate_turn", true)
                         autoMuteGadgetbridge = sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)
@@ -1602,6 +1696,9 @@ fun SettingsScreen(
                     showRoadName = showRoadNameEnabled,
                     showEta = showEtaEnabled,
                     showTotalDistance = showTotalDistanceEnabled,
+                    customLineWidth = if (customTunerEnabled) customLineWidth else null,
+                    customMaxRoadLength = if (customTunerEnabled) customMaxRoadLen else null,
+                    customMaxTotalLines = if (customTunerEnabled) customMaxLines else null,
                     deviceModel = activeDeviceModel,
                     zeppBridgeEnabled = isBridgeActiveForDevice
                 )
@@ -1638,10 +1735,24 @@ fun SettingsScreen(
                     onCheckedChange = { hazardAlertsEnabled = it; saveBool("hazard_alerts_enabled", it) }
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Rerouting / Off-Route Alert",
+                    subtitle = "Sends a REROUTE warning if Maps recalculates your route",
+                    checked = rerouteAlertEnabled,
+                    onCheckedChange = { rerouteAlertEnabled = it; saveBool("reroute_alert_enabled", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                SettingsToggleRow(
+                    title = "Helmet TTS Voice Prompts",
+                    subtitle = "Speaks turn instructions via Android Text-to-Speech",
+                    checked = ttsVoiceEnabled,
+                    onCheckedChange = { ttsVoiceEnabled = it; saveBool("tts_voice_enabled", it) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
                 Text("Offline GPX Route Import (Beta)", fontWeight = FontWeight.Bold, color = TextActive, fontSize = 14.sp)
                 Text(
                     text = gpxSummary?.let { "${it.routeName} • ${"%.1f".format(it.totalDistanceMeters / 1000.0)} km • ${it.steps.size} turns" }
-                        ?: "Import a .gpx cycling/hiking file to preview & step turns on your watch",
+                        ?: "Import a .gpx cycling/hiking file to preview & navigate via phone GPS",
                     fontSize = 12.sp,
                     color = TextGray
                 )
@@ -1658,25 +1769,51 @@ fun SettingsScreen(
                     if (loadedGpx != null && loadedGpx.steps.isNotEmpty()) {
                         Button(
                             onClick = {
-                                val step = loadedGpx.steps[gpxStepIndex % loadedGpx.steps.size]
-                                gpxStepIndex++
-                                val distLabel = if (step.distanceMeters >= 1000) {
-                                    "${"%.1f".format(step.distanceMeters / 1000.0)} km"
+                                if (gpxLiveRunning) {
+                                    GpxNavigationTracker.stop(context)
+                                    gpxLiveRunning = false
+                                    gpxLiveStatus = "GPX live GPS stopped."
+                                } else if (!GpxNavigationTracker.hasLocationPermission(context)) {
+                                    gpxLiveStatus = "Grant Location permission in App Info to use live GPX GPS."
                                 } else {
-                                    "${step.distanceMeters} m"
-                                }
-                                NotificationHelper(context).apply {
-                                    clear()
-                                    sendToBand(NavData(distLabel, step.label, step.direction, distanceMeters = step.distanceMeters), alert = true)
+                                    val started = GpxNavigationTracker.start(context, loadedGpx) { st -> gpxLiveStatus = st }
+                                    gpxLiveRunning = started
+                                    if (!started) gpxLiveStatus = "Enable phone GPS / Location first."
                                 }
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent)
+                            colors = ButtonDefaults.buttonColors(containerColor = if (gpxLiveRunning) Color(0xFFEF4444) else CyanAccent)
                         ) {
-                            Text("Send Turn ${gpxStepIndex % loadedGpx.steps.size + 1}/${loadedGpx.steps.size}", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(if (gpxLiveRunning) "Stop GPS" else "Start Live GPS", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
                     }
+                }
+                val loadedGpx2 = gpxSummary
+                if (loadedGpx2 != null && loadedGpx2.steps.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = {
+                            val step = loadedGpx2.steps[gpxStepIndex % loadedGpx2.steps.size]
+                            gpxStepIndex++
+                            val distLabel = if (step.distanceMeters >= 1000) {
+                                "${"%.1f".format(step.distanceMeters / 1000.0)} km"
+                            } else {
+                                "${step.distanceMeters} m"
+                            }
+                            NotificationHelper(context).apply {
+                                clear()
+                                sendToBand(NavData(distLabel, step.label, step.direction, distanceMeters = step.distanceMeters), alert = true)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Step Next Turn (${gpxStepIndex % loadedGpx2.steps.size + 1}/${loadedGpx2.steps.size})", color = TextActive, fontSize = 12.sp)
+                    }
+                }
+                if (gpxLiveStatus != null) {
+                    Text(gpxLiveStatus.orEmpty(), fontSize = 11.sp, color = CyanAccent, modifier = Modifier.padding(top = 6.dp))
                 }
             }
         }
@@ -1736,6 +1873,15 @@ fun SettingsScreen(
                             options = listOf("Off", "1x", "2x", "3x"),
                             selectedIndex = hazardPulses.coerceIn(0, 3),
                             onSelected = { idx -> hazardPulses = idx; saveInt("vibe_hazard_pulses", idx) }
+                        )
+                    }
+                    if (rerouteAlertEnabled) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text("Reroute / Off-Route", fontSize = 11.sp, color = TextGray)
+                        SegmentedSelectorRow(
+                            options = listOf("Off", "1x", "2x", "3x"),
+                            selectedIndex = reroutePulses.coerceIn(0, 3),
+                            onSelected = { idx -> reroutePulses = idx; saveInt("vibe_reroute_pulses", idx) }
                         )
                     }
                 }
@@ -1985,77 +2131,183 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Text("DEVELOPER & DIAGNOSTICS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("DEVELOPER OPTIONS", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextGray, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 8.dp))
         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = SlateCard)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 SettingsToggleRow(
-                    title = "Debug Mode",
-                    subtitle = "Captures payloads, parsed turns, and formatting into in-app diagnostics + Logcat",
-                    checked = debugEnabled,
-                    onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) }
+                    title = "Enable Developer Options",
+                    subtitle = "Unlocks Debug Logs, Issue Reporter, Custom Watch Screen Tuner, Automation API & Test Simulators",
+                    checked = developerOptionsEnabled,
+                    onCheckedChange = {
+                        developerOptionsEnabled = it
+                        saveBool("developer_options_enabled", it)
+                    }
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { exportLogsLauncher.launch("wrist-navigator-debug.txt") },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Export Log", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("Wrist Navigator Diagnostics", DebugLogStore.buildDiagnosticReport(context, sharedPrefs)))
-                            debugStatus = "Diagnostics copied to clipboard."
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Copy Info", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            DebugLogStore.clear()
-                            debugStatus = "Logs cleared."
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Text("Clear", color = TextGray, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Button(
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DebugLogStore.buildGitHubIssueUrl(context, sharedPrefs))))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CyanAccent.copy(alpha = 0.18f))
-                ) {
-                    Text("Report Layout / Bug Issue (Attach Logs)", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                }
-                if (debugStatus != null) {
-                    Text(debugStatus.orEmpty(), fontSize = 11.sp, color = CyanAccent, modifier = Modifier.padding(top = 6.dp))
-                }
-                if (debugEnabled) {
-                    val recentLogs = DebugLogStore.getLines().takeLast(12)
-                    if (recentLogs.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            color = SlateBackground
+                if (developerOptionsEnabled) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Debug Mode",
+                        subtitle = "Captures payloads, parsed turns, and formatting into in-app diagnostics + Logcat",
+                        checked = debugEnabled,
+                        onCheckedChange = { debugEnabled = it; saveBool("debug_mode", it) }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { exportLogsLauncher.launch("wrist-navigator-debug.txt") },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
-                            Text(
-                                text = recentLogs.joinToString("\n"),
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
-                                lineHeight = 13.sp,
-                                color = TextGray,
-                                modifier = Modifier.padding(10.dp)
-                            )
+                            Text("Export Log", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("Wrist Navigator Diagnostics", DebugLogStore.buildDiagnosticReport(context, sharedPrefs)))
+                                debugStatus = "Diagnostics copied to clipboard."
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Copy Info", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                DebugLogStore.clear()
+                                debugStatus = "Logs cleared."
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            Text("Clear", color = TextGray, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DebugLogStore.buildGitHubIssueUrl(context, sharedPrefs))))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent.copy(alpha = 0.18f))
+                    ) {
+                        Text("Report Layout / Bug Issue (Attach Logs)", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    SettingsToggleRow(
+                        title = "Custom Watch Screen Tuner",
+                        subtitle = "Override line width, road length, and max lines for unlisted watches",
+                        checked = customTunerEnabled,
+                        onCheckedChange = {
+                            customTunerEnabled = it
+                            saveBool("custom_tuner_enabled", it)
+                        }
+                    )
+                    if (customTunerEnabled) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Line Width: $customLineWidth chars", fontSize = 11.sp, color = TextGray)
+                        Slider(
+                            value = customLineWidth.toFloat(),
+                            onValueChange = {
+                                customLineWidth = it.toInt()
+                                saveInt("custom_line_width", customLineWidth)
+                            },
+                            valueRange = 8f..24f
+                        )
+                        Text("Max Road Length: $customMaxRoadLen chars", fontSize = 11.sp, color = TextGray)
+                        Slider(
+                            value = customMaxRoadLen.toFloat(),
+                            onValueChange = {
+                                customMaxRoadLen = it.toInt()
+                                saveInt("custom_max_road_len", customMaxRoadLen)
+                            },
+                            valueRange = 6f..22f
+                        )
+                        Text("Max Total Lines: $customMaxLines lines", fontSize = 11.sp, color = TextGray)
+                        Slider(
+                            value = customMaxLines.toFloat(),
+                            onValueChange = {
+                                customMaxLines = it.toInt()
+                                saveInt("custom_max_lines", customMaxLines)
+                            },
+                            valueRange = 4f..16f
+                        )
+                        TextButton(
+                            onClick = {
+                                customLineWidth = activeBandProfile.lineWidthChars
+                                customMaxRoadLen = activeBandProfile.maxRoadLength
+                                customMaxLines = activeBandProfile.maxTotalLines
+                                saveInt("custom_line_width", customLineWidth)
+                                saveInt("custom_max_road_len", customMaxRoadLen)
+                                saveInt("custom_max_lines", customMaxLines)
+                                debugStatus = "Tuner reset to ${activeDeviceModel.displayName} defaults."
+                            },
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text("Reset to Watch Defaults", color = CyanAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.05f))
+                    Text("Test Simulators & Tools", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextActive)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                NotificationHelper(context).apply {
+                                    clear()
+                                    sendToBand(NavData("250 m", "MG Rd", NavDirection.STRAIGHT, distanceMeters = 250, hazardAlert = "! CAMERA"), alert = true)
+                                }
+                                debugStatus = "Sent test Hazard (! CAMERA) alert."
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Test Hazard", color = TextActive, fontSize = 11.sp)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                NotificationHelper(context).apply {
+                                    clear()
+                                    sendToBand(NavData("", "", NavDirection.STRAIGHT, isRerouting = true), alert = true)
+                                }
+                                debugStatus = "Sent test REROUTE alert."
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("Test Reroute", color = TextActive, fontSize = 11.sp)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Tasker Actions: com.satvik.mibandnavigator.ACTION_ENABLE / ACTION_DISABLE / ACTION_TOGGLE / ACTION_TEST_ALERT",
+                        fontSize = 10.sp,
+                        color = TextGray,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    if (debugStatus != null) {
+                        Text(debugStatus.orEmpty(), fontSize = 11.sp, color = CyanAccent, modifier = Modifier.padding(top = 6.dp))
+                    }
+                    if (debugEnabled) {
+                        val recentLogs = DebugLogStore.getLines().takeLast(12)
+                        if (recentLogs.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp),
+                                color = SlateBackground
+                            ) {
+                                Text(
+                                    text = recentLogs.joinToString("\n"),
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 10.sp,
+                                    lineHeight = 13.sp,
+                                    color = TextGray,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -2075,6 +2327,9 @@ fun WatchDisplaySimulator(
     showRoadName: Boolean = true,
     showEta: Boolean = true,
     showTotalDistance: Boolean = false,
+    customLineWidth: Int? = null,
+    customMaxRoadLength: Int? = null,
+    customMaxTotalLines: Int? = null,
     deviceModel: WatchDeviceModel = WatchDeviceModel.MI_BAND_5,
     profile: BandDisplayProfile = deviceModel.profile,
     zeppBridgeEnabled: Boolean = false
@@ -2087,7 +2342,7 @@ fun WatchDisplaySimulator(
         style == ArrowStyle.IMAGE_NOTIFICATION && !deviceModel.supportsImageNotifications -> ArrowStyle.ASCII_4_LINE
         else -> style
     }
-    val message = remember(navData, style, showRoadName, showEta, showTotalDistance, deviceModel, profile) {
+    val message = remember(navData, style, showRoadName, showEta, showTotalDistance, customLineWidth, customMaxRoadLength, customMaxTotalLines, deviceModel, profile) {
         ArrowArt.formatNotification(
             navData = navData,
             style = style,
@@ -2098,7 +2353,10 @@ fun WatchDisplaySimulator(
             leadingNewline = deviceModel.supportsHuamiIntents,
             padHiddenLines = deviceModel.supportsHuamiIntents,
             maxPayloadBytes = deviceModel.maxPayloadBytes,
-            showTotalDistance = showTotalDistance
+            showTotalDistance = showTotalDistance,
+            customLineWidth = customLineWidth,
+            customMaxRoadLength = customMaxRoadLength,
+            customMaxTotalLines = customMaxTotalLines
         )
     }
     val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
@@ -2486,7 +2744,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.22.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.23.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)

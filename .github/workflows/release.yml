@@ -75,6 +75,7 @@ jobs:
           zip -r zepp-os-app-untested.zip zepp-os-app
           zip -r pebble-app-untested.zip pebble-app
           zip -r garmin-app-untested.zip garmin-app
+          zip -r wear-os-app-untested.zip wear-os-app
           (cd zepp-os-app && npx -y @zeppos/zeus-cli build && cp dist/*.zab ../zepp-os-miniapp-untested.zab) || true
 
       - name: Create GitHub Release
@@ -92,4 +93,5 @@ jobs:
             zepp-os-app-untested.zip
             pebble-app-untested.zip
             garmin-app-untested.zip
+            wear-os-app-untested.zip
             zepp-os-miniapp-untested.zab

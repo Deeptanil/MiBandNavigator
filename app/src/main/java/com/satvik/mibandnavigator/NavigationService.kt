@@ -36,6 +36,9 @@ class NavigationService : NotificationListenerService() {
     private var lastActiveNavData: NavData? = null
     private var mutedBandAddress: String? = null
     private var nightModeBandAddress: String? = null
+    private var tripStartTimeMs: Long = 0L
+    private var tripStartTotalMeters: Int = 0
+    private var lastVoicePrompter: VoicePrompter? = null
     @Volatile
     private var zeppLocalNavServer: ZeppLocalNavServer? = null
 
@@ -181,6 +184,8 @@ class NavigationService : NotificationListenerService() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
+        lastVoicePrompter?.shutdown()
+        lastVoicePrompter = null
         stopZeppBridge()
         unregisterReceiver(uiReceiver)
         unregisterReceiver(bluetoothStateReceiver)
@@ -309,13 +314,24 @@ class NavigationService : NotificationListenerService() {
             DebugLogStore.log("NavService", payloadMsg)
         }
 
-        val cleanData = parser.parseMapsData(title, text, subText, textLines, rightHandTraffic)
-        if (cleanData.direction == NavDirection.UNKNOWN) return
+        val cleanData = parser.parseMapsData(
+            title = title,
+            text = text,
+            subText = subText,
+            textLines = textLines,
+            rightHandTraffic = rightHandTraffic,
+            includeRerouting = sharedPrefs.getBoolean("reroute_alert_enabled", false)
+        )
+        if (cleanData.direction == NavDirection.UNKNOWN && !cleanData.isRerouting) return
 
         val wasInactive = activeNavigationPackage == null
         activeNavigationKey = sbn.key
         activeNavigationPackage = sbn.packageName
         lastActiveNavData = cleanData
+        if (wasInactive) {
+            tripStartTimeMs = System.currentTimeMillis()
+            tripStartTotalMeters = parser.parseDistanceMeters(cleanData.totalDistance) ?: cleanData.distanceMeters ?: 0
+        }
 
         val supportsHuamiIntents = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs).supportsHuamiIntents
         if (wasInactive && supportsHuamiIntents && sharedPrefs.getBoolean("auto_mute_gadgetbridge", true)) {
@@ -349,7 +365,9 @@ class NavigationService : NotificationListenerService() {
             roundaboutPulses = sharedPrefs.getInt("vibe_roundabout_pulses", 2),
             arrivePulses = sharedPrefs.getInt("vibe_arrive_pulses", 3),
             hazardAlertsEnabled = sharedPrefs.getBoolean("hazard_alerts_enabled", false),
-            hazardPulses = sharedPrefs.getInt("vibe_hazard_pulses", 2)
+            hazardPulses = sharedPrefs.getInt("vibe_hazard_pulses", 2),
+            rerouteAlertsEnabled = sharedPrefs.getBoolean("reroute_alert_enabled", false),
+            reroutePulses = sharedPrefs.getInt("vibe_reroute_pulses", 2)
         )
         if (sharedPrefs.getBoolean("debug_mode", false)) {
             DebugLogStore.log("NavService", "Parsed=${cleanData.direction} dist=${cleanData.distance} lane=${cleanData.laneGuidance} hazard=${cleanData.hazardAlert} -> notify=${decision.shouldNotify} alert=${decision.shouldAlert} (${decision.reason})")
@@ -357,6 +375,13 @@ class NavigationService : NotificationListenerService() {
         if (!decision.shouldNotify) {
             pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = false, alertCount = 0)
             return
+        }
+
+        val activeModel = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs)
+        RideStatsStore.recordTurn(sharedPrefs, activeModel.displayName)
+        if (sharedPrefs.getBoolean("tts_voice_enabled", false)) {
+            val vp = lastVoicePrompter ?: VoicePrompter(this).also { lastVoicePrompter = it }
+            vp.speakTurn(cleanData)
         }
 
         pushToZeppBridgeIfEnabled(sharedPrefs, cleanData, alert = decision.shouldAlert, alertCount = decision.alertCount)
@@ -445,9 +470,18 @@ class NavigationService : NotificationListenerService() {
             GadgetbridgeBridge.setNightMode(this, mac, restoreMode)
             nightModeBandAddress = null
         }
+        if (tripStartTimeMs > 0L) {
+            val elapsed = System.currentTimeMillis() - tripStartTimeMs
+            val activeModel = bandConnectionMonitor.resolveActiveDeviceModel(sharedPrefs)
+            RideStatsStore.recordRideCompleted(sharedPrefs, elapsed, tripStartTotalMeters.toLong(), activeModel.displayName)
+            tripStartTimeMs = 0L
+            tripStartTotalMeters = 0
+        }
         notifier.clear()
         stopZeppBridge()
         DirectBleClient.disconnect()
+        lastVoicePrompter?.shutdown()
+        lastVoicePrompter = null
         updatePolicy.reset()
         activeNavigationKey = null
         activeNavigationPackage = null

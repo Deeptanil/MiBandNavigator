@@ -45,6 +45,7 @@ class NotificationHelper(private val context: Context) {
             zeppBridgeEnabled = zeppBridgeEnabled
         )
         val profile = deviceModel.profile
+        val tunerEnabled = sharedPrefs.getBoolean("custom_tuner_enabled", false)
         val message = ArrowArt.formatNotification(
             navData = navData,
             style = style,
@@ -56,7 +57,10 @@ class NotificationHelper(private val context: Context) {
             padHiddenLines = deviceModel.supportsHuamiIntents,
             maxPayloadBytes = deviceModel.maxPayloadBytes,
             showTotalDistance = showTotalDistance,
-            showHazards = showHazards
+            showHazards = showHazards,
+            customLineWidth = if (tunerEnabled) sharedPrefs.getInt("custom_line_width", profile.lineWidthChars) else null,
+            customMaxRoadLength = if (tunerEnabled) sharedPrefs.getInt("custom_max_road_len", profile.maxRoadLength) else null,
+            customMaxTotalLines = if (tunerEnabled) sharedPrefs.getInt("custom_max_lines", profile.maxTotalLines) else null
         )
         if (sharedPrefs.getBoolean("debug_mode", false)) {
             val lineCount = message.body.trimStart('\n').lines().size

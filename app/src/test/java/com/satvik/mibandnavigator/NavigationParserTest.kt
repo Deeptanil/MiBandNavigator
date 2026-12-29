@@ -202,5 +202,8 @@ class NavigationParserTest {
 
         val toll = parser.parseMapsData("400 m", "Toll booth ahead", "", null)
         assertEquals("! TOLL", toll.hazardAlert)
+
+        val reroute = parser.parseMapsData("Rerouting...", "Searching for GPS", "", null, includeRerouting = true)
+        assertEquals(true, reroute.isRerouting)
     }
 }

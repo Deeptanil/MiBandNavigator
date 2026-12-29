@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <uses-feature
         android:name="android.hardware.bluetooth_le"
@@ -94,6 +95,16 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/wrist_nav_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".AutomationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.satvik.mibandnavigator.ACTION_ENABLE" />
+                <action android:name="com.satvik.mibandnavigator.ACTION_DISABLE" />
+                <action android:name="com.satvik.mibandnavigator.ACTION_TOGGLE" />
+                <action android:name="com.satvik.mibandnavigator.ACTION_TEST_ALERT" />
+            </intent-filter>
         </receiver>
     </application>
 

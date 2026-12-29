@@ -111,6 +111,12 @@ enum class WatchDeviceModel(
     XIAOMI_BAND_ACTIVE("XIAOMI_BAND_ACTIVE", "Xiaomi Band Active", "172×320", BandDisplayProfile.MEDIUM_6, 148, 276, 30, false, false, false, false, true, null, brand = "Xiaomi / Amazfit", supportTier = "GOOD", supportRank = 3),
     CMF_WATCH_PRO("CMF_WATCH_PRO", "CMF Watch Pro (Nothing)", "410×502", BandDisplayProfile.WIDE_7_8_9, 198, 250, 34, false, false, false, false, true, null, brand = "CMF / Nothing", supportTier = "GOOD", supportRank = 3),
     WEAR_OS_WATCH("WEAR_OS_WATCH", "Wear OS (Waze / OsmAnd / Mappls)", "450×450", BandDisplayProfile.WIDE_7_8_9, 186, 186, 93, false, false, false, false, true, null, supportsImageNotifications = true, brand = "Wear OS", supportTier = "GOOD", supportRank = 3),
+    TIZEN_WATCH("TIZEN_WATCH", "Samsung Galaxy Watch 3 / Active 2 (Tizen)", "360×360", BandDisplayProfile.WIDE_7_8_9, 182, 182, 91, false, false, false, false, true, null, supportsImageNotifications = true, brand = "Samsung (Tizen)", supportTier = "GOOD", supportRank = 3),
+    HAYLOU_MIBRO_WATCH("HAYLOU_MIBRO_WATCH", "Haylou / Mibro / Zeblaze", "240×280", BandDisplayProfile.MEDIUM_6, 162, 210, 32, false, false, false, false, true, null, brand = "Haylou / Mibro", supportTier = "GOOD", supportRank = 3),
+    NOISE_BOAT_WATCH("NOISE_BOAT_WATCH", "Noise / boAt / Fire-Boltt", "240×280", BandDisplayProfile.COMPACT_4_5, 162, 210, 30, false, false, false, false, false, null, brand = "Noise / boAt", supportTier = "BASIC", supportRank = 4),
+    POLAR_WATCH("POLAR_WATCH", "Polar (Ignite / Vantage / Pacer)", "240×240", BandDisplayProfile.COMPACT_4_5, 174, 174, 87, false, false, false, false, false, null, brand = "Polar", supportTier = "BASIC", supportRank = 4),
+    WITHINGS_WATCH("WITHINGS_WATCH", "Withings ScanWatch", "OLED Subdial", BandDisplayProfile.TINY_3, 164, 164, 82, false, false, false, false, false, 64, brand = "Withings", supportTier = "BASIC", supportRank = 4),
+    SUUNTO_COROS_WATCH("SUUNTO_COROS_WATCH", "Suunto / Coros", "240×240", BandDisplayProfile.TINY_3, 174, 174, 87, false, false, false, false, false, null, brand = "Suunto / Coros", supportTier = "BASIC", supportRank = 4),
     GARMIN_WATCH("GARMIN_WATCH", "Garmin (Forerunner / Instinct / Venu)", "240×240", BandDisplayProfile.COMPACT_4_5, 176, 176, 88, false, false, false, false, false, null, brand = "Garmin", supportTier = "BASIC", supportRank = 4),
     HUAWEI_WATCH_FIT_2("HUAWEI_WATCH_FIT_2", "Huawei Watch Fit 2", "336×480", BandDisplayProfile.WIDE_7_8_9, 186, 266, 34, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true, brand = "Huawei & Honor", supportTier = "GOOD", supportRank = 3),
     HUAWEI_BAND_WATCH("HUAWEI_BAND_WATCH", "Huawei Band / Watch GT", "194×368", BandDisplayProfile.MEDIUM_6, 160, 304, 36, false, false, false, false, true, null, supportsImageNotifications = true, supportsGbNavigationIntent = true, brand = "Huawei & Honor", supportTier = "GOOD", supportRank = 3),
@@ -359,6 +365,12 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("fitbit") || normalized.contains("charge") || normalized.contains("inspire") || normalized.contains("luxe") -> WatchDeviceModel.FITBIT_TRACKER
                 normalized.contains("fossil") -> WatchDeviceModel.FOSSIL_HYBRID
                 normalized.contains("cmf watch") || normalized.contains("nothing watch") -> WatchDeviceModel.CMF_WATCH_PRO
+                normalized.contains("galaxy watch 3") || normalized.contains("galaxy watch active") || normalized.contains("gear s3") -> WatchDeviceModel.TIZEN_WATCH
+                normalized.contains("haylou") || normalized.contains("mibro") || normalized.contains("zeblaze") || normalized.contains("imilab") -> WatchDeviceModel.HAYLOU_MIBRO_WATCH
+                normalized.contains("noise") || normalized.contains("colorfit") || normalized.contains("boat") || normalized.contains("fire boltt") -> WatchDeviceModel.NOISE_BOAT_WATCH
+                normalized.contains("polar") -> WatchDeviceModel.POLAR_WATCH
+                normalized.contains("withings") || normalized.contains("scanwatch") -> WatchDeviceModel.WITHINGS_WATCH
+                normalized.contains("suunto") || normalized.contains("coros") -> WatchDeviceModel.SUUNTO_COROS_WATCH
                 normalized.contains("garmin") || normalized.contains("forerunner") || normalized.contains("instinct") ||
                     normalized.contains("venu") || normalized.contains("vivoactive") -> WatchDeviceModel.GARMIN_WATCH
                 normalized.contains("band") && normalized.contains("pro") -> WatchDeviceModel.BAND_PRO
@@ -432,9 +444,6 @@ class BandConnectionMonitor(context: Context) {
                     "Runs Wear OS / native Google Maps — no companion bridge needed."
                 normalized.contains("apple watch") ->
                     "Closed watchOS ecosystem (not compatible with Android)."
-                normalized.contains("suunto") ||
-                    normalized.contains("coros") ->
-                    "Uses proprietary notification/map protocols not supported by this app."
                 else -> null
             }
         }
@@ -474,6 +483,22 @@ class BandConnectionMonitor(context: Context) {
                 normalized.contains("luxe") ||
                 normalized.contains("cmf watch") ||
                 normalized.contains("nothing watch") ||
+                normalized.contains("galaxy watch 3") ||
+                normalized.contains("galaxy watch active") ||
+                normalized.contains("gear s3") ||
+                normalized.contains("haylou") ||
+                normalized.contains("mibro") ||
+                normalized.contains("zeblaze") ||
+                normalized.contains("imilab") ||
+                normalized.contains("noise") ||
+                normalized.contains("colorfit") ||
+                normalized.contains("boat") ||
+                normalized.contains("fire boltt") ||
+                normalized.contains("polar") ||
+                normalized.contains("withings") ||
+                normalized.contains("scanwatch") ||
+                normalized.contains("suunto") ||
+                normalized.contains("coros") ||
                 normalized.contains("garmin") ||
                 normalized.contains("forerunner") ||
                 normalized.contains("instinct") ||
