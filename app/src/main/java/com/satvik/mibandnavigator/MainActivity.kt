@@ -448,89 +448,98 @@ fun NavigateScreen(
     ) {
         HeaderSection(isListening = hasPermission, isPaused = isServicePaused)
         Spacer(modifier = Modifier.height(14.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.12f) else SlateCard
-            ),
-            border = BorderStroke(
-                1.dp,
-                if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.4f) else CardBorder
+        if (!hasPermission) {
+            ReadyCard(
+                hasPermission = false,
+                onEnableClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
             )
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Spacer(modifier = Modifier.height(14.dp))
+        } else {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.12f) else SlateCard
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    if (isServicePaused) Color(0xFFF59E0B).copy(alpha = 0.4f) else CardBorder
+                )
             ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(
-                        text = if (isServicePaused) "Service Disabled" else "Service Running",
-                        color = TextActive,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (isServicePaused) {
-                            "Watch alerts & Bluetooth checks paused (daily update check stays active)"
-                        } else {
-                            "Listening for navigation turns cleanly in the background"
-                        },
-                        color = if (isServicePaused) Color(0xFFFBBF24) else TextGray,
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
-                    )
-                }
-                if (isServicePaused) {
-                    Button(
-                        onClick = {
-                            isServicePaused = false
-                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false).apply()
-                            context.sendBroadcast(
-                                Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
-                            )
-                            WristNavWidgetProvider.refreshAll(context)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                runCatching {
-                                    android.service.quicksettings.TileService.requestListeningState(
-                                        context,
-                                        android.content.ComponentName(context, NavigatorPauseTileService::class.java)
-                                    )
-                                }
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = CyanAccent),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Text("Enable", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(
+                            text = if (isServicePaused) "Service Disabled" else "Listening for Navigation",
+                            color = TextActive,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (isServicePaused) {
+                                "Watch alerts & Bluetooth checks are paused."
+                            } else {
+                                "Relaying Maps, Waze, OsmAnd, Mappls & GPX turns to your watch."
+                            },
+                            color = if (isServicePaused) Color(0xFFFBBF24) else TextGray,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        )
                     }
-                } else {
-                    OutlinedButton(
-                        onClick = {
-                            isServicePaused = true
-                            sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, true).apply()
-                            context.sendBroadcast(
-                                Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
-                            )
-                            WristNavWidgetProvider.refreshAll(context)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                runCatching {
-                                    android.service.quicksettings.TileService.requestListeningState(
-                                        context,
-                                        android.content.ComponentName(context, NavigatorPauseTileService::class.java)
-                                    )
+                    if (isServicePaused) {
+                        Button(
+                            onClick = {
+                                isServicePaused = false
+                                sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, false).apply()
+                                context.sendBroadcast(
+                                    Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
+                                )
+                                WristNavWidgetProvider.refreshAll(context)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                    runCatching {
+                                        android.service.quicksettings.TileService.requestListeningState(
+                                            context,
+                                            android.content.ComponentName(context, NavigatorPauseTileService::class.java)
+                                        )
+                                    }
                                 }
-                            }
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Text("Disable", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = CyanAccent),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text("Enable", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = {
+                                isServicePaused = true
+                                sharedPrefs.edit().putBoolean(NavigatorPauseTileService.PREF_NAV_PAUSED, true).apply()
+                                context.sendBroadcast(
+                                    Intent(NavigatorPauseTileService.ACTION_PAUSE_CHANGED).setPackage(context.packageName)
+                                )
+                                WristNavWidgetProvider.refreshAll(context)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                    runCatching {
+                                        android.service.quicksettings.TileService.requestListeningState(
+                                            context,
+                                            android.content.ComponentName(context, NavigatorPauseTileService::class.java)
+                                        )
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text("Disable", color = TextActive, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(12.dp))
         }
         if (hasPermission && !isBatteryUnrestricted) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -634,13 +643,6 @@ fun NavigateScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        ReadyCard(
-            hasPermission = hasPermission,
-            onEnableClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
-        )
-
         Spacer(modifier = Modifier.height(14.dp))
         var rideStats by remember { mutableStateOf(RideStatsStore.read(sharedPrefs)) }
         LaunchedEffect(hasPermission, isServicePaused) {
@@ -1627,9 +1629,9 @@ fun SettingsScreen(
                     availableArrowStyles.joinToString(" • ") {
                         when (it) {
                             ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                            ArrowStyle.ASCII_4_LINE -> "ASCII"
-                            ArrowStyle.BOLD_BLOCK -> "Bold"
-                            ArrowStyle.PIXEL_TILES -> "Tiles (.ft)"
+                            ArrowStyle.ASCII_4_LINE -> "Classic"
+                            ArrowStyle.BOLD_BLOCK -> "Solid Arrow"
+                            ArrowStyle.PIXEL_TILES -> "HD Icons (.ft)"
                             ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                             ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                         }
@@ -1642,9 +1644,9 @@ fun SettingsScreen(
                     options = availableArrowStyles.map {
                         when (it) {
                             ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                            ArrowStyle.ASCII_4_LINE -> "ASCII"
-                            ArrowStyle.BOLD_BLOCK -> "Bold"
-                            ArrowStyle.PIXEL_TILES -> "Tiles"
+                            ArrowStyle.ASCII_4_LINE -> "Classic"
+                            ArrowStyle.BOLD_BLOCK -> "Solid"
+                            ArrowStyle.PIXEL_TILES -> "HD Icons"
                             ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                             ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                         }
@@ -2360,7 +2362,16 @@ fun WatchDisplaySimulator(
         )
     }
     val isMonochrome = deviceModel == WatchDeviceModel.MI_BAND_3 ||
-        deviceModel == WatchDeviceModel.FOSSIL_HYBRID
+        deviceModel == WatchDeviceModel.FOSSIL_HYBRID ||
+        deviceModel == WatchDeviceModel.WITHINGS_WATCH
+    val isCircular = deviceModel.previewWidthDp == deviceModel.previewHeightDp &&
+        deviceModel.cornerRadiusDp >= (deviceModel.previewWidthDp / 2 - 4)
+    val bezelColor = when {
+        deviceModel == WatchDeviceModel.FOSSIL_HYBRID || deviceModel == WatchDeviceModel.WITHINGS_WATCH -> Color(0xFF475569)
+        deviceModel.brand == "Pebble" -> Color(0xFF64748B)
+        else -> Color(0xFF334155)
+    }
+    val screenColor = if (deviceModel == WatchDeviceModel.FOSSIL_HYBRID) Color(0xFF0F172A) else Color.Black
     val cornerRadius = deviceModel.cornerRadiusDp.dp
 
     Column(
@@ -2371,16 +2382,24 @@ fun WatchDisplaySimulator(
             modifier = Modifier
                 .width(deviceModel.previewWidthDp.dp)
                 .height(deviceModel.previewHeightDp.dp)
-                .border(3.dp, Color(0xFF334155), RoundedCornerShape(cornerRadius)),
+                .border(3.dp, bezelColor, RoundedCornerShape(cornerRadius)),
             shape = RoundedCornerShape(cornerRadius),
-            color = Color.Black
+            color = screenColor
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(
-                        horizontal = if (profile == BandDisplayProfile.WIDE_7_8_9) 14.dp else 12.dp,
-                        vertical = if (isMonochrome) 14.dp else 20.dp
+                        horizontal = when {
+                            isCircular -> 20.dp
+                            profile == BandDisplayProfile.WIDE_7_8_9 -> 14.dp
+                            else -> 12.dp
+                        },
+                        vertical = when {
+                            isCircular -> 20.dp
+                            isMonochrome -> 14.dp
+                            else -> 20.dp
+                        }
                     ),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -2421,10 +2440,13 @@ fun WatchDisplaySimulator(
                                     textAlign = TextAlign.Center
                                 )
                             }
-                            if (showEta && navData.eta.isNotBlank()) {
+                            if ((showEta && navData.eta.isNotBlank()) || (showTotalDistance && navData.totalDistance.isNotBlank())) {
                                 Spacer(modifier = Modifier.height(4.dp))
+                                val etaText = if (showEta && navData.eta.isNotBlank()) ArrowArt.formatTimeLeft(navData.eta) else ""
+                                val totText = if (showTotalDistance && navData.totalDistance.isNotBlank()) navData.totalDistance.replace(" ", "") else ""
+                                val combined = listOf(etaText, totText).filter { it.isNotEmpty() }.joinToString(" • ")
                                 Text(
-                                    text = ArrowArt.formatTimeLeft(navData.eta),
+                                    text = combined,
                                     color = TextGray,
                                     fontSize = 12.sp,
                                     textAlign = TextAlign.Center
@@ -2550,10 +2572,10 @@ fun WatchDisplaySimulator(
             text = "${deviceModel.displayName} • ${deviceModel.resolution} • ${
                 when (effectiveStyle) {
                     ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                    ArrowStyle.ASCII_4_LINE -> "ASCII"
-                    ArrowStyle.BOLD_BLOCK -> "Bold"
-                    ArrowStyle.PIXEL_TILES -> "Tiles"
-                    ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                    ArrowStyle.ASCII_4_LINE -> "Classic"
+                    ArrowStyle.BOLD_BLOCK -> "Solid Arrow"
+                    ArrowStyle.PIXEL_TILES -> "HD Icons"
+                    ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                     ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                 }
             }",
@@ -2744,7 +2766,7 @@ fun AboutNavigatorSection() {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text("Wrist Navigator", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextActive)
-        Text("Version 1.23.0", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
+        Text("Version 1.23.1", fontSize = 12.sp, color = TextGray, modifier = Modifier.padding(top = 2.dp))
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("A lightweight systems-integration app bridging Google Maps, Waze, OsmAnd & Mappls turn-by-turn navigation to Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble & Gadgetbridge wearables.", textAlign = TextAlign.Center, fontSize = 12.sp, color = TextGray, lineHeight = 18.sp)
@@ -2848,6 +2870,11 @@ fun TestNavigationSection() {
     var presetIndex by remember { mutableIntStateOf(0) }
     val showRoadName = sharedPrefs.getBoolean("show_road_name", false)
     val showEta = sharedPrefs.getBoolean("show_eta", false)
+    val showTotalDistance = sharedPrefs.getBoolean("show_total_distance", false)
+    val customTunerEnabled = sharedPrefs.getBoolean("custom_tuner_enabled", false)
+    val customLineWidth = if (customTunerEnabled) sharedPrefs.getInt("custom_line_width", 11) else null
+    val customMaxRoadLen = if (customTunerEnabled) sharedPrefs.getInt("custom_max_road_len", 10) else null
+    val customMaxLines = if (customTunerEnabled) sharedPrefs.getInt("custom_max_lines", 11) else null
     var arrowStyle by remember { mutableStateOf(ArrowArt.styleFromPrefs(sharedPrefs)) }
     val activeDeviceModel = remember { BandConnectionMonitor(context).resolveActiveDeviceModel(sharedPrefs) }
     val zeppBridgeEnabled = sharedPrefs.getBoolean(ZeppLocalNavServer.PREF_ZEPP_BRIDGE_ENABLED, false) && activeDeviceModel.supportsZeppOs
@@ -2879,10 +2906,10 @@ fun TestNavigationSection() {
                 Text(
                     when (effectiveArrowStyle) {
                         ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                        ArrowStyle.ASCII_4_LINE -> "4-Line ASCII"
-                        ArrowStyle.BOLD_BLOCK -> "Bold Block"
-                        ArrowStyle.PIXEL_TILES -> "Pixel Tiles"
-                        ArrowStyle.ZEPP_MINI_APP -> "Mini-App"
+                        ArrowStyle.ASCII_4_LINE -> "Classic Text"
+                        ArrowStyle.BOLD_BLOCK -> "Solid Arrow"
+                        ArrowStyle.PIXEL_TILES -> "HD Icons"
+                        ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                         ArrowStyle.IMAGE_NOTIFICATION -> "Image Alert"
                     },
                     color = CyanAccent,
@@ -2906,6 +2933,10 @@ fun TestNavigationSection() {
                     style = effectiveArrowStyle,
                     showRoadName = showRoadName,
                     showEta = showEta,
+                    showTotalDistance = showTotalDistance,
+                    customLineWidth = customLineWidth,
+                    customMaxRoadLength = customMaxRoadLen,
+                    customMaxTotalLines = customMaxLines,
                     deviceModel = activeDeviceModel,
                     zeppBridgeEnabled = zeppBridgeEnabled
                 )
@@ -3563,9 +3594,9 @@ fun OnboardingWizard(
                                 options = availableStyles.map {
                                     when (it) {
                                         ArrowStyle.COMPACT_1_LINE -> "1-Line"
-                                        ArrowStyle.ASCII_4_LINE -> "ASCII"
-                                        ArrowStyle.BOLD_BLOCK -> "Bold"
-                                        ArrowStyle.PIXEL_TILES -> "Tiles"
+                                        ArrowStyle.ASCII_4_LINE -> "Classic"
+                                        ArrowStyle.BOLD_BLOCK -> "Solid"
+                                        ArrowStyle.PIXEL_TILES -> "HD Icons"
                                         ArrowStyle.ZEPP_MINI_APP -> "Watch App"
                                         ArrowStyle.IMAGE_NOTIFICATION -> "Image"
                                     }
