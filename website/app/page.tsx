@@ -38,7 +38,7 @@ const HIGHLIGHTS = [
 
 const DOWNLOAD_FILES = [
   {
-    file: "app-release.apk",
+    file: "Wrist Navigator (Latest Release)",
     target: `Android 8.0+ (v${APP_VERSION})`,
     desc: "Main Android app. Installs cleanly over older MiBand Navigator versions.",
     href: APK_DOWNLOAD_URL,

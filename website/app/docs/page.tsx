@@ -23,7 +23,7 @@ export default function DocsPage() {
       {
         "@type": "HowToStep",
         name: "Install Wrist Navigator APK",
-        text: "Download app-release.apk from GitHub Releases and tap More details then Install anyway if Play Protect prompts.",
+        text: "Download the latest release APK from GitHub Releases and tap More details then Install anyway if Play Protect prompts.",
       },
       {
         "@type": "HowToStep",
@@ -84,7 +84,7 @@ export default function DocsPage() {
                 <li>
                   Download{" "}
                   <a href={APK_DOWNLOAD_URL} className="font-semibold text-[#22D3EE] hover:underline">
-                    app-release.apk
+                    the latest release
                   </a>{" "}
                   and install it. If Google Play Protect asks, tap{" "}
                   <strong>More details</strong> then <strong>Install anyway</strong>.
