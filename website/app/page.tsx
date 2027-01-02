@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { WatchPreviewSimulator } from "@/components/WatchPreviewSimulator";
 import { FadeIn, InView } from "@/components/MotionPrimitives";
 import {
   APK_DOWNLOAD_URL,
@@ -135,7 +134,16 @@ export default function HomePage() {
 
             <div className="lg:col-span-6">
               <FadeIn delay={0.1}>
-                <WatchPreviewSimulator />
+                <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#162033] p-4">
+                  <img
+                    src="/media/demo-band.webp"
+                    alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5 on wrist"
+                    className="mx-auto max-h-[480px] w-auto rounded-xl object-contain"
+                  />
+                  <p className="mt-3 text-center text-xs font-medium text-[#94A3B8]">
+                    Real Mi Band 5 on wrist · 96×96 Pixel Tiles mode
+                  </p>
+                </div>
               </FadeIn>
             </div>
           </div>
@@ -214,20 +222,30 @@ export default function HomePage() {
               </div>
             </InView>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2 md:items-center">
               <InView delay={0.05}>
-                <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#162033] p-4">
-                  <img
-                    src="/media/demo-band.webp"
-                    alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5"
-                    className="mx-auto max-h-[460px] w-auto rounded-xl object-contain"
-                  />
-                  <p className="mt-4 text-center text-sm font-semibold text-[#F8FAFC]">
-                    Mi Band 5: 96×96 Pixel Tiles Mode
-                  </p>
-                  <p className="mt-1 text-center text-xs text-[#94A3B8]">
-                    Crisp turn arrows, distance, ETA, and road name centered with zero scrolling.
-                  </p>
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
+                    <p className="font-mono text-xs font-bold text-[#22D3EE]">01</p>
+                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Start navigation on your phone</h3>
+                    <p className="mt-1 text-sm text-[#94A3B8]">
+                      Open Google Maps, Waze, OsmAnd, Mappls, or load an offline GPX route as usual.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
+                    <p className="font-mono text-xs font-bold text-[#22D3EE]">02</p>
+                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Automatic sizing for your watch</h3>
+                    <p className="mt-1 text-sm text-[#94A3B8]">
+                      Wrist Navigator detects your Bluetooth watch, formats centered arrows, and hides unsupported settings.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
+                    <p className="font-mono text-xs font-bold text-[#22D3EE]">03</p>
+                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Glanceable turns without buzzing fatigue</h3>
+                    <p className="mt-1 text-sm text-[#94A3B8]">
+                      Routine distance updates stay quiet via Gadgetbridge while upcoming turns vibrate clearly.
+                    </p>
+                  </div>
                 </div>
               </InView>
 
@@ -239,10 +257,10 @@ export default function HomePage() {
                     className="mx-auto max-h-[460px] w-auto rounded-xl object-contain"
                   />
                   <p className="mt-4 text-center text-sm font-semibold text-[#F8FAFC]">
-                    OLED Dark UI & Live Preview
+                    Android App & Test Bench
                   </p>
                   <p className="mt-1 text-center text-xs text-[#94A3B8]">
-                    Auto-detects your watch, shows exact screen sizing, and sends 1-tap test alerts.
+                    Auto-detects your watch, simulates exact screen sizing, and sends 1-tap test alerts.
                   </p>
                 </div>
               </InView>
