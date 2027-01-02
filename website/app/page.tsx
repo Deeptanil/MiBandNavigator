@@ -134,11 +134,11 @@ export default function HomePage() {
 
             <div className="lg:col-span-6">
               <FadeIn delay={0.1}>
-                <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#162033] p-4">
+                <div className="flex flex-col items-center">
                   <img
                     src="/media/demo-band.webp"
                     alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5 on wrist"
-                    className="mx-auto max-h-[480px] w-auto rounded-xl object-contain"
+                    className="max-h-[480px] w-auto rounded-2xl border border-white/10 object-contain"
                   />
                   <p className="mt-3 text-center text-xs font-medium text-[#94A3B8]">
                     Real Mi Band 5 on wrist · 96×96 Pixel Tiles mode
@@ -250,13 +250,13 @@ export default function HomePage() {
               </InView>
 
               <InView delay={0.1}>
-                <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#162033] p-4">
+                <div className="flex flex-col items-center">
                   <img
                     src="/media/demo.webp"
                     alt="Wrist Navigator Android app interface with live watch preview simulator and settings"
-                    className="mx-auto max-h-[460px] w-auto rounded-xl object-contain"
+                    className="max-h-[460px] w-auto rounded-2xl border border-white/10 object-contain"
                   />
-                  <p className="mt-4 text-center text-sm font-semibold text-[#F8FAFC]">
+                  <p className="mt-3 text-center text-sm font-semibold text-[#F8FAFC]">
                     Android App & Test Bench
                   </p>
                   <p className="mt-1 text-center text-xs text-[#94A3B8]">
