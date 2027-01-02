@@ -1,73 +1,70 @@
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  BellRing,
-  Cpu,
-  Download,
-  Eye,
-  Lock,
-  MapPin,
-  ShieldCheck,
-  Smartphone,
-  Watch,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FadeIn, InView } from "@/components/MotionPrimitives";
 import {
   APK_DOWNLOAD_URL,
   APP_VERSION,
+  GITHUB_URL,
   MIBAND4_FONT_URL,
   MIBAND5_FONT_URL,
   RELEASES_URL,
   ZEPPOS_ZAB_URL,
 } from "@/lib/data";
 
-const UNIQUE_FEATURES = [
+const HIGHLIGHTS = [
   {
-    icon: Eye,
-    title: "Sharp Arrows on Any Screen",
-    desc: "Choose 1-Line, Classic text, Solid Arrow, 96×96 Pixel Tiles for Mi Band 5, Picture Alerts, or Companion Watch Apps.",
+    title: "Real turn arrows instead of walls of text",
+    detail:
+      "Standard watch notifications wrap long Google Maps sentences across tiny screens. Wrist Navigator extracts the next turn, distance, exit number, and road name into a centered, single-screen card you can read at a glance.",
   },
   {
-    icon: Watch,
-    title: "Auto-Detects 25+ Watch Families",
-    desc: "Finds your connected Bluetooth watch, sizes the arrows so nothing scrolls off screen, and hides settings your watch does not support.",
+    title: "Quiet on straight roads, clear before turns",
+    detail:
+      "When paired with Gadgetbridge on supported Mi Bands, routine distance countdowns stay silent while normal messages like WhatsApp keep buzzing. Vibration ramps up only when a turn is close.",
   },
   {
-    icon: BellRing,
-    title: "Quiet Straightaways, Clear Turns",
-    desc: "Keeps routine distance updates silent via Gadgetbridge, leaves WhatsApp and calls vibrating normally, and pulses stronger right before a turn.",
+    title: "Sized automatically for your watch",
+    detail:
+      "Detects your connected Bluetooth band and adjusts arrow height, text width, and spacing for tiny monochrome trackers up to wide AMOLED watches, hiding any toggle your watch does not support.",
   },
   {
-    icon: Lock,
-    title: "100% Offline and Private",
-    desc: "Reads your active navigation alert directly on your phone. Zero ads, zero tracking, zero accounts, and zero cloud servers.",
-  },
-  {
-    icon: MapPin,
-    title: "8+ Map Apps, 8 Languages & GPX",
-    desc: "Works with Google Maps, Waze, OsmAnd, Organic Maps, Mappls, HERE WeGo, Sygic, and TomTom, plus offline GPX routes and voice prompts.",
-  },
-  {
-    icon: Activity,
-    title: "Lane Guidance, Hazards & Widget",
-    desc: "Single-line lane arrows, highway exit tags, speed camera alerts, Quick Settings toggles, auto-resume on bike Bluetooth, and a simple home widget.",
+    title: "Runs completely offline on your phone",
+    detail:
+      "Reads active turn alerts locally with zero accounts, zero analytics, and zero ads. Internet access is only used when checking GitHub for a newer release.",
   },
 ];
 
-const MAP_APPS = [
-  "Google Maps",
-  "Waze",
-  "OsmAnd",
-  "Organic Maps",
-  "Mappls (MapmyIndia)",
-  "HERE WeGo",
-  "Sygic",
-  "TomTom GO",
-  "Magic Earth",
-  "Offline GPX",
+const DOWNLOAD_FILES = [
+  {
+    file: "app-release.apk",
+    target: `Android 8.0+ (v${APP_VERSION})`,
+    desc: "Main Android app. Installs cleanly over older MiBand Navigator versions.",
+    href: APK_DOWNLOAD_URL,
+    primary: true,
+  },
+  {
+    file: "MiBand5_Tiles_v7.ft",
+    target: "Mi Band 5 only",
+    desc: "Optional custom font that unlocks sharp 96×96 pixel-art arrows and roundabout exit numbers.",
+    href: MIBAND5_FONT_URL,
+    primary: false,
+  },
+  {
+    file: "MiBand4_Tiles_3x3_UNTESTED.ft",
+    target: "Mi Band 4 (experimental)",
+    desc: "Community-untested 3×3 arrow font for Mi Band 4.",
+    href: MIBAND4_FONT_URL,
+    primary: false,
+  },
+  {
+    file: "zepp-os-miniapp-untested.zab",
+    target: "Amazfit & Mi Band 7 (Zepp OS)",
+    desc: "Optional companion mini-app for vector arrows on Zepp OS watches.",
+    href: ZEPPOS_ZAB_URL,
+    primary: false,
+  },
 ];
 
 export default function HomePage() {
@@ -75,272 +72,215 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
       <Navbar />
 
-      <main>
+      <main className="mx-auto max-w-5xl px-5">
         {/* Hero */}
-        <section className="border-b border-white/[0.06]">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
-            <div className="lg:col-span-6">
-              <FadeIn>
-                <p className="font-mono text-xs font-medium tracking-wide text-[#22D3EE]">
-                  v{APP_VERSION} · Open Source · Zero Tracking
-                </p>
+        <section className="grid gap-12 border-b border-white/[0.08] py-14 lg:grid-cols-12 lg:items-center lg:py-20">
+          <div className="lg:col-span-7">
+            <FadeIn>
+              <p className="font-mono text-xs text-[#94A3B8]">
+                v{APP_VERSION} / Android / Open source
+              </p>
 
-                <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-5xl">
-                  Turn-by-Turn Google Maps on{" "}
-                  <span className="text-[#22D3EE]">Any Smart Band</span>
-                </h1>
+              <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-[#F8FAFC] sm:text-5xl">
+                Google Maps on your wrist, without buying a new watch.
+              </h1>
 
-                <p className="mt-5 text-base leading-relaxed text-[#94A3B8] sm:text-lg">
-                  Stop pulling out your phone while riding.{" "}
-                  <strong className="text-[#F8FAFC]">Wrist Navigator</strong> sends live turn arrows,
-                  distances, lane guidance, roundabout exits, and speed camera alerts from{" "}
-                  <strong className="text-[#F8FAFC]">Google Maps, Waze, OsmAnd, and Mappls</strong>{" "}
-                  straight to Mi Band 3 to 10, Amazfit, Huawei Watch Fit, Redmi, Pebble, PineTime, and Fitbit.
-                </p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#94A3B8]">
+                Wrist Navigator sends clear turn arrows, distances, lane guidance, and hazard alerts
+                from Google Maps, Waze, OsmAnd, and Mappls straight to Mi Band, Amazfit, Huawei,
+                Redmi, Pebble, PineTime, and Fitbit.
+              </p>
 
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <a
-                    href={APK_DOWNLOAD_URL}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#22D3EE] px-5 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-[#67E8F9]"
-                  >
-                    <Download className="h-4 w-4" />
-                    Download APK (v{APP_VERSION})
-                  </a>
-                  <Link
-                    href="/watches"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#162033] px-5 py-3 text-sm font-semibold text-[#F8FAFC] transition hover:border-white/25"
-                  >
-                    Check Watch Compatibility
-                    <ArrowRight className="h-4 w-4 text-[#22D3EE]" />
-                  </Link>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href={APK_DOWNLOAD_URL}
+                  className="inline-flex items-center gap-2 rounded-md bg-[#22D3EE] px-5 py-2.5 text-sm font-bold text-[#0B1120] transition hover:bg-[#67E8F9]"
+                >
+                  <Download className="h-4 w-4" />
+                  Download APK
+                </a>
+                <Link
+                  href="/watches"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#CBD5E1] transition hover:text-[#22D3EE]"
+                >
+                  Check if your watch works
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6">
+                <div>
+                  <dt className="text-xs text-[#64748B]">Watches</dt>
+                  <dd className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">25+ families</dd>
                 </div>
-
-                <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#94A3B8]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-                    100% Offline & Ad-Free
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Smartphone className="h-4 w-4 text-[#22D3EE]" />
-                    Android 8.0+
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Cpu className="h-4 w-4 text-[#22D3EE]" />
-                    No Root Required
-                  </span>
+                <div>
+                  <dt className="text-xs text-[#64748B]">Map apps</dt>
+                  <dd className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">8+ & GPX</dd>
                 </div>
-              </FadeIn>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FadeIn delay={0.1}>
-                <div className="flex flex-col items-center">
-                  <img
-                    src="/media/demo-band.webp"
-                    alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5 on wrist"
-                    className="max-h-[480px] w-auto rounded-2xl border border-white/10 object-contain"
-                  />
-                  <p className="mt-3 text-center text-xs font-medium text-[#94A3B8]">
-                    Real Mi Band 5 on wrist · 96×96 Pixel Tiles mode
-                  </p>
+                <div>
+                  <dt className="text-xs text-[#64748B]">Privacy</dt>
+                  <dd className="mt-1 font-mono text-sm font-semibold text-[#10B981]">100% offline</dd>
                 </div>
-              </FadeIn>
-            </div>
+              </dl>
+            </FadeIn>
+          </div>
+
+          <div className="lg:col-span-5">
+            <FadeIn delay={0.08}>
+              <figure className="flex flex-col items-center lg:items-end">
+                <img
+                  src="/media/demo-band.webp"
+                  alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5"
+                  className="max-h-[460px] w-auto rounded-xl border border-white/10 object-contain"
+                />
+                <figcaption className="mt-3 font-mono text-[11px] text-[#64748B]">
+                  Mi Band 5 running 96×96 Pixel Tiles
+                </figcaption>
+              </figure>
+            </FadeIn>
           </div>
         </section>
 
-        {/* Supported Nav Apps Strip */}
-        <section className="border-b border-white/[0.06] bg-[#0D1424] py-4">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-4 text-xs text-[#94A3B8] sm:px-6">
-            <span className="font-semibold uppercase tracking-wider text-[#64748B]">
-              Works with:
-            </span>
-            {MAP_APPS.map((app, i) => (
-              <span key={app} className="inline-flex items-center gap-4">
-                <span className="text-[#CBD5E1]">{app}</span>
-                {i < MAP_APPS.length - 1 && <span className="text-[#334155]">·</span>}
-              </span>
+        {/* Editorial Feature List */}
+        <section className="grid gap-10 border-b border-white/[0.08] py-16 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <InView>
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl">
+                Made for riding, not scrolling.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
+                Built around real two-wheeler commutes where you only have half a second to glance
+                at your wrist.
+              </p>
+            </InView>
+          </div>
+
+          <div className="divide-y divide-white/[0.08] lg:col-span-8">
+            {HIGHLIGHTS.map((item, idx) => (
+              <InView key={item.title} delay={idx * 0.04}>
+                <div className={idx === 0 ? "pb-6" : "py-6"}>
+                  <h3 className="text-base font-semibold text-[#F8FAFC]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{item.detail}</p>
+                </div>
+              </InView>
             ))}
           </div>
         </section>
 
-        {/* What Makes It Unique */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <InView>
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
-                Why Wrist Navigator
-              </p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F8FAFC]">
-                Built for riders, walkers, and everyday bands
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
-                Standard phone notifications dump long sentences onto a tiny watch screen and buzz
-                every few seconds. Wrist Navigator reads the exact next turn and formats a clean,
-                centered card you can read in a fraction of a second without scrolling.
-              </p>
-            </div>
-          </InView>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {UNIQUE_FEATURES.map((feat, idx) => {
-              const Icon = feat.icon;
-              return (
-                <InView key={feat.title} delay={idx * 0.05}>
-                  <div className="h-full rounded-2xl border border-white/[0.06] bg-[#162033] p-6 transition hover:border-white/15">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.06] bg-[#0B1120] text-[#22D3EE]">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 text-base font-bold text-[#F8FAFC]">{feat.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{feat.desc}</p>
-                  </div>
-                </InView>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Real Screenshots / Demo */}
-        <section className="border-y border-white/[0.06] bg-[#0D1424] py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Android App & Supported Apps */}
+        <section className="grid gap-12 border-b border-white/[0.08] py-16 lg:grid-cols-12 lg:items-center">
+          <div className="order-2 lg:order-1 lg:col-span-5">
             <InView>
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
-                    Real Hardware Showcase
-                  </p>
-                  <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F8FAFC]">
-                    See it on a real Mi Band 5 and Android phone
-                  </h2>
-                </div>
+              <figure className="flex flex-col items-center lg:items-start">
+                <img
+                  src="/media/demo.webp"
+                  alt="Wrist Navigator Android app interface and test bench"
+                  className="max-h-[460px] w-auto rounded-xl border border-white/10 object-contain"
+                />
+                <figcaption className="mt-3 font-mono text-[11px] text-[#64748B]">
+                  Android companion app and 1-tap test bench
+                </figcaption>
+              </figure>
+            </InView>
+          </div>
+
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <InView delay={0.06}>
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl">
+                Works with the navigation app you already use.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#94A3B8]">
+                Start a route in Google Maps, Waze, OsmAnd, Organic Maps, Mappls (MapmyIndia),
+                HERE WeGo, Sygic, TomTom GO, or Magic Earth. You can also load an offline GPX file
+                directly inside Wrist Navigator and turn on spoken voice prompts.
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-[#94A3B8]">
+                Supports English, Spanish, German, French, Portuguese, Italian, Russian, and Hindi,
+                with automatic switching between kilometers, meters, miles, feet, and yards.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-6 border-t border-white/[0.08] pt-6 text-sm">
                 <Link
                   href="/docs"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#22D3EE] hover:underline"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#22D3EE] hover:underline"
                 >
-                  Read the Setup Guide <ArrowRight className="h-4 w-4" />
+                  Read setup guide <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/faq"
+                  className="inline-flex items-center gap-1.5 font-medium text-[#CBD5E1] hover:text-[#F8FAFC]"
+                >
+                  Common questions <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </InView>
-
-            <div className="mt-8 grid gap-6 md:grid-cols-2 md:items-center">
-              <InView delay={0.05}>
-                <div className="space-y-4">
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
-                    <p className="font-mono text-xs font-bold text-[#22D3EE]">01</p>
-                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Start navigation on your phone</h3>
-                    <p className="mt-1 text-sm text-[#94A3B8]">
-                      Open Google Maps, Waze, OsmAnd, Mappls, or load an offline GPX route as usual.
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
-                    <p className="font-mono text-xs font-bold text-[#22D3EE]">02</p>
-                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Automatic sizing for your watch</h3>
-                    <p className="mt-1 text-sm text-[#94A3B8]">
-                      Wrist Navigator detects your Bluetooth watch, formats centered arrows, and hides unsupported settings.
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.06] bg-[#162033] p-5">
-                    <p className="font-mono text-xs font-bold text-[#22D3EE]">03</p>
-                    <h3 className="mt-1 text-base font-bold text-[#F8FAFC]">Glanceable turns without buzzing fatigue</h3>
-                    <p className="mt-1 text-sm text-[#94A3B8]">
-                      Routine distance updates stay quiet via Gadgetbridge while upcoming turns vibrate clearly.
-                    </p>
-                  </div>
-                </div>
-              </InView>
-
-              <InView delay={0.1}>
-                <div className="flex flex-col items-center">
-                  <img
-                    src="/media/demo.webp"
-                    alt="Wrist Navigator Android app interface with live watch preview simulator and settings"
-                    className="max-h-[460px] w-auto rounded-2xl border border-white/10 object-contain"
-                  />
-                  <p className="mt-3 text-center text-sm font-semibold text-[#F8FAFC]">
-                    Android App & Test Bench
-                  </p>
-                  <p className="mt-1 text-center text-xs text-[#94A3B8]">
-                    Auto-detects your watch, simulates exact screen sizing, and sends 1-tap test alerts.
-                  </p>
-                </div>
-              </InView>
-            </div>
           </div>
         </section>
 
-        {/* Downloads Hub */}
-        <section id="downloads" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        {/* Clean Download Table */}
+        <section id="downloads" className="py-16">
           <InView>
-            <div className="rounded-3xl border border-white/[0.08] bg-[#162033] p-6 sm:p-10">
-              <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-7">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
-                    Direct Downloads
-                  </p>
-                  <h2 className="mt-2 text-3xl font-extrabold text-[#F8FAFC]">
-                    Get Wrist Navigator and Watch Files
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
-                    Every build is compiled and signed directly from our public GitHub repository.
-                    Existing MiBand Navigator users can install the new APK right over their current
-                    app without losing any settings.
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <a
-                      href={APK_DOWNLOAD_URL}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#22D3EE] px-5 py-3 text-sm font-bold text-[#0B1120] transition hover:bg-[#67E8F9]"
-                    >
-                      <Download className="h-4 w-4" />
-                      app-release.apk (v{APP_VERSION})
-                    </a>
-                    <a
-                      href={RELEASES_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B1120] px-5 py-3 text-sm font-semibold text-[#F8FAFC] transition hover:border-white/25"
-                    >
-                      All Releases & Watch Apps
-                    </a>
-                  </div>
-                </div>
-
-                <div className="space-y-3 lg:col-span-5">
-                  <a
-                    href={MIBAND5_FONT_URL}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0B1120] px-4 py-3 text-sm transition hover:border-white/20"
-                  >
-                    <div>
-                      <p className="font-semibold text-[#F8FAFC]">MiBand5_Tiles_v7.ft</p>
-                      <p className="text-xs text-[#94A3B8]">Sharp 96×96 icon font (Mi Band 5 only)</p>
-                    </div>
-                    <Download className="h-4 w-4 text-[#22D3EE]" />
-                  </a>
-
-                  <a
-                    href={MIBAND4_FONT_URL}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0B1120] px-4 py-3 text-sm transition hover:border-white/20"
-                  >
-                    <div>
-                      <p className="font-semibold text-[#F8FAFC]">MiBand4_Tiles_3x3_UNTESTED.ft</p>
-                      <p className="text-xs text-[#94A3B8]">Experimental icon font for Mi Band 4</p>
-                    </div>
-                    <Download className="h-4 w-4 text-[#22D3EE]" />
-                  </a>
-
-                  <a
-                    href={ZEPPOS_ZAB_URL}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0B1120] px-4 py-3 text-sm transition hover:border-white/20"
-                  >
-                    <div>
-                      <p className="font-semibold text-[#F8FAFC]">zepp-os-miniapp-untested.zab</p>
-                      <p className="text-xs text-[#94A3B8]">Zepp OS Mini-App for Amazfit & Mi Band 7</p>
-                    </div>
-                    <Download className="h-4 w-4 text-[#22D3EE]" />
-                  </a>
-                </div>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-2xl font-bold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl">
+                  Downloads
+                </h2>
+                <p className="mt-2 text-sm text-[#94A3B8]">
+                  Signed directly by GitHub Actions from open source.
+                </p>
               </div>
+              <a
+                href={RELEASES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#94A3B8] hover:text-[#22D3EE]"
+              >
+                View all releases on GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
+
+            <div className="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              {DOWNLOAD_FILES.map((item) => (
+                <div
+                  key={item.file}
+                  className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="font-mono text-sm font-semibold text-[#F8FAFC]">
+                        {item.file}
+                      </span>
+                      <span className="font-mono text-xs text-[#64748B]">{item.target}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-[#94A3B8]">{item.desc}</p>
+                  </div>
+                  <a
+                    href={item.href}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-xs font-bold transition ${
+                      item.primary
+                        ? "bg-[#22D3EE] text-[#0B1120] hover:bg-[#67E8F9]"
+                        : "border border-white/10 text-[#F8FAFC] hover:border-white/25"
+                    }`}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download
+                  </a>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-5 text-xs text-[#64748B]">
+              Want to inspect the code or report a bug? Visit{" "}
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#94A3B8] underline hover:text-[#22D3EE]"
+              >
+                github.com/Deeptanil/WristNavigator
+              </a>
+              .
+            </p>
           </InView>
         </section>
       </main>

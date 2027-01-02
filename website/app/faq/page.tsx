@@ -34,45 +34,42 @@ export default function FaqPage() {
       />
       <Navbar />
 
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-3xl px-5 py-14">
         <FadeIn>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#22D3EE]">
+          <h1 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
             Frequently Asked Questions
-          </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Troubleshooting & How It Works
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
             Quick answers for installation, custom fonts, Gadgetbridge setup, and supported watches.
           </p>
         </FadeIn>
 
-        <div className="mt-8 space-y-4">
-          {FAQ_ITEMS.map((item, idx) => (
-            <InView key={item.question} delay={Math.min(idx * 0.04, 0.2)}>
-              <article className="rounded-2xl border border-white/[0.06] bg-[#162033] p-6">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#22D3EE]">
+        <div className="mt-8 divide-y divide-white/[0.08] border-t border-white/[0.08]">
+          {FAQ_ITEMS.map((item) => (
+            <InView key={item.question}>
+              <article className="py-7">
+                <span className="font-mono text-[11px] font-medium text-[#22D3EE]">
                   {item.category}
                 </span>
                 <h2 className="mt-1.5 text-lg font-bold text-[#F8FAFC]">{item.question}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">{item.answer}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{item.answer}</p>
               </article>
             </InView>
           ))}
         </div>
 
         <InView>
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#162033] p-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-8">
             <div>
               <p className="text-sm font-bold text-[#F8FAFC]">Still stuck or want a new watch added?</p>
               <p className="mt-1 text-xs text-[#94A3B8]">
                 Open an issue on GitHub with your watch model and exported debug log.
               </p>
             </div>
-            <div className="flex gap-2.5">
+            <div className="flex gap-3">
               <Link
                 href="/docs"
-                className="rounded-xl border border-white/10 bg-[#0B1120] px-4 py-2 text-xs font-semibold text-[#F8FAFC]"
+                className="rounded-md border border-white/10 px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-white/25"
               >
                 Read Docs
               </Link>
@@ -80,7 +77,7 @@ export default function FaqPage() {
                 href={`${GITHUB_URL}/issues/new/choose`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-xl bg-[#22D3EE] px-4 py-2 text-xs font-bold text-[#0B1120]"
+                className="rounded-md bg-[#22D3EE] px-4 py-2 text-xs font-bold text-[#0B1120] hover:bg-[#67E8F9]"
               >
                 Open GitHub Issue
               </a>

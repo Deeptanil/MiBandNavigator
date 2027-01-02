@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { APP_VERSION, RELEASES_URL, SITE_URL } from "@/lib/data";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["500", "600", "700"],
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | Wrist Navigator",
   },
   description:
-    "Free, open-source Android app that sends glanceable turn-by-turn navigation arrows from Google Maps, Waze, OsmAnd, and Mappls to Mi Band 3 to 10, Amazfit, Huawei Watch Fit, Redmi, Pebble, PineTime, and Fitbit.",
+    "Free, open-source Android app that sends clear turn-by-turn navigation arrows from Google Maps, Waze, OsmAnd, and Mappls to Mi Band 3 to 10, Amazfit, Huawei Watch Fit, Redmi, Pebble, PineTime, and Fitbit.",
   keywords: [
     "Wrist Navigator",
     "MiBand Navigator",
@@ -38,7 +53,7 @@ export const metadata: Metadata = {
     siteName: "Wrist Navigator",
     title: "Wrist Navigator: Turn-by-Turn Navigation for Smart Bands & Watches",
     description:
-      "Mirror Google Maps, Waze, OsmAnd, and Mappls turn arrows, lane guidance, roundabout exits, and hazard alerts straight to your wrist, 100% offline and ad-free.",
+      "Send Google Maps, Waze, OsmAnd, and Mappls turn arrows, lane guidance, roundabout exits, and hazard alerts straight to your wrist, 100% offline and ad-free.",
     images: [
       {
         url: "/media/social-preview.png",
@@ -52,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wrist Navigator: Google Maps on Mi Band, Amazfit, Huawei & Pebble",
     description:
-      "Open-source Android turn-by-turn navigation mirror for budget smart bands and watches. Zero tracking, adaptive layouts, and 96×96 Pixel Tiles.",
+      "Open-source Android turn-by-turn navigation for smart bands and watches. Offline, ad-free, and built for riding.",
     images: ["/media/social-preview.png"],
   },
   robots: {
@@ -99,7 +114,10 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-screen bg-[#0B1120] text-[#F8FAFC] font-sans antialiased">
         <script
           type="application/ld+json"

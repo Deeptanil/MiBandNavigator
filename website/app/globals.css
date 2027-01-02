@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
 :root {
   --slate-bg: #0b1120;
   --slate-card: #162033;
-  --card-border: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.08);
   --cyan-accent: #22d3ee;
   --success-green: #10b981;
   --text-active: #f8fafc;
@@ -19,7 +25,10 @@ html {
 body {
   background-color: var(--slate-bg);
   color: var(--text-active);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
 ::selection {
