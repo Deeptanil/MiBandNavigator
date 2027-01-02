@@ -61,6 +61,183 @@ export function matchesWatchQuery(rawQuery: string, fields: string[]): boolean {
   });
 }
 
+const WATCH_WORD_DICTIONARY = [
+  "xiaomi",
+  "mi",
+  "band",
+  "smart",
+  "amazfit",
+  "huawei",
+  "watch",
+  "fit",
+  "honor",
+  "redmi",
+  "poco",
+  "pebble",
+  "time",
+  "round",
+  "steel",
+  "classic",
+  "pinetime",
+  "infinitime",
+  "bangle",
+  "banglejs",
+  "espruino",
+  "fossil",
+  "hybrid",
+  "skagen",
+  "fitbit",
+  "versa",
+  "sense",
+  "charge",
+  "inspire",
+  "luxe",
+  "cmf",
+  "nothing",
+  "pro",
+  "samsung",
+  "galaxy",
+  "active",
+  "tizen",
+  "gear",
+  "garmin",
+  "forerunner",
+  "instinct",
+  "venu",
+  "fenix",
+  "vivoactive",
+  "wear",
+  "os",
+  "pixel",
+  "ticwatch",
+  "oneplus",
+  "apple",
+  "ultra",
+  "neo",
+  "gts",
+  "gtr",
+  "bip",
+  "balance",
+  "trex",
+  "cheetah",
+  "lite",
+  "gt",
+  "es",
+  "gs",
+  "gadgetbridge",
+  "zepp",
+  "fitness",
+  "health",
+];
+
+const WATCH_DICT_SET = new Set(WATCH_WORD_DICTIONARY);
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const dp = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+function hasAnyWatchMatch(query: string): boolean {
+  const compat = WATCH_MATRIX.some(
+    (w) =>
+      !w.name.startsWith("Other Watches") &&
+      matchesWatchQuery(query, [
+        w.name,
+        w.brand,
+        w.companionApp,
+        w.notes,
+        ...(w.aliases ?? []),
+      ])
+  );
+  if (compat) return true;
+  return INCOMPATIBLE_WATCHES.some((w) =>
+    matchesWatchQuery(query, [w.name, w.reason, ...w.aliases])
+  );
+}
+
+export function getDidYouMeanSuggestion(rawQuery: string): string | null {
+  const norm = normalizeSearchText(rawQuery);
+  if (!norm || norm.length < 3) return null;
+
+  const gluedFixes: Record<string, string> = {
+    mibnd: "mi band",
+    myband: "mi band",
+    miban: "mi band",
+    smartbnd: "smart band",
+    applewatch: "apple watch",
+    galaxywatch: "galaxy watch",
+    watchfit: "watch fit",
+  };
+
+  const tokens = norm.split(" ").flatMap((tok) => (gluedFixes[tok] ? gluedFixes[tok].split(" ") : [tok]));
+  let changed = false;
+
+  const correctedTokens = tokens.map((token) => {
+    if (/^\d+$/.test(token) || WATCH_DICT_SET.has(token) || token.length < 3) {
+      return token;
+    }
+    const maxDist = token.length <= 4 ? 1 : 2;
+    let bestWord = token;
+    let bestDist = maxDist + 1;
+    for (const dictWord of WATCH_WORD_DICTIONARY) {
+      if (Math.abs(dictWord.length - token.length) > maxDist) continue;
+      const d = levenshtein(token, dictWord);
+      if (d < bestDist) {
+        bestDist = d;
+        bestWord = dictWord;
+      }
+    }
+    if (bestWord !== token) {
+      changed = true;
+    }
+    return bestWord;
+  });
+
+  const tokenCandidate = correctedTokens.join(" ");
+  if (changed && tokenCandidate !== norm && hasAnyWatchMatch(tokenCandidate)) {
+    return tokenCandidate;
+  }
+
+  const allAliases = [
+    ...WATCH_MATRIX.flatMap((w) => w.aliases ?? []),
+    ...INCOMPATIBLE_WATCHES.flatMap((w) => w.aliases),
+  ];
+
+  const maxPhraseDist = Math.min(3, Math.floor(norm.length * 0.4));
+  let bestPhrase: string | null = null;
+  let bestPhraseDist = maxPhraseDist + 1;
+
+  for (const alias of allAliases) {
+    const normAlias = normalizeSearchText(alias);
+    if (Math.abs(normAlias.length - norm.length) > maxPhraseDist) continue;
+    const d = levenshtein(norm, normAlias);
+    if (d > 0 && d < bestPhraseDist) {
+      bestPhraseDist = d;
+      bestPhrase = alias;
+    }
+  }
+
+  if (bestPhrase && hasAnyWatchMatch(bestPhrase)) {
+    return bestPhrase;
+  }
+
+  return null;
+}
+
 export const WATCH_MATRIX: WatchEntry[] = [
   {
     name: "Xiaomi Mi Band 5",

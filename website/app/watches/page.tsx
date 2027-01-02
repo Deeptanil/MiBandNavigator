@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FadeIn, InView } from "@/components/MotionPrimitives";
 import {
+  getDidYouMeanSuggestion,
   GITHUB_URL,
   INCOMPATIBLE_WATCHES,
   matchesWatchQuery,
@@ -62,6 +63,13 @@ export default function WatchesPage() {
     });
     return `${GITHUB_URL}/issues/new?${params.toString()}`;
   }, [trimmedQuery]);
+
+  const didYouMean = useMemo(() => {
+    if (!trimmedQuery || matchedCompatible.length > 0 || matchedIncompatible.length > 0) {
+      return null;
+    }
+    return getDidYouMeanSuggestion(trimmedQuery);
+  }, [trimmedQuery, matchedCompatible.length, matchedIncompatible.length]);
 
   return (
     <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
@@ -118,6 +126,20 @@ export default function WatchesPage() {
             })}
           </div>
         </div>
+
+        {/* Google-style Did You Mean */}
+        {didYouMean && (
+          <div className="border-b border-white/[0.08] py-4 text-sm text-[#94A3B8]">
+            Did you mean:{" "}
+            <button
+              type="button"
+              onClick={() => setQuery(didYouMean)}
+              className="font-semibold text-[#22D3EE] underline underline-offset-4 hover:text-[#67E8F9]"
+            >
+              {didYouMean}
+            </button>
+          </div>
+        )}
 
         {/* Compatible Results */}
         {matchedCompatible.length > 0 && (
