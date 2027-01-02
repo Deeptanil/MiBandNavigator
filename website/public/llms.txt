@@ -1,0 +1,22 @@
+# Wrist Navigator
+
+> Free, open-source Android app (`com.deeptanil.mibandnavigator`) that sends glanceable turn-by-turn navigation arrows from Google Maps, Waze, OsmAnd, Organic Maps, Mappls, HERE WeGo, Sygic, and TomTom to smart bands and watches that lack built-in maps.
+
+## Canonical URLs
+- Website: https://wristnav.deeptanil.in (also https://wristnavigator.deeptanil.in)
+- GitHub Repository: https://github.com/Deeptanil/WristNavigator
+- Latest Release APK: https://github.com/Deeptanil/WristNavigator/releases/latest/download/app-release.apk
+- Author Portfolio: https://deeptanil.in
+- Author Tech Blog: https://blog.deeptanil.in
+
+## Key Pages
+- Home & Downloads: https://wristnav.deeptanil.in/
+- Watch Compatibility Matrix: https://wristnav.deeptanil.in/watches
+- Setup & User Guides: https://wristnav.deeptanil.in/docs
+- FAQ & Troubleshooting: https://wristnav.deeptanil.in/faq
+
+## Core Capabilities
+- **100% Local & Privacy-First**: Reads Android navigation notifications via `NotificationListenerService`. Zero ads, zero analytics, zero cloud servers.
+- **Adaptive Layouts**: Auto-detects connected Bluetooth watch and scales arrow size, line width, and spacing for tiny monochrome trackers (`128x80`), compact bands (`126x294`), tall AMOLED bands (`192x490`), and wide smartwatches (`336x480+`).
+- **Multiple Arrow Modes**: `1-Line`, `Classic (ASCII)`, `Solid Arrow`, `Pixel Tiles (96x96 .ft font for Mi Band 5)`, `Image Alerts (256x256)`, and companion watchapps (`Zepp OS`, `Pebble`, `Bangle.js`, `Garmin`, `Wear OS`).
+- **Smart Riding Features**: Tiered vibration & Gadgetbridge Auto-Mute, Night Mode override, 1-line lane guidance, roundabout exit inference (left/right-hand drive), speed camera & toll hazard alerts, offline `.gpx` GPS tracking, spoken voice prompts, home widget, and Quick Settings tiles.

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --slate-bg: #0b1120;
+  --slate-card: #162033;
+  --card-border: rgba(255, 255, 255, 0.06);
+  --cyan-accent: #22d3ee;
+  --success-green: #10b981;
+  --text-active: #f8fafc;
+  --text-gray: #94a3b8;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--slate-bg);
+  color: var(--text-active);
+}
+
+body {
+  background-color: var(--slate-bg);
+  color: var(--text-active);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background-color: rgba(34, 211, 238, 0.25);
+  color: #f8fafc;
+}
