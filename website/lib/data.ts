@@ -21,6 +21,44 @@ export interface WatchEntry {
   autoMute: string;
   customOption: string;
   notes: string;
+  aliases?: string[];
+}
+
+export interface IncompatibleWatch {
+  name: string;
+  aliases: string[];
+  status: string;
+  reason: string;
+}
+
+function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\bmiband\b/g, "mi band")
+    .replace(/[\/()+,._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function matchesWatchQuery(rawQuery: string, fields: string[]): boolean {
+  const normQuery = normalizeSearchText(rawQuery);
+  if (!normQuery) return true;
+
+  const normalizedFields = fields.map(normalizeSearchText).filter(Boolean);
+  if (normalizedFields.some((f) => f.includes(normQuery))) {
+    return true;
+  }
+
+  const combined = normalizedFields.join(" ");
+  const combinedTokens = new Set(combined.split(" "));
+  const queryTokens = normQuery.split(" ");
+
+  return queryTokens.every((token) => {
+    if (/^\d+$/.test(token)) {
+      return combinedTokens.has(token);
+    }
+    return combinedTokens.has(token) || combined.includes(token);
+  });
 }
 
 export const WATCH_MATRIX: WatchEntry[] = [
@@ -34,6 +72,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge (recommended) or Zepp Life",
     autoMute: "Yes (via Gadgetbridge)",
     customOption: "MiBand5_Tiles_v7.ft",
+    aliases: ["mi band 5", "smart band 5", "xiaomi band 5"],
     notes: "Fully tested on real hardware. Supports sharp 96×96 pixel arrows, roundabout exit numbers (1 to 8), silent distance updates, Night Mode override, and stronger vibrations near turns.",
   },
   {
@@ -46,6 +85,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Zepp",
     autoMute: "Yes (via Gadgetbridge)",
     customOption: "Same hardware family (untested)",
+    aliases: ["amazfit band 5"],
     notes: "Shares the same screen and hardware family as Mi Band 5, with automatic silent updates and Night Mode support via Gadgetbridge.",
   },
   {
@@ -58,6 +98,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Zepp Life",
     autoMute: "Yes (via Gadgetbridge)",
     customOption: "Untested font in fonts/mi-band-6/",
+    aliases: ["mi band 6", "smart band 6", "xiaomi band 6"],
     notes: "Automatically scales to a 5-line layout with wider text centering (up to 13 characters for road names) and extra spacing so nothing scrolls.",
   },
   {
@@ -70,6 +111,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Zepp Life",
     autoMute: "Yes (via Gadgetbridge)",
     customOption: "MiBand4_Tiles_3x3_UNTESTED.ft",
+    aliases: ["mi band 4", "smart band 4", "xiaomi band 4"],
     notes: "Compact 4-line layout with silent updates and Night Mode support. Do not install the Mi Band 5 font file on Mi Band 4.",
   },
   {
@@ -82,6 +124,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge / Zepp Life (or Amazfit Zepp for Mini-App)",
     autoMute: "Via Gadgetbridge",
     customOption: "zepp-os-miniapp-untested.zab",
+    aliases: ["mi band 7", "smart band 7", "xiaomi band 7"],
     notes: "Runs Zepp OS, so it uses 6-line Bold or Classic arrows automatically instead of font files. Also supports the optional Zepp OS Mini-App when paired with Amazfit Zepp.",
   },
   {
@@ -94,6 +137,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Amazfit Zepp or Gadgetbridge",
     autoMute: "No (Zepp App)",
     customOption: "zepp-os-miniapp-untested.zab",
+    aliases: ["amazfit band 7"],
     notes: "Works right away with 6-line notifications, or full vector arrows using the optional Zepp OS Mini-App.",
   },
   {
@@ -106,6 +150,17 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Amazfit Zepp",
     autoMute: "No",
     customOption: "zepp-os-miniapp-untested.zab",
+    aliases: [
+      "amazfit gts 3",
+      "amazfit gts 4",
+      "amazfit gtr 3",
+      "amazfit gtr 4",
+      "amazfit bip 5",
+      "amazfit balance",
+      "amazfit active",
+      "amazfit trex 2",
+      "amazfit cheetah",
+    ],
     notes: "The optional Zepp OS Mini-App automatically adjusts margins for both square and circular Amazfit screens so nothing gets cut off.",
   },
   {
@@ -118,6 +173,18 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Mi Fitness or Gadgetbridge",
     autoMute: "No",
     customOption: "None",
+    aliases: [
+      "mi band 8",
+      "mi band 9",
+      "mi band 10",
+      "mi band 11",
+      "xiaomi band 8",
+      "xiaomi band 9",
+      "xiaomi band 10",
+      "smart band 8",
+      "smart band 9",
+      "smart band 10",
+    ],
     notes: "Uses clean standard spacing and scaled 6-line arrows. Unsupported toggles are hidden automatically in Settings.",
   },
   {
@@ -130,6 +197,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Mi Fitness or Gadgetbridge",
     autoMute: "No",
     customOption: "None",
+    aliases: ["mi band 7 pro", "mi band 8 pro", "mi band 9 pro", "smart band 8 pro", "smart band 9 pro"],
     notes: "Wide rectangular screen profile with centered arrows and single-line lane guidance.",
   },
   {
@@ -142,6 +210,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Huawei Health",
     autoMute: "No",
     customOption: "256×256 Image Notification",
+    aliases: ["huawei watch fit 2", "watch fit 2", "huawei fit 2"],
     notes: "Supports 6-line arrows and experimental picture notifications for turn arrows.",
   },
   {
@@ -154,6 +223,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Huawei Health",
     autoMute: "No",
     customOption: "256×256 Image Notification",
+    aliases: ["huawei band 6", "huawei band 7", "huawei band 8", "huawei band 9", "huawei band 10", "huawei watch gt"],
     notes: "Scaled 5-line layout with clean spacing and optional picture arrow alerts.",
   },
   {
@@ -166,6 +236,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Honor Health or Gadgetbridge",
     autoMute: "No",
     customOption: "256×256 Image Notification",
+    aliases: ["honor band 5", "honor band 6", "honor band 7", "honor band 9", "honor watch es", "honor watch gs"],
     notes: "Clean 5-line turn layout with automatic road name shortening so you can read at a glance.",
   },
   {
@@ -178,6 +249,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Mi Fitness or Gadgetbridge",
     autoMute: "No",
     customOption: "256×256 Image Notification",
+    aliases: ["redmi watch 2", "redmi watch 2 lite", "redmi watch 3", "redmi watch 4", "redmi watch 5", "redmi smart band 2", "xiaomi watch s1", "xiaomi watch s3", "poco watch"],
     notes: "Uses standard spaces so Redmi watches never show asterisks or missing-character boxes.",
   },
   {
@@ -190,6 +262,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Rebble",
     autoMute: "No",
     customOption: "pebble-app-untested.zip",
+    aliases: ["pebble classic", "pebble steel", "pebble time", "pebble time round", "pebble 2", "pebble time 2"],
     notes: "Automatically uses pure text characters so Pebble watches never show missing-glyph boxes.",
   },
   {
@@ -202,6 +275,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Direct Bluetooth",
     autoMute: "No",
     customOption: "Compact 96-byte messages",
+    aliases: ["pinetime", "pine64", "infinitime"],
     notes: "Keeps every turn message short enough to fit inside PineTime's notification limit without cutting off.",
   },
   {
@@ -214,6 +288,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge or Direct Bluetooth",
     autoMute: "No",
     customOption: "bangle-app-untested.zip",
+    aliases: ["bangle js", "banglejs", "espruino"],
     notes: "Includes a prototype watch app and optional direct Bluetooth connection without Gadgetbridge.",
   },
   {
@@ -226,6 +301,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge",
     autoMute: "No",
     customOption: "Native Gadgetbridge nav broadcast",
+    aliases: ["fossil hybrid", "fossil hr", "skagen hybrid"],
     notes: "Monochrome e-ink layout with clean text spacing.",
   },
   {
@@ -238,6 +314,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Fitbit Android App",
     autoMute: "No",
     customOption: "None",
+    aliases: ["fitbit versa", "fitbit versa 2", "fitbit versa 3", "fitbit sense", "fitbit charge 3", "fitbit charge 4", "fitbit charge 5", "fitbit inspire 2", "fitbit inspire 3", "fitbit luxe"],
     notes: "Charge 3 to 5, Inspire 2 to 3, and Luxe lock to 1-Line arrows (<--, -->, ^|) for narrow screens. Charge 6, Versa 4, and Sense 2 already have Google Maps built in.",
   },
   {
@@ -250,6 +327,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "CMF Watch App",
     autoMute: "No",
     customOption: "None",
+    aliases: ["cmf watch", "cmf watch pro", "cmf watch pro 2", "nothing watch"],
     notes: "Large screen profile with 6-line centered arrows and hazard alerts.",
   },
   {
@@ -262,6 +340,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Galaxy Wearable",
     autoMute: "No",
     customOption: "256×256 Image Notification",
+    aliases: ["galaxy watch 3", "galaxy watch active 2", "galaxy watch active", "samsung tizen", "gear s3"],
     notes: "Brings turn-by-turn Google Maps and Waze alerts to older Tizen Galaxy Watches.",
   },
   {
@@ -274,6 +353,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Garmin Connect",
     autoMute: "No",
     customOption: "garmin-app-untested.zip",
+    aliases: ["garmin forerunner", "garmin instinct", "garmin venu", "garmin fenix", "garmin vivoactive"],
     notes: "Notification mirroring plus an experimental Connect IQ watch app bundle.",
   },
   {
@@ -286,6 +366,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Wear OS Companion",
     autoMute: "No",
     customOption: "wear-os-app-untested.zip",
+    aliases: ["wear os", "pixel watch", "ticwatch", "oneplus watch"],
     notes: "Useful when riding with Waze, OsmAnd, Mappls, or offline GPX routes on Wear OS.",
   },
   {
@@ -298,6 +379,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge / Zepp",
     autoMute: "Yes (Mi Band 3)",
     customOption: "None",
+    aliases: ["mi band 3", "smart band 3", "amazfit neo"],
     notes: "Automatically locked to 1-Line mode so directions fit cleanly on small screens.",
   },
   {
@@ -311,6 +393,39 @@ export const WATCH_MATRIX: WatchEntry[] = [
     autoMute: "No",
     customOption: "Custom Watch Screen Tuner",
     notes: "Skips Bluetooth name checks and lets you tune line width, road length, and line count for any watch.",
+  },
+];
+
+export const INCOMPATIBLE_WATCHES: IncompatibleWatch[] = [
+  {
+    name: "Xiaomi Mi Band 1 / 1S / 2",
+    aliases: ["mi band 1", "mi band 1s", "mi band 2", "miband 1", "miband 2", "xiaomi band 1", "xiaomi band 2"],
+    status: "Not Compatible",
+    reason: "These bands only have LED lights or a tiny icon-only OLED that cannot display multi-line text notifications.",
+  },
+  {
+    name: "Redmi Band 1",
+    aliases: ["redmi band 1", "redmi band"],
+    status: "Not Compatible",
+    reason: "Uses a locked firmware protocol that restricts custom formatted notification layouts.",
+  },
+  {
+    name: "Apple Watch (All Models)",
+    aliases: ["apple watch", "apple watch ultra", "apple watch se", "watchos"],
+    status: "Not Compatible",
+    reason: "Apple Watch requires an iPhone (Wrist Navigator is Android-only), and Apple Watch already has built-in Apple Maps and Google Maps.",
+  },
+  {
+    name: "Fitbit Charge 6 / Versa 4 / Sense 2",
+    aliases: ["fitbit charge 6", "fitbit versa 4", "fitbit sense 2"],
+    status: "Not Needed (Native Maps)",
+    reason: "These newer Fitbit models already include official Google Maps turn-by-turn navigation built into the watch.",
+  },
+  {
+    name: "Samsung Galaxy Watch 4 / 5 / 6 / 7 / Ultra",
+    aliases: ["galaxy watch 4", "galaxy watch 5", "galaxy watch 6", "galaxy watch 7", "galaxy watch ultra"],
+    status: "Native Google Maps Built In",
+    reason: "Runs Wear OS with native Google Maps built in. If you want Waze, OsmAnd, Mappls, or offline GPX turns, select the Wear OS profile above.",
   },
 ];
 

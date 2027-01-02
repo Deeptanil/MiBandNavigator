@@ -3,11 +3,17 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FadeIn, InView } from "@/components/MotionPrimitives";
-import { WATCH_MATRIX, WatchTier } from "@/lib/data";
+import {
+  GITHUB_URL,
+  INCOMPATIBLE_WATCHES,
+  matchesWatchQuery,
+  WATCH_MATRIX,
+  WatchTier,
+} from "@/lib/data";
 
 const TIERS: ("All" | WatchTier)[] = ["All", "Full", "High", "Good", "Basic"];
 
@@ -21,20 +27,41 @@ const TIER_TEXT: Record<WatchTier, string> = {
 export default function WatchesPage() {
   const [query, setQuery] = useState("");
   const [tier, setTier] = useState<"All" | WatchTier>("All");
+  const trimmedQuery = query.trim();
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const matchedCompatible = useMemo(() => {
     return WATCH_MATRIX.filter((w) => {
       if (tier !== "All" && w.tier !== tier) return false;
-      if (!q) return true;
-      return (
-        w.name.toLowerCase().includes(q) ||
-        w.brand.toLowerCase().includes(q) ||
-        w.companionApp.toLowerCase().includes(q) ||
-        w.notes.toLowerCase().includes(q)
-      );
+      if (!trimmedQuery) return true;
+      // Do not match Universal Mode on arbitrary unknown search terms
+      if (w.name.startsWith("Other Watches")) return false;
+      return matchesWatchQuery(trimmedQuery, [
+        w.name,
+        w.brand,
+        w.companionApp,
+        w.notes,
+        ...(w.aliases ?? []),
+      ]);
     });
-  }, [query, tier]);
+  }, [trimmedQuery, tier]);
+
+  const matchedIncompatible = useMemo(() => {
+    if (!trimmedQuery) return INCOMPATIBLE_WATCHES;
+    return INCOMPATIBLE_WATCHES.filter((w) =>
+      matchesWatchQuery(trimmedQuery, [w.name, w.reason, ...w.aliases])
+    );
+  }, [trimmedQuery]);
+
+  const prefilledIssueUrl = useMemo(() => {
+    const watchName = trimmedQuery || "My Watch";
+    const params = new URLSearchParams({
+      template: "device_request.yml",
+      title: `[Device]: ${watchName}`,
+      device_name: watchName,
+      details: `I searched for "${watchName}" on wristnav.deeptanil.in and it was not listed yet. Please check compatibility or add support for this watch.`,
+    });
+    return `${GITHUB_URL}/issues/new?${params.toString()}`;
+  }, [trimmedQuery]);
 
   return (
     <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
@@ -61,7 +88,7 @@ export default function WatchesPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by watch, brand, or app..."
+              placeholder="Search e.g. Mi Band 10, Huawei Fit 2, Apple Watch..."
               className="w-full rounded-md border border-white/10 bg-[#0D1424] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#22D3EE] focus:outline-none"
             />
           </div>
@@ -92,61 +119,101 @@ export default function WatchesPage() {
           </div>
         </div>
 
-        {/* Hairline List */}
-        <div className="divide-y divide-white/[0.08]">
-          {filtered.map((watch) => (
-            <InView key={watch.name}>
-              <div className="grid gap-4 py-6 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-5">
-                  <div className="flex items-center gap-3 text-xs">
-                    <span className={`font-mono font-bold ${TIER_TEXT[watch.tier]}`}>
-                      {watch.tier}
-                    </span>
-                    <span className="text-[#475569]">/</span>
-                    <span className="text-[#94A3B8]">
-                      {watch.tested ? "Tested on hardware" : "Community / untested"}
-                    </span>
+        {/* Compatible Results */}
+        {matchedCompatible.length > 0 && (
+          <div className="divide-y divide-white/[0.08]">
+            {matchedCompatible.map((watch) => (
+              <InView key={watch.name}>
+                <div className="grid gap-4 py-6 lg:grid-cols-12 lg:items-start">
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center gap-3 text-xs">
+                      <span className={`font-mono font-bold ${TIER_TEXT[watch.tier]}`}>
+                        {watch.tier}
+                      </span>
+                      <span className="text-[#475569]">/</span>
+                      <span className="text-[#94A3B8]">
+                        {watch.tested ? "Tested on hardware" : "Community / untested"}
+                      </span>
+                    </div>
+                    <h2 className="mt-1.5 text-lg font-bold text-[#F8FAFC]">{watch.name}</h2>
+                    <p className="mt-1 font-mono text-xs text-[#64748B]">
+                      {watch.screen} · {watch.companionApp}
+                    </p>
                   </div>
-                  <h2 className="mt-1.5 text-lg font-bold text-[#F8FAFC]">{watch.name}</h2>
-                  <p className="mt-1 font-mono text-xs text-[#64748B]">
-                    {watch.screen} · {watch.companionApp}
+
+                  <div className="lg:col-span-7">
+                    <p className="text-sm leading-relaxed text-[#CBD5E1]">{watch.notes}</p>
+                    <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-[#94A3B8]">
+                      <span>Modes: {watch.modes.join(", ")}</span>
+                      <span>Auto-Mute: {watch.autoMute}</span>
+                    </div>
+                  </div>
+                </div>
+              </InView>
+            ))}
+          </div>
+        )}
+
+        {/* Unknown Watch -> Not Sure + Prefilled GitHub Issue */}
+        {trimmedQuery.length > 0 &&
+          matchedCompatible.length === 0 &&
+          matchedIncompatible.length === 0 && (
+            <div className="border-b border-white/[0.08] py-12">
+              <p className="font-mono text-xs font-semibold text-amber-300">Not sure</p>
+              <h2 className="mt-1.5 text-2xl font-bold text-[#F8FAFC]">
+                &ldquo;{trimmedQuery}&rdquo; is not in our compatibility list yet.
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#94A3B8]">
+                If your watch can receive standard Android notifications, it may still work right
+                away using <strong>Other Watches (Universal Mode)</strong> inside Settings. Want us
+                to verify and add a dedicated layout for it?
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <a
+                  href={prefilledIssueUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#22D3EE] px-4 py-2 text-xs font-bold text-[#0B1120] transition hover:bg-[#67E8F9]"
+                >
+                  Contact Developer (Prefilled GitHub Issue)
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setTier("All");
+                  }}
+                  className="text-xs font-medium text-[#94A3B8] hover:text-[#F8FAFC]"
+                >
+                  Clear search
+                </button>
+              </div>
+            </div>
+          )}
+
+        {/* Confirmed Not Compatible */}
+        {matchedIncompatible.length > 0 && (
+          <section className="mt-10 border-t border-white/[0.08] pt-10">
+            <h2 className="text-xl font-bold text-[#F8FAFC]">
+              {trimmedQuery ? "Confirmed Not Compatible" : "Not Compatible (and Why)"}
+            </h2>
+            <div className="mt-4 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              {matchedIncompatible.map((item) => (
+                <div key={item.name} className="grid gap-3 py-4 lg:grid-cols-12 lg:items-baseline">
+                  <div className="lg:col-span-5">
+                    <span className="font-mono text-xs font-semibold text-red-400">
+                      {item.status}
+                    </span>
+                    <h3 className="mt-0.5 text-base font-bold text-[#F8FAFC]">{item.name}</h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#94A3B8] lg:col-span-7">
+                    {item.reason}
                   </p>
                 </div>
-
-                <div className="lg:col-span-7">
-                  <p className="text-sm leading-relaxed text-[#CBD5E1]">{watch.notes}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-[#94A3B8]">
-                    <span>Modes: {watch.modes.join(", ")}</span>
-                    <span>Auto-Mute: {watch.autoMute}</span>
-                  </div>
-                </div>
-              </div>
-            </InView>
-          ))}
-        </div>
-
-        {/* Not Compatible */}
-        <InView>
-          <section className="mt-10 border-t border-white/[0.08] pt-10">
-            <h2 className="text-xl font-bold text-[#F8FAFC]">Not Compatible (and Why)</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#94A3B8]">
-              <li>
-                <strong className="text-[#F8FAFC]">Mi Band 1, 1S, and 2:</strong> Cannot show
-                multi-line text notifications.
-              </li>
-              <li>
-                <strong className="text-[#F8FAFC]">Redmi Band 1:</strong> Locked software prevents
-                custom formatted notifications.
-              </li>
-              <li>
-                <strong className="text-[#F8FAFC]">
-                  Apple Watch, Galaxy Watch 4+, Fitbit Charge 6 / Versa 4 / Sense 2:
-                </strong>{" "}
-                Already include built-in Google Maps or Apple Maps navigation. Wear OS watches can
-                still use Wrist Navigator for Waze, OsmAnd, Mappls, or offline GPX routes.
-              </li>
-            </ul>
-            <p className="mt-4 text-xs text-[#94A3B8]">
+              ))}
+            </div>
+            <p className="mt-5 text-xs text-[#94A3B8]">
               Need help switching from Zepp Life to Gadgetbridge? Read the{" "}
               <Link href="/docs#switching-apps" className="font-semibold text-[#22D3EE] hover:underline">
                 App-Switching and Data-Loss Guide
@@ -154,7 +221,7 @@ export default function WatchesPage() {
               .
             </p>
           </section>
-        </InView>
+        )}
       </main>
 
       <Footer />
