@@ -9,11 +9,11 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Wrist Navigator — Turn-by-Turn Google Maps for Mi Band, Amazfit, Huawei & Pebble",
+    default: "Wrist Navigator: Turn-by-Turn Google Maps for Mi Band, Amazfit, Huawei & Pebble",
     template: "%s | Wrist Navigator",
   },
   description:
-    "Free, open-source Android app that sends glanceable turn-by-turn navigation arrows from Google Maps, Waze, OsmAnd, and Mappls to Mi Band 3–10, Amazfit, Huawei Watch Fit, Redmi, Pebble, PineTime, and Fitbit.",
+    "Free, open-source Android app that sends glanceable turn-by-turn navigation arrows from Google Maps, Waze, OsmAnd, and Mappls to Mi Band 3 to 10, Amazfit, Huawei Watch Fit, Redmi, Pebble, PineTime, and Fitbit.",
   keywords: [
     "Wrist Navigator",
     "MiBand Navigator",
@@ -36,21 +36,21 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "Wrist Navigator",
-    title: "Wrist Navigator — Turn-by-Turn Navigation for Smart Bands & Watches",
+    title: "Wrist Navigator: Turn-by-Turn Navigation for Smart Bands & Watches",
     description:
-      "Mirror Google Maps, Waze, OsmAnd, and Mappls turn arrows, lane guidance, roundabout exits, and hazard alerts straight to your wrist — 100% offline and ad-free.",
+      "Mirror Google Maps, Waze, OsmAnd, and Mappls turn arrows, lane guidance, roundabout exits, and hazard alerts straight to your wrist, 100% offline and ad-free.",
     images: [
       {
         url: "/media/social-preview.png",
         width: 1280,
         height: 640,
-        alt: "Wrist Navigator — Smart Band Turn-by-Turn Navigation",
+        alt: "Wrist Navigator Smart Band Turn-by-Turn Navigation",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wrist Navigator — Google Maps on Mi Band, Amazfit, Huawei & Pebble",
+    title: "Wrist Navigator: Google Maps on Mi Band, Amazfit, Huawei & Pebble",
     description:
       "Open-source Android turn-by-turn navigation mirror for budget smart bands and watches. Zero tracking, adaptive layouts, and 96×96 Pixel Tiles.",
     images: ["/media/social-preview.png"],

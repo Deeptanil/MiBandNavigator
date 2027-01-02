@@ -11,7 +11,7 @@ export function Footer() {
             Open-source Android turn-by-turn navigation mirror for Mi Band, Amazfit, Huawei, Honor, Redmi, Pebble, PineTime, and Fitbit.
           </p>
           <p className="mt-3 font-mono text-[11px] text-[#22D3EE]">
-            v{APP_VERSION} • com.deeptanil.mibandnavigator
+            v{APP_VERSION} · com.deeptanil.mibandnavigator
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export function Footer() {
       </div>
 
       <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/[0.06] px-4 pt-6 text-xs text-[#64748B] sm:flex-row sm:px-6">
-        <p>100% offline • Zero ads • Zero telemetry • Forked & expanded from MiBandNavigator</p>
+        <p>100% offline · Zero ads · Zero telemetry · Forked and expanded from MiBandNavigator</p>
         <p>Built by Deeptanil Sinha</p>
       </div>
     </footer>

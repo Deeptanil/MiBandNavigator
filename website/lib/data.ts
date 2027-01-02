@@ -30,11 +30,11 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tier: "Full",
     tested: true,
     screen: "126×294 AMOLED",
-    modes: ["1-Line", "Classic (ASCII)", "Solid Arrow", "Pixel Tiles (96×96)"],
+    modes: ["1-Line", "Classic", "Solid Arrow", "Pixel Tiles (96×96)"],
     companionApp: "Gadgetbridge (recommended) or Zepp Life",
-    autoMute: "Yes (Huami Intent API)",
+    autoMute: "Yes (via Gadgetbridge)",
     customOption: "MiBand5_Tiles_v7.ft",
-    notes: "Reference hardware. Supports 4×4 Pixel Tiles, roundabout exit digits (1–8), Auto-Mute, Night Mode override, and tiered turn escalation.",
+    notes: "Fully tested on real hardware. Supports sharp 96×96 pixel arrows, roundabout exit numbers (1 to 8), silent distance updates, Night Mode override, and stronger vibrations near turns.",
   },
   {
     name: "Amazfit Band 5",
@@ -42,11 +42,11 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tier: "High",
     tested: false,
     screen: "126×294 AMOLED",
-    modes: ["1-Line", "Classic (ASCII)", "Solid Arrow", "Pixel Tiles"],
+    modes: ["1-Line", "Classic", "Solid Arrow", "Pixel Tiles"],
     companionApp: "Gadgetbridge or Zepp",
-    autoMute: "Yes (Huami Intent API)",
-    customOption: "Same Huami font family (untested)",
-    notes: "Same hardware family as Mi Band 5; auto-detected as Band 4/5 with Auto-Mute & Night Mode support.",
+    autoMute: "Yes (via Gadgetbridge)",
+    customOption: "Same hardware family (untested)",
+    notes: "Shares the same screen and hardware family as Mi Band 5, with automatic silent updates and Night Mode support via Gadgetbridge.",
   },
   {
     name: "Xiaomi Mi Band 6",
@@ -56,9 +56,9 @@ export const WATCH_MATRIX: WatchEntry[] = [
     screen: "152×486 AMOLED",
     modes: ["1-Line", "5-Line Classic", "5-Line Solid Arrow"],
     companionApp: "Gadgetbridge or Zepp Life",
-    autoMute: "Yes (Huami Intent API)",
-    customOption: "Untested .ft in fonts/mi-band-6/",
-    notes: "Auto-scaled 5-line layout with wider centering (13-char road names) and extra vertical spacing without scrolling.",
+    autoMute: "Yes (via Gadgetbridge)",
+    customOption: "Untested font in fonts/mi-band-6/",
+    notes: "Automatically scales to a 5-line layout with wider text centering (up to 13 characters for road names) and extra spacing so nothing scrolls.",
   },
   {
     name: "Xiaomi Mi Band 4",
@@ -68,9 +68,9 @@ export const WATCH_MATRIX: WatchEntry[] = [
     screen: "120×240 AMOLED",
     modes: ["1-Line", "4-Line Classic", "4-Line Solid Arrow"],
     companionApp: "Gadgetbridge or Zepp Life",
-    autoMute: "Yes (Huami Intent API)",
+    autoMute: "Yes (via Gadgetbridge)",
     customOption: "MiBand4_Tiles_3x3_UNTESTED.ft",
-    notes: "Compact 4-line layout with Huami Auto-Mute & Night Mode. Do not flash the Mi Band 5 .ft file onto Band 4.",
+    notes: "Compact 4-line layout with silent updates and Night Mode support. Do not install the Mi Band 5 font file on Mi Band 4.",
   },
   {
     name: "Xiaomi Mi Band 7",
@@ -82,7 +82,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge / Zepp Life (or Amazfit Zepp for Mini-App)",
     autoMute: "Via Gadgetbridge",
     customOption: "zepp-os-miniapp-untested.zab",
-    notes: "Runs Zepp OS (no .ft files). Automatically scales to 6-line Bold/ASCII arrows, or uses the Zepp OS Mini-App when paired with Amazfit Zepp.",
+    notes: "Runs Zepp OS, so it uses 6-line Bold or Classic arrows automatically instead of font files. Also supports the optional Zepp OS Mini-App when paired with Amazfit Zepp.",
   },
   {
     name: "Amazfit Band 7",
@@ -94,7 +94,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Amazfit Zepp or Gadgetbridge",
     autoMute: "No (Zepp App)",
     customOption: "zepp-os-miniapp-untested.zab",
-    notes: "Works out of the box with 6-line notifications or full vector arrows via the Zepp OS Mini-App.",
+    notes: "Works right away with 6-line notifications, or full vector arrows using the optional Zepp OS Mini-App.",
   },
   {
     name: "Amazfit GTS / GTR / Bip 5 / Balance / Active / T-Rex 2",
@@ -106,7 +106,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Amazfit Zepp",
     autoMute: "No",
     customOption: "zepp-os-miniapp-untested.zab",
-    notes: "Responsive Zepp OS Mini-App dynamically computes safe insets for both square and round screens so nothing gets cut off.",
+    notes: "The optional Zepp OS Mini-App automatically adjusts margins for both square and circular Amazfit screens so nothing gets cut off.",
   },
   {
     name: "Xiaomi Smart Band 8 / 9 / 10+",
@@ -116,9 +116,9 @@ export const WATCH_MATRIX: WatchEntry[] = [
     screen: "192×490+ AMOLED",
     modes: ["1-Line", "6-Line Classic", "6-Line Solid Arrow"],
     companionApp: "Mi Fitness or Gadgetbridge",
-    autoMute: "No (Xiaomi Protobuf)",
+    autoMute: "No",
     customOption: "None",
-    notes: "Uses standard ASCII spaces and scaled 6-line arrows. Huami-only Auto-Mute toggles are hidden automatically.",
+    notes: "Uses clean standard spacing and scaled 6-line arrows. Unsupported toggles are hidden automatically in Settings.",
   },
   {
     name: "Xiaomi Smart Band 7 / 8 / 9 Pro",
@@ -130,7 +130,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Mi Fitness or Gadgetbridge",
     autoMute: "No",
     customOption: "None",
-    notes: "Wide rectangular AMOLED profile with generous horizontal centering and 1-line lane guidance.",
+    notes: "Wide rectangular screen profile with centered arrows and single-line lane guidance.",
   },
   {
     name: "Huawei Watch Fit 2",
@@ -140,21 +140,21 @@ export const WATCH_MATRIX: WatchEntry[] = [
     screen: "336×480 AMOLED",
     modes: ["1-Line", "6-Line Classic", "6-Line Solid Arrow", "Image Alerts"],
     companionApp: "Gadgetbridge or Huawei Health",
-    autoMute: "No (HarmonyOS)",
+    autoMute: "No",
     customOption: "256×256 Image Notification",
-    notes: "Supports 6-line arrows, experimental 256×256 vector image notifications, and Gadgetbridge NAVIGATION_INFO.",
+    notes: "Supports 6-line arrows and experimental picture notifications for turn arrows.",
   },
   {
-    name: "Huawei Band 6/7/8/9 & Watch GT",
+    name: "Huawei Band 6 / 7 / 8 / 9 & Watch GT",
     brand: "Huawei & Honor",
     tier: "Good",
     tested: false,
     screen: "194×368+ AMOLED",
     modes: ["1-Line", "5-Line Classic", "5-Line Solid Arrow", "Image Alerts"],
     companionApp: "Gadgetbridge or Huawei Health",
-    autoMute: "No (HarmonyOS)",
+    autoMute: "No",
     customOption: "256×256 Image Notification",
-    notes: "Scaled 5-line layout with HarmonyOS-safe spacing and optional notification picture arrows.",
+    notes: "Scaled 5-line layout with clean spacing and optional picture arrow alerts.",
   },
   {
     name: "Honor Band / Honor Watch",
@@ -166,10 +166,10 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Honor Health or Gadgetbridge",
     autoMute: "No",
     customOption: "256×256 Image Notification",
-    notes: "Clean 5-line turn layout with automatic road name truncation for riding glanceability.",
+    notes: "Clean 5-line turn layout with automatic road name shortening so you can read at a glance.",
   },
   {
-    name: "Redmi Watch 2/3/4 & Xiaomi Watch S1/S3",
+    name: "Redmi Watch 2 / 3 / 4 & Xiaomi Watch S1 / S3",
     brand: "Xiaomi / Mi Band",
     tier: "Good",
     tested: false,
@@ -178,7 +178,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Mi Fitness or Gadgetbridge",
     autoMute: "No",
     customOption: "256×256 Image Notification",
-    notes: "Replaces tabs/ideographic spaces with standard spaces so Redmi watches never render asterisks or boxes.",
+    notes: "Uses standard spaces so Redmi watches never show asterisks or missing-character boxes.",
   },
   {
     name: "Pebble (Classic / Time / Round / 2 / Time 2)",
@@ -186,11 +186,11 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tier: "Good",
     tested: false,
     screen: "144×168 / 180×180 / 200×228",
-    modes: ["1-Line", "Classic (Pure ASCII)", "Pebble Watchapp"],
+    modes: ["1-Line", "Classic", "Pebble Watchapp"],
     companionApp: "Gadgetbridge or Rebble",
     autoMute: "No",
     customOption: "pebble-app-untested.zip",
-    notes: "Automatically strips Unicode Bold blocks and ideographic spaces so Pebble never shows □ boxes.",
+    notes: "Automatically uses pure text characters so Pebble watches never show missing-glyph boxes.",
   },
   {
     name: "PineTime (InfiniTime)",
@@ -198,11 +198,11 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tier: "Good",
     tested: false,
     screen: "240×240 IPS",
-    modes: ["1-Line", "5-Line Classic (Pure ASCII)", "Direct BLE / Nav Broadcast"],
-    companionApp: "Gadgetbridge or Direct BLE",
+    modes: ["1-Line", "5-Line Classic", "Direct Bluetooth / Nav Broadcast"],
+    companionApp: "Gadgetbridge or Direct Bluetooth",
     autoMute: "No",
-    customOption: "96-byte payload cap",
-    notes: "Automatically caps UTF-8 payload <= 96 bytes for InfiniTime's notification buffer and emits Gadgetbridge NAVIGATION_INFO.",
+    customOption: "Compact 96-byte messages",
+    notes: "Keeps every turn message short enough to fit inside PineTime's notification limit without cutting off.",
   },
   {
     name: "Bangle.js",
@@ -211,10 +211,10 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tested: false,
     screen: "176×176 LCD",
     modes: ["1-Line", "4-Line Classic", "Bangle.js Watchapp"],
-    companionApp: "Gadgetbridge or Direct BLE",
+    companionApp: "Gadgetbridge or Direct Bluetooth",
     autoMute: "No",
     customOption: "bangle-app-untested.zip",
-    notes: "Includes Espruino watchapp prototype and optional direct BLE connection without Gadgetbridge.",
+    notes: "Includes a prototype watch app and optional direct Bluetooth connection without Gadgetbridge.",
   },
   {
     name: "Fossil Hybrid HR",
@@ -225,8 +225,8 @@ export const WATCH_MATRIX: WatchEntry[] = [
     modes: ["1-Line", "4-Line Classic"],
     companionApp: "Gadgetbridge",
     autoMute: "No",
-    customOption: "Gadgetbridge NAVIGATION_INFO",
-    notes: "Monochrome e-ink profile with pure ASCII spacing.",
+    customOption: "Native Gadgetbridge nav broadcast",
+    notes: "Monochrome e-ink layout with clean text spacing.",
   },
   {
     name: "Fitbit Versa / Sense / Charge / Inspire / Luxe",
@@ -234,11 +234,11 @@ export const WATCH_MATRIX: WatchEntry[] = [
     tier: "Basic",
     tested: false,
     screen: "Tracker / 336×336",
-    modes: ["1-Line (Trackers)", "Classic (Versa/Sense)"],
+    modes: ["1-Line (Trackers)", "Classic (Versa / Sense)"],
     companionApp: "Fitbit Android App",
     autoMute: "No",
     customOption: "None",
-    notes: "Charge 3–5, Inspire 2–3, and Luxe lock to 1-Line (<--, -->, ^|) for narrow screens. (Charge 6, Versa 4 & Sense 2 have Google Maps built in.)",
+    notes: "Charge 3 to 5, Inspire 2 to 3, and Luxe lock to 1-Line arrows (<--, -->, ^|) for narrow screens. Charge 6, Versa 4, and Sense 2 already have Google Maps built in.",
   },
   {
     name: "CMF Watch Pro (Nothing)",
@@ -250,7 +250,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "CMF Watch App",
     autoMute: "No",
     customOption: "None",
-    notes: "Large AMOLED profile with 6-line centered arrows and hazard alerts.",
+    notes: "Large screen profile with 6-line centered arrows and hazard alerts.",
   },
   {
     name: "Samsung Galaxy Watch 3 / Active 2 (Tizen)",
@@ -262,7 +262,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Galaxy Wearable",
     autoMute: "No",
     customOption: "256×256 Image Notification",
-    notes: "Brings turn-by-turn Google Maps & Waze alerts to older Tizen Galaxy Watches.",
+    notes: "Brings turn-by-turn Google Maps and Waze alerts to older Tizen Galaxy Watches.",
   },
   {
     name: "Garmin (Forerunner / Instinct / Venu)",
@@ -274,7 +274,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Garmin Connect",
     autoMute: "No",
     customOption: "garmin-app-untested.zip",
-    notes: "Notification mirroring plus experimental Connect IQ app bundle.",
+    notes: "Notification mirroring plus an experimental Connect IQ watch app bundle.",
   },
   {
     name: "Wear OS (for Waze / OsmAnd / Mappls)",
@@ -286,7 +286,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Wear OS Companion",
     autoMute: "No",
     customOption: "wear-os-app-untested.zip",
-    notes: "Ideal when riding with Waze, OsmAnd, Mappls, or GPX routes on Wear OS.",
+    notes: "Useful when riding with Waze, OsmAnd, Mappls, or offline GPX routes on Wear OS.",
   },
   {
     name: "Xiaomi Mi Band 3 & Amazfit Neo",
@@ -298,7 +298,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Gadgetbridge / Zepp",
     autoMute: "Yes (Mi Band 3)",
     customOption: "None",
-    notes: "Automatically locked to 1-Line mode so directions fit without overflowing.",
+    notes: "Automatically locked to 1-Line mode so directions fit cleanly on small screens.",
   },
   {
     name: "Other Watches (Universal Mode)",
@@ -310,7 +310,7 @@ export const WATCH_MATRIX: WatchEntry[] = [
     companionApp: "Any Watch Companion App",
     autoMute: "No",
     customOption: "Custom Watch Screen Tuner",
-    notes: "Skips Bluetooth device name checks and lets you tune line width, road length, and line count for any watch.",
+    notes: "Skips Bluetooth name checks and lets you tune line width, road length, and line count for any watch.",
   },
 ];
 
@@ -325,60 +325,60 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Setup",
     question: "How do I install Wrist Navigator if Google Play Protect warns about it?",
     answer:
-      "Wrist Navigator is an open-source sideloaded APK signed by the developer rather than distributed on Google Play, so Play Protect may show an 'Unrecognized app' prompt. Tap 'More details' and then 'Install anyway'. All source code is public on GitHub and the app uses zero analytics or cloud tracking.",
+      "Because Wrist Navigator is downloaded directly from GitHub instead of the Google Play Store, Play Protect may show an 'Unrecognized app' warning. Tap 'More details' and then 'Install anyway'. All source code is public on GitHub and the app has zero ads or tracking.",
   },
   {
     category: "Setup",
     question: "Do I have to uninstall Zepp Life or Mi Fitness to use Wrist Navigator?",
     answer:
-      "No for basic notification mirroring: you can allow Wrist Navigator notifications inside Zepp Life, Zepp, Mi Fitness, or Huawei Health. However, for Mi Band 4/5/6/7 Auto-Mute, Tiered Vibration, Night Mode override, and custom .ft Pixel Tiles flashing without overwrites, Gadgetbridge is strongly recommended.",
+      "No for basic turn alerts. You can simply allow Wrist Navigator notifications inside Zepp Life, Zepp, Mi Fitness, or Huawei Health. However, for Mi Band 4, 5, 6, or 7 silent updates, custom turn vibrations, Night Mode override, and Mi Band 5 Pixel Tiles without overwrites, Gadgetbridge is recommended.",
   },
   {
     category: "Display",
     question: "Which Arrow Mode should I use on my smart band?",
     answer:
-      "Use Classic (ASCII) for universal compatibility out of the box, Solid Arrow for bolder arrows on Mi Band 5+ stock fonts, Pixel Tiles (96x96) on Mi Band 5 with MiBand5_Tiles_v7.ft flashed via Gadgetbridge, and 1-Line for tiny monochrome trackers like Mi Band 3, Amazfit Neo, or Fitbit Charge/Inspire.",
+      "Use Classic for universal compatibility out of the box, Solid Arrow for bolder arrows on Mi Band 5 and newer stock fonts, Pixel Tiles on Mi Band 5 with MiBand5_Tiles_v7.ft installed via Gadgetbridge, and 1-Line for tiny screens like Mi Band 3, Amazfit Neo, or Fitbit Charge and Inspire.",
   },
   {
     category: "Display",
     question: "Why do I see Chinese characters or boxes in Pixel Tiles mode?",
     answer:
-      "Pixel Tiles maps 24x24 arrow tiles into CJK Unicode slots inside MiBand5_Tiles_v7.ft. If you see Chinese glyphs or boxes, either the custom .ft font is not flashed onto your Mi Band 5 yet, or Zepp Life re-flashed the stock font when you opened it. Switch to Classic/Solid Arrow or re-flash MiBand5_Tiles_v7.ft in Gadgetbridge.",
+      "Pixel Tiles relies on a custom font file (MiBand5_Tiles_v7.ft) to draw sharp arrow graphics. If you see Chinese letters or empty boxes, either the custom font is not installed on your Mi Band 5 yet, or Zepp Life replaced it with the stock font. Switch to Classic or Solid Arrow, or re-install MiBand5_Tiles_v7.ft in Gadgetbridge.",
   },
   {
     category: "Display",
     question: "Why did Zepp Life overwrite my Mi Band 5 Pixel Tiles font?",
     answer:
-      "Whenever the official Zepp Life app connects, it checks the watch's font table and automatically restores the stock font. To keep Pixel Tiles permanently, stay on Gadgetbridge for daily sync and avoid opening Zepp Life.",
+      "Whenever you open the official Zepp Life app, it checks the band and automatically restores the stock font. To keep Pixel Tiles working permanently, use Gadgetbridge for daily sync and avoid opening Zepp Life.",
   },
   {
     category: "Display",
     question: "Why does Hazard Symbol show :warning: on Mi Band 5?",
     answer:
-      "Gadgetbridge's notification transliterator converts the Unicode warning emoji (U+26A0) into the text ':warning:' on watches without native emoji support. Keep Hazard Symbol set to Auto (or Text (!)) on Mi Band 5 so hazards render cleanly as '! CAM' or '! TOLL'.",
+      "Gadgetbridge converts the warning triangle emoji into the text ':warning:' on watches that cannot display emojis. Keep Hazard Symbol set to Auto (or Text (!)) on Mi Band 5 so alerts appear cleanly as '! CAM' or '! TOLL'.",
   },
   {
     category: "Vibration",
-    question: "How does Tiered Vibration and Auto-Mute work?",
+    question: "How does smart vibration and Auto-Mute work?",
     answer:
-      "Using Gadgetbridge's Huami Intent API, Wrist Navigator silences routine distance countdown updates (0x), keeps normal messages like WhatsApp vibrating normally (4x), pulses gently far from a turn, and escalates vibration pulses when you are within 50 meters or at NOW.",
+      "When connected through Gadgetbridge on supported bands, Wrist Navigator silences routine distance countdowns (0x buzz), keeps normal chats like WhatsApp vibrating normally, buzzes gently far from a turn, and pulses stronger when you are within 50 meters.",
   },
   {
     category: "Display",
     question: "Roundabout exits show the wrong left or right turn direction.",
     answer:
-      "Go to Settings -> Navigation -> Driving Side and switch between Left hand drive and Right hand drive. Wrist Navigator uses your driving side to infer Exit 1 vs Exit 3 arrow geometry whenever Google Maps omits an explicit left/right tag.",
+      "Open Settings, go to Navigation, then Driving Side, and switch between Left hand drive and Right hand drive. Wrist Navigator uses your driving side to pick the right exit arrow when Google Maps leaves out left or right details.",
   },
   {
     category: "Compatibility",
     question: "Which navigation apps and languages are supported?",
     answer:
-      "Wrist Navigator supports Google Maps (including patched .apps.maps builds), Waze, OsmAnd, Organic Maps, Mappls (MapmyIndia), HERE WeGo, Sygic, TomTom, and Magic Earth across English, Spanish, German, French, Portuguese, Italian, Russian, and Hindi, plus offline .gpx routes.",
+      "Wrist Navigator works with Google Maps, Waze, OsmAnd, Organic Maps, Mappls (MapmyIndia), HERE WeGo, Sygic, TomTom, and Magic Earth across English, Spanish, German, French, Portuguese, Italian, Russian, and Hindi, plus offline GPX route files.",
   },
   {
     category: "Setup",
     question: "Does Wrist Navigator drain phone or watch battery?",
     answer:
-      "No. Wrist Navigator uses Android's event-driven NotificationListenerService with zero background polling, zero ads, and zero cloud sync. The Zepp OS HTTP bridge stays completely off unless you enable it for a Zepp OS watch, and you can pause the service anytime via the home widget or Quick Settings tile.",
+      "No. Wrist Navigator only reacts when your navigation app updates a turn, with zero background polling, zero ads, and zero cloud syncing. You can also pause the service anytime from the home screen widget or Android Quick Settings.",
   },
 ];
