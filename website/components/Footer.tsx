@@ -3,8 +3,8 @@ import { APP_VERSION, GITHUB_URL, RELEASES_URL } from "@/lib/data";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#0B1120] py-12">
-      <div className="mx-auto grid max-w-5xl gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-white/[0.08] bg-[#0B1120] py-10 sm:py-12">
+      <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8 xl:max-w-6xl 2xl:max-w-7xl">
         <div>
           <p className="font-display text-sm font-bold text-[#F8FAFC]">Wrist Navigator</p>
           <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
@@ -44,7 +44,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-5xl flex-col items-start justify-between gap-2 border-t border-white/[0.08] px-5 pt-6 text-xs text-[#64748B] sm:flex-row sm:items-center">
+      <div className="mx-auto mt-10 flex max-w-5xl flex-col items-start justify-between gap-2 border-t border-white/[0.08] px-4 pt-6 text-xs text-[#64748B] sm:flex-row sm:items-center sm:px-6 lg:px-8 xl:max-w-6xl 2xl:max-w-7xl">
         <p>100% offline, zero ads, zero tracking. Forked and expanded from MiBandNavigator.</p>
         <p>Deeptanil Sinha</p>
       </div>

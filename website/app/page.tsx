@@ -72,16 +72,16 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-5">
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 xl:max-w-6xl 2xl:max-w-7xl">
         {/* Hero */}
-        <section className="grid gap-12 border-b border-white/[0.08] py-14 lg:grid-cols-12 lg:items-center lg:py-20">
+        <section className="grid gap-10 border-b border-white/[0.08] py-10 sm:gap-12 sm:py-14 lg:grid-cols-12 lg:items-center lg:py-20 xl:py-24">
           <div className="lg:col-span-7">
             <FadeIn>
               <p className="font-mono text-xs text-[#94A3B8]">
                 v{APP_VERSION} / Android / Open source
               </p>
 
-              <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-[#F8FAFC] sm:text-5xl">
+              <h1 className="mt-4 text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[#F8FAFC] sm:text-4xl lg:text-5xl xl:text-[54px]">
                 Google Maps on your wrist, without buying a new watch.
               </h1>
 
@@ -108,18 +108,18 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6">
+              <dl className="mt-10 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-6 sm:gap-6">
                 <div>
-                  <dt className="text-xs text-[#64748B]">Watches</dt>
-                  <dd className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">25+ families</dd>
+                  <dt className="text-[11px] text-[#64748B] sm:text-xs">Watches</dt>
+                  <dd className="mt-1 font-mono text-xs font-semibold text-[#F8FAFC] sm:text-sm">25+ families</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#64748B]">Map apps</dt>
-                  <dd className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">8+ & GPX</dd>
+                  <dt className="text-[11px] text-[#64748B] sm:text-xs">Map apps</dt>
+                  <dd className="mt-1 font-mono text-xs font-semibold text-[#F8FAFC] sm:text-sm">8+ & GPX</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#64748B]">Privacy</dt>
-                  <dd className="mt-1 font-mono text-sm font-semibold text-[#10B981]">100% offline</dd>
+                  <dt className="text-[11px] text-[#64748B] sm:text-xs">Privacy</dt>
+                  <dd className="mt-1 font-mono text-xs font-semibold text-[#10B981] sm:text-sm">100% offline</dd>
                 </div>
               </dl>
             </FadeIn>
@@ -131,7 +131,7 @@ export default function HomePage() {
                 <img
                   src="/media/demo-band.webp"
                   alt="Wrist Navigator running Pixel Tiles turn-by-turn navigation on a Xiaomi Mi Band 5"
-                  className="max-h-[460px] w-auto rounded-xl border border-white/10 object-contain"
+                  className="max-h-[380px] w-auto max-w-full rounded-xl border border-white/10 object-contain sm:max-h-[460px] xl:max-h-[520px]"
                 />
                 <figcaption className="mt-3 font-mono text-[11px] text-[#64748B]">
                   Mi Band 5 running 96×96 Pixel Tiles
@@ -175,7 +175,7 @@ export default function HomePage() {
                 <img
                   src="/media/demo.webp"
                   alt="Wrist Navigator Android app interface and test bench"
-                  className="max-h-[460px] w-auto rounded-xl border border-white/10 object-contain"
+                  className="max-h-[380px] w-auto max-w-full rounded-xl border border-white/10 object-contain sm:max-h-[460px] xl:max-h-[520px]"
                 />
                 <figcaption className="mt-3 font-mono text-[11px] text-[#64748B]">
                   Android companion app and 1-tap test bench
@@ -256,7 +256,7 @@ export default function HomePage() {
                   </div>
                   <a
                     href={item.href}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-4 py-2 text-xs font-bold transition ${
+                    className={`inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-xs font-bold transition sm:w-auto sm:py-2 ${
                       item.primary
                         ? "bg-[#22D3EE] text-[#0B1120] hover:bg-[#67E8F9]"
                         : "border border-white/10 text-[#F8FAFC] hover:border-white/25"

@@ -20,11 +20,13 @@ html {
   scroll-behavior: smooth;
   background-color: var(--slate-bg);
   color: var(--text-active);
+  overflow-x: hidden;
 }
 
 body {
   background-color: var(--slate-bg);
   color: var(--text-active);
+  overflow-x: hidden;
 }
 
 h1, h2, h3 {
